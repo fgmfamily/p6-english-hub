@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>P6 English – Editing for Spelling and Grammar</title>
+<style>
+:root{--bg:#f4f7fb;--card:#fff;--ink:#1d2b3a;--mute:#5f6f80;--pri:#1f6feb;--ok:#1a7f4b;--bad:#c62828;--warn:#b26a00;--line:#dbe3ec}
+*{box-sizing:border-box}
+body{margin:0;font-family:Georgia,'Times New Roman',serif;background:var(--bg);color:var(--ink);line-height:1.55}
+.ui,button,input,select,label,h1,h2,h3{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+header{background:var(--pri);color:#fff;padding:14px 18px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+header h1{font-size:18px;margin:0}
+.pill{background:rgba(255,255,255,.2);padding:4px 10px;border-radius:99px;font-size:13px}
+main{max-width:860px;margin:0 auto;padding:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px}
+button{cursor:pointer;border:0;border-radius:10px;padding:10px 16px;font-size:15px;background:var(--pri);color:#fff}
+button.sec{background:#e8eef6;color:var(--ink)}
+button:disabled{opacity:.5;cursor:not-allowed}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(78px,1fr));gap:8px}
+.tile{background:#fff;border:1px solid var(--line);border-radius:10px;padding:8px 4px;text-align:center;font-family:system-ui,sans-serif;cursor:pointer}
+.tile b{display:block;font-size:17px}
+.tile small{color:var(--mute)}
+.tile.done{background:#e9f7ef;border-color:#a8d9bd}
+.tile.today{outline:3px solid var(--pri)}
+.passage{white-space:pre-line;font-size:18px;line-height:2.1;user-select:none;-webkit-user-select:none;background:#fffdf6;border:1px solid #eadfba;border-radius:12px;padding:16px}
+u.ul{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:4px;font-weight:bold;color:#0b3d91}
+sup{font-family:system-ui;font-size:12px;color:var(--pri);font-weight:bold}
+.q{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:8px 0;border-bottom:1px dashed var(--line)}
+.q label{min-width:190px;font-size:15px}
+.q input{flex:1;min-width:140px;padding:10px;font-size:17px;border:2px solid var(--line);border-radius:10px}
+.q.ok input{border-color:var(--ok);background:#e9f7ef}
+.q.bad input{border-color:var(--bad);background:#fdecec}
+.q.rev input{border-color:var(--warn);background:#fff6e0}
+.msg{font-family:system-ui;font-size:13px;width:100%;color:var(--mute)}
+.msg.b{color:var(--bad)}.msg.o{color:var(--ok)}.msg.w{color:var(--warn)}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#222;color:#fff;padding:10px 16px;border-radius:10px;font-family:system-ui;font-size:14px;z-index:50;max-width:90%}
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;z-index:40;padding:16px}
+.ov .card{max-width:420px;width:100%;margin:0}
+.stars{font-size:28px;color:#e5a400}
+table{border-collapse:collapse;width:100%;font-family:system-ui;font-size:14px}
+td,th{border-bottom:1px solid var(--line);padding:6px;text-align:left;vertical-align:top}
+ul.tips{font-family:system-ui;font-size:15px;padding-left:20px}
+.bar{height:10px;background:#e8eef6;border-radius:6px;overflow:hidden}.bar i{display:block;height:100%;background:var(--pri)}
+</style>
+</head>
+<body>
+<header>
+  <h1>P6 English · Editing for Spelling &amp; Grammar</h1>
+  <div class="row"><span class="pill" id="hStreak"></span><span class="pill" id="hStars"></span></div>
+</header>
+<main id="app"></main>
+<div id="layer"></div>
+
+<script>
+/* ===== EXERCISE BANK =====
+   Marker format: [[wrong|right|S or G|reason]]   (S = spelling, G = grammar)
+   Each passage has 6 markers; each attempt randomly shows 5 as errors (underlined) and 1 as correct text. */
+const P=[
+["The School Concert",`Weeks of rehearsals had led to this moment. The hall was packed with parents, teachers and excited children waving small flags. Backstage, the performers whispered words of encouragement to one another and checked their costumes one last time. The principal welcomed the guests, and the lights slowly dimmed as the first item began.
+
+Everyone at Greenfield Primary was [[exsited|excited|S|excited has a c after the x]] about the annual concert. Mei Ling had been [[practise|practising|G|'had been' needs the -ing form]] the piano for weeks. Her fingers moved [[gracefuly|gracefully|S|graceful + ly = gracefully, keeping both l's]] across the keys when her turn finally came. The audience listened [[quiet|quietly|G|an adverb is needed to describe how they listened]] until the last note faded. Then the whole hall [[eruptted|erupted|S|erupt + ed has only one t]] into loud applause. Her mother, who was sitting in the front row, [[wipped|wiped|S|wipe + ed = wiped, only one p]] a tear from her eye.
+
+After the concert, the pupils [[gatherd|gathered|S|gathered has an e before the d]] in the canteen for [[refreshmants|refreshments|S|refreshments ends in -ments]]. Mei Ling's teacher, Mrs Koh, [[tell|told|G|irregular verb: tell, told]] her that she had played [[beautifuly|beautifully|S|beautiful + ly = beautifully]]. Mei Ling [[blushd|blushed|S|blushed is spelt b-l-u-s-h-e-d]] and [[thank|thanked|G|the story is in the past tense]] her. She decided to keep practising every single day.`],
+["A Rainy Recess",`The corridors were crowded, and the noise of chattering pupils echoed off the walls. Some children read comics, while others drew pictures on scrap paper. The canteen aunties kept the food warm, and the smell of fried noodles drifted across the courtyard. Outside, grey clouds hung low and the puddles grew wider with every passing minute.
+
+It had been [[rainning|raining|S|rain + ing has only one n]] since morning, so the pupils could not play outside. Ben and his friends [[sit|sat|G|the past tense of sit is sat]] in the canteen and played card games. Suddenly, Ben spotted a [[tiney|tiny|S|tiny has no e]] frog hopping near the door. "It must have [[came|come|G|'must have' is followed by the past participle: come]] in from the field," he said. His friend Aisha [[carefuly|carefully|S|careful + ly = carefully]] picked it up with a paper cup. The two of them were [[happyer|happier|S|happy becomes happier: change y to i]] than they had been all week.
+
+When the bell [[ringed|rang|G|irregular verb: ring, rang]], the children [[hurryed|hurried|S|hurry becomes hurried]] back to class. Ben [[ask|asked|G|the story is in the past tense]] Mrs Lim if the frog could stay in the science corner until the rain [[stoped|stopped|S|stop + ed doubles the p]]. She [[agree|agreed|G|the story is in the past tense]] and gave them a [[contaner|container|S|container is spelt c-o-n-t-a-i-n-e-r]] with some leaves. By afternoon, the frog was back in the field.`],
+["The Lost Wallet",`The bus was packed with tired workers and schoolchildren heading home. Mr Tan felt his pockets one by one, but his heart sank when he found nothing. He tried to remember where he had last used it. Perhaps it had slipped out when he bought breakfast at the hawker centre near his office.
+
+Mr Tan [[discoverd|discovered|S|discovered ends in -ered]] that his wallet was missing when he reached the bus stop. He [[search|searched|G|the story is in the past tense]] his bag twice but found nothing. A kind stranger had [[pick|picked|G|'had' needs the past participle: picked]] it up from the pavement and handed it to the bus driver. [[Fortunatly|Fortunately|S|fortunate + ly = fortunately]], the driver returned it to Mr Tan that evening. Mr Tan was so [[gratful|grateful|S|grateful has an e after the t]] that he sent the driver a thank-you card. He told his children that honesty is [[allways|always|S|always has only one l]] rewarded.
+
+That night, Mr Tan [[tould|told|S|told is spelt t-o-l-d]] his wife about the kind driver. She [[suggest|suggested|G|the story is in the past tense]] baking [[cookys|cookies|S|cookie becomes cookies]] as a thank-you gift. The next morning, they [[deliverd|delivered|S|delivered ends in -ered]] the cookies to the bus interchange. The driver was [[surprized|surprised|S|surprised is spelt with an s: s-u-r-p-r-i-s-e-d]] and [[smile|smiled|G|the story is in the past tense]] warmly. Mr Tan went to work feeling happy.`],
+["The Science Fair",`Rows of tables lined the school hall, each one covered with colourful posters, models and strange-looking gadgets. Pupils in laboratory coats stood proudly beside their experiments. A crowd of visitors moved slowly along the aisles, stopping now and then to read the notes. The air buzzed with curiosity and excitement.
+
+The Primary 6 pupils were [[prepareing|preparing|S|drop the e before adding -ing]] their projects for the Science Fair. Hui Min's experiment [[show|showed|G|the sentence is in the past tense]] how plants grow towards light. After a week, the stem had [[bended|bent|G|irregular verb: bend, bent, bent]] toward the small opening in the box. The judges were [[impresed|impressed|S|impressed has a double s]] by her careful observations. Her classmates cheered [[loud|loudly|G|an adverb is needed to describe how they cheered]] when her name was announced. It was the [[beter|best|G|'of all' needs the superlative: best]] project in the whole school.
+
+On the day of the fair, parents and teachers [[walk|walked|G|the story is in the past tense]] from table to table. Hui Min [[explaind|explained|S|explained has an e before the d]] her results [[clear|clearly|G|an adverb is needed to describe how she explained]] to every [[vistor|visitor|S|visitor is spelt v-i-s-i-t-o-r]]. One judge asked her many [[questons|questions|S|questions has an i before the o]]. She [[answerd|answered|S|answered has an e before the d]] every one of them. She went home feeling very proud.`],
+["Grandma's Kitchen",`The tiny kitchen was always warm and busy on Sundays. Pots clattered on the stove, and a radio played old Malay songs in the corner. Grandma wore her faded apron, which was covered in flour and splashes of coconut milk. She had been baking for more than forty years and knew every recipe by heart.
+
+Every Sunday, Grandma [[bake|bakes|G|a habit with a singular subject takes -s]] pandan cake in her tiny kitchen. The sweet [[smel|smell|S|smell has a double l]] drifts through the whole flat. Her grandchildren [[gathers|gather|G|a plural subject takes the plain verb]] around the table [[eagerlly|eagerly|S|eager + ly = eagerly]]. Grandma [[insist|insists|G|she insists: third person singular takes -s]] that they wash their hands first. Nobody is allowed to touch the cake until it has cooled. Everyone agrees it is the most [[delicous|delicious|S|delicious has an i before the ous]] cake in the world.
+
+After lunch, Grandma [[show|shows|G|a habit with a singular subject takes -s]] her grandchildren how to fold curry puffs. She says that the secret is to be [[patent|patient|S|patient is spelt p-a-t-i-e-n-t]]. My cousin Aiman always [[trys|tries|G|try becomes tries]] to fill his puffs with too much [[potatoe|potato|S|potato has no e at the end]], so they [[bursts|burst|G|a plural subject takes burst]] in the hot oil. We [[laught|laughed|S|laughed is spelt l-a-u-g-h-e-d]] until our sides hurt.`],
+["The Stray Cat",`The cat was small and grey, with a torn ear and bright green eyes. It was clearly hungry and tired, but it still held its head high as it strolled past the lifts. Some of the neighbours had seen it before and shook their heads sadly. Nobody seemed to know who its owner was.
+
+A thin cat had been [[wandring|wandering|S|wandering has an e after the d]] around our block for days. My neighbour [[feed|fed|G|the past tense of feed is fed]] it some fish every evening. One night, it [[followd|followed|S|followed is spelt f-o-l-l-o-w-e-d]] her into the lift. Everyone in the lift [[were|was|G|'everyone' takes the singular verb was]] surprised. We decided to take the cat to the [[vetinary|veterinary|S|veterinary has an er before inary]] clinic. The doctor said it was [[heathy|healthy|S|healthy has an l after the a]] despite being so thin.
+
+A week later, a lady [[call|called|G|the story is in the past tense]] to say the cat was hers. It had [[escapped|escaped|S|escaped has only one p]] from her flat. She was [[overjoied|overjoyed|S|overjoyed is spelt o-v-e-r-j-o-y-e-d]] and [[thank|thanked|G|the story is in the past tense]] us again and again. She [[brung|brought|G|irregular verb: bring, brought]] us a box of [[chocolats|chocolates|S|chocolates is spelt c-h-o-c-o-l-a-t-e-s]]. We were happy that the cat was home.`],
+["The Hawker Centre",`The hawker centre was alive with sounds and smells. Woks hissed over roaring flames, plates clinked on the tables, and vendors shouted out orders to one another. Fans spun slowly overhead, but they could hardly cool the heat from the stalls. Families squeezed together at the tables, sharing dishes and stories.
+
+It was a [[buzy|busy|S|busy is spelt b-u-s-y]] Saturday at the hawker centre. Uncle Lim [[flip|flipped|G|the story is in the past tense]] the noodles skilfully in his [[enormus|enormous|S|enormous ends in -ous]] wok. The queue [[were|was|G|queue is a singular noun]] already long by noon. Customers waited [[patientely|patiently|S|patient + ly = patiently]] for their food. The aroma of fried garlic made everyone feel [[hungryer|hungrier|S|hungry becomes hungrier: change y to i]]. Nobody minded the wait.
+
+Soon, Uncle Lim's [[stal|stall|S|stall has a double l]] ran out of noodles. He [[apologise|apologised|G|the story is in the past tense]] to the [[disapointed|disappointed|S|disappointed has a double p]] customers and [[promis|promised|S|promised is spelt p-r-o-m-i-s-e-d]] to cook more. The people in the queue [[was|were|G|people is plural, so use were]] happy to wait. He cooked [[quicly|quickly|S|quick + ly = quickly]] and soon everyone had a full plate.`],
+["Sports Day",`Banners fluttered in the breeze, and the field was marked with fresh white lines. Parents sat on folding chairs under big umbrellas, cheering for their children. Teachers hurried about with clipboards and whistles, making sure each race started on time. The morning sun was already hot, and the pupils sipped water between events.
+
+The whole school gathered at the field for Sports Day. Hafiz had been [[trainning|training|S|train + ing needs no doubled n]] for weeks. He crouched at the starting line while his heart [[beated|beat|G|irregular verb: beat, beat, beaten]] fast. When the whistle blew, he [[runned|ran|G|irregular verb: run, ran, run]] as fast as he could. He crossed the line in [[secound|second|S|second is spelt s-e-c-o-n-d]] place. Although he did not win, his coach [[congradulated|congratulated|S|congratulated has 'tul' in the middle]] him for his effort. Hafiz [[smile|smiled|G|the story is in the past tense]] all the way home.
+
+In the afternoon, Hafiz's team [[compete|competed|G|the story is in the past tense]] in the relay. He [[passd|passed|S|passed has an e before the d]] the baton to Amir, who [[sprint|sprinted|G|the story is in the past tense]] down the track. One rival [[stumbleed|stumbled|S|stumbled has only one e before the d]] and fell behind. They [[finishd|finished|S|finished has an e before the d]] first and [[recieved|received|S|received follows i before e except after c, so it is ei]] gold medals. Hafiz was prouder than ever.`],
+["The Library Visit",`The library was a quiet, cool place with rows of tall shelves and soft carpets. Sunlight streamed through the large windows and fell on the wooden tables. A few Primary 1 pupils sat in the corner, listening to a story. The librarian stamped each book carefully and reminded everyone to return them on time.
+
+Our class visits the [[libary|library|S|library has an r after the b]] every Thursday. Ms Rao [[remind|reminds|G|a habit with a singular subject takes -s]] us to be quiet. Last week, I [[borowed|borrowed|S|borrowed has a double r]] a book about space. It explained how the planets [[is|are|G|a plural subject takes are]] arranged around the sun. I could not put it down because it was so [[fascinateing|fascinating|S|drop the e before adding -ing]]. I will return it [[tomorow|tomorrow|S|tomorrow has a double r]].
+
+While I was reading, my friend Jia [[find|found|G|irregular verb: find, found]] a [[funy|funny|S|funny has a double n]] comic and [[gigled|giggled|S|giggled has a double g]] out loud. The librarian [[walk|walked|G|the story is in the past tense]] over and [[whisper|whispered|G|the story is in the past tense]] a warning. [[Embarassed|Embarrassed|S|embarrassed has a double r and a double s]], Jia covered her mouth and kept very still.`],
+["The MRT Breakdown",`It was the evening rush hour, and the platform had been crowded with people on their way home. Some were looking at their phones, while others were reading or simply resting their eyes. The train was packed so tightly that nobody could move an inch. The air-conditioning hummed steadily, then fell silent.
+
+The MRT train [[suddenley|suddenly|S|sudden + ly = suddenly]] came to a stop between two stations. The lights [[flicker|flickered|G|the story is in the past tense]] and the passengers looked worried. Two [[childs|children|G|the plural of child is children]] began to cry, but a kind lady [[comfort|comforted|G|the story is in the past tense]] them. The staff arrived within [[minuts|minutes|S|minutes ends in -utes]]. The train finally moved again, and everyone sighed with [[releif|relief|S|relief follows i before e]].
+
+Meanwhile, an old man [[feel|felt|G|irregular verb: feel, felt]] [[dizy|dizzy|S|dizzy has a double z]] in the hot carriage. A young man [[give|gave|G|irregular verb: give, gave]] up his seat and [[offerd|offered|S|offered ends in -ered]] him some water. The other [[passangers|passengers|S|passengers is spelt p-a-s-s-e-n-g-e-r-s]] watched kindly, and soon the old man [[recover|recovered|G|the story is in the past tense]]. He thanked everyone before he left the train.`],
+["A Birthday Surprise",`It was an ordinary Tuesday, and the school day passed slowly. In the morning, Priya hurried to class with her bag bouncing on her back. She tried not to look disappointed when no one wished her anything at recess. Her friends seemed busy, whispering in small groups and hiding things in their bags.
+
+Priya [[thoght|thought|S|thought has -ough]] everyone had forgotten her birthday. All day, nobody [[mention|mentioned|G|the story is in the past tense]] it. When she opened the classroom door, a colourful banner [[hangs|hung|G|past tense of hang (a banner) is hung]] across the wall. Her classmates shouted "Surprise!" [[togther|together|S|together has an e after the g]]. Priya was [[speechles|speechless|S|speechless has a double s]]. Tears of joy rolled down her [[cheaks|cheeks|S|cheeks has a double e]].
+
+Priya's friends [[gived|gave|G|irregular verb: give, gave]] her a [[scrapbok|scrapbook|S|scrapbook ends in -book]] filled with photographs. Her best friend, Mei, [[explain|explained|G|the story is in the past tense]] that they had [[plann|planned|S|plan + ed has a double n and then ed: planned]] the surprise for weeks. Then they [[sing|sang|G|irregular verb: sing, sang]] happy birthday and shared a [[chocolat|chocolate|S|chocolate ends in -ate]] cake. It was a day Priya would never forget.`],
+["Hiking at Bukit Timah",`The trail began gently, winding through tall trees and thick green bushes. Birds called from the branches, and the cool air smelt of damp leaves. We walked in single file, taking care not to step on the roots that twisted across the path. The further we climbed, the steeper and narrower the trail became.
+
+We [[arived|arrived|S|arrived has a double r]] at the foot of the hill early in the morning. The path was [[steap|steep|S|steep has a double e]] and slippery. Halfway up, Jun Wei [[slip|slipped|G|the story is in the past tense]] and scraped his knee. Fortunately, his father [[carryed|carried|S|carry becomes carried: change y to i]] a first-aid kit. We could see the [[intire|entire|S|entire begins with en]] island from the top. We were all [[exausted|exhausted|S|exhausted has an h after the x]] but happy.
+
+At the summit, we [[eated|ate|G|irregular verb: eat, ate]] [[sandwichs|sandwiches|G|sandwich becomes sandwiches]] and [[drinked|drank|G|irregular verb: drink, drank]] cold water. A [[mischievus|mischievous|S|mischievous ends in -ous]] monkey [[snatch|snatched|G|the story is in the past tense]] Jun Wei's [[bannana|banana|S|banana is spelt b-a-n-a-n-a]]. Everyone laughed, including Jun Wei.`],
+["The Old Bicycle",`The bicycle leaned against the wall, covered in dust and spider webs. It had a wide leather seat, a bell shaped like a small dome, and a basket that was missing one side. Grandpa told me he had bought it long ago with his first pay cheque. He had kept it ever since, even though he no longer rode it.
+
+Grandpa kept an old bicycle in the storeroom. Its paint had [[faid|faded|S|fade + d = faded]] and its chain was [[rustey|rusty|S|rusty ends in y]]. Grandpa said he had [[ride|ridden|G|'had' needs the past participle: ridden]] it to work for thirty years. With some oil and a lot of [[paitence|patience|S|patience is spelt p-a-t-i-e-n-c-e]], we [[repaird|repaired|S|repaired has an e before the d]] it. Now it [[run|runs|G|the singular subject 'it' takes runs]] smoothly. I ride it to the park every weekend.
+
+Grandpa [[smile|smiled|G|the story is in the past tense]] when he saw me [[ride|riding|G|'saw me' is followed by the -ing form]] it down the corridor. "It [[remind|reminds|G|'it' is singular, so add -s]] me of my [[yuoth|youth|S|youth is spelt y-o-u-t-h]]," he said. He asked me to promise that I would [[looks|look|G|after 'would' use the plain verb]] after it [[proper|properly|G|an adverb is needed to describe how I look after it]]. I promised with all my heart.`],
+["Haze Days",`The sky was grey and heavy, and a thick yellow mist hung between the buildings. The tall towers across the road seemed to fade into the distance. People walked quickly along the pavements with cloths covering their noses. In the shops, the shelves of masks were almost empty by lunchtime.
+
+The haze had grown [[worst|worse|G|'worse' compares two situations]] over the weekend. Mum told us to stay [[insde|inside|S|inside has an i after the s]]. We were [[advise|advised|G|the passive form needs 'advised']] to wear masks if we had to go out. The air [[qualaty|quality|S|quality is spelt q-u-a-l-i-t-y]] was unhealthy. Schools [[cancled|cancelled|S|cancelled has an l before the double l ending]] outdoor lessons. Everyone hoped the wind would [[blows|blow|G|after 'would' use the plain verb]] the haze away soon.
+
+The next day, the haze [[clear|cleared|G|the story is in the past tense]] and the sun [[shon|shone|G|irregular verb: shine, shone]] again. The sky was [[blew|blue|S|blue is spelt b-l-u-e; blew is a verb]] and everyone [[were|was|G|'everyone' is singular]] relieved. Mum [[open|opened|G|the story is in the past tense]] all the [[windos|windows|S|windows is spelt w-i-n-d-o-w-s]] to let in fresh air. We were glad to be outdoors again.`],
+["The New Neighbour",`The flat next to ours had been empty for months. Then, one Saturday morning, a large lorry stopped outside, and men began carrying boxes and furniture along the corridor. My mother peeked through the window and smiled. She said it would be nice to have friendly neighbours again after such a long time.
+
+A new family moved into the flat next to ours last week. Their son, Daniel, is [[tallest|taller|G|two people are compared, so use taller]] than me. He [[introdused|introduced|S|introduced ends in -duced]] himself at our door. His mother gave us a plate of [[biscutes|biscuits|S|biscuits has an i before the ts]]. We [[invitted|invited|S|invited has only one t]] them for dinner. They are [[realy|really|S|really has a double l]] friendly. My brother and Daniel [[plays|play|G|a plural subject takes play]] football together.
+
+The next evening, Daniel [[come|came|G|irregular verb: come, came]] over to play. We [[discoverd|discovered|S|discovered ends in -ered]] that we had [[similer|similar|S|similar ends in -ar]] interests. He [[teached|taught|G|irregular verb: teach, taught]] me a new card game, and we [[becomed|became|G|irregular verb: become, became]] good friends [[quick|quickly|G|an adverb is needed to describe how we became friends]]. I was glad he lived next door.`],
+["My Pet Hamster",`Peanut is a golden hamster with a round belly and tiny pink paws. He sleeps all day in a nest of tissue paper, and he wakes up as soon as the sun goes down. His favourite food is sunflower seeds, which he stuffs into his cheeks until they look like small balloons. Watching him is the best part of my evening.
+
+I have a pet hamster [[name|named|G|'named' describes the hamster]] Peanut. He is [[extremly|extremely|S|extreme + ly = extremely]] small. Every night, he [[run|runs|G|a habit with a singular subject takes -s]] on his wheel for hours. Dad says hamsters [[is|are|G|a plural subject takes are]] nocturnal animals, which means they are active at night. [[Becuase|Because|S|because is spelt b-e-c-a-u-s-e]] of this, I [[hardley|hardly|S|hardly has no e before ly]] get to play with him in the day.
+
+Last week, Peanut [[escape|escaped|G|the story is in the past tense]] from his cage! I [[searchd|searched|S|searched is spelt s-e-a-r-c-h-e-d]] under the sofa and behind the [[curtians|curtains|S|curtains is spelt c-u-r-t-a-i-n-s]]. Finally, I [[heared|heard|G|irregular verb: hear, heard]] a tiny [[scrathing|scratching|S|scratching has a t before the ch]] sound. He was [[hidding|hiding|S|hide + ing drops the e and has one d]] inside a shoe!`],
+["Chess Competition",`The hall was silent, apart from the soft ticking of the big clock on the wall. Rows of boards had been set up, and each one held black and white pieces in neat lines. Players sat very still with their chins resting on their hands. Parents were told to wait outside so that the children could think in peace.
+
+Zhi Hao [[enterd|entered|S|entered ends in -ered]] the inter-school chess competition. He had [[play|played|G|'had' needs the past participle: played]] chess since he was five. In the final round, his [[oponent|opponent|S|opponent has a double p]] made a careless mistake. Zhi Hao [[grabed|grabbed|S|grab + ed doubles the b]] the chance and [[quick|quickly|G|an adverb is needed to describe how he trapped]] trapped the queen. The crowd cheered as he [[shake|shook|G|irregular verb: shake, shook, shaken]] his opponent's hand.
+
+After the [[tournment|tournament|S|tournament has an a before the m]], his coach [[take|took|G|irregular verb: take, took]] him out for dinner. Zhi Hao [[tell|told|G|irregular verb: tell, told]] him that he [[hopes|hoped|G|the story is in the past tense]] to become a national champion. His coach [[reply|replied|G|the story is in the past tense]] that talent matters, but [[determinaton|determination|S|determination ends in -ation]] matters more.`],
+["Volunteering",`Our class had been looking forward to this visit for weeks. We made cards and posters, and we practised several songs in the school hall. The bus ride was noisy and full of laughter. When we arrived, a friendly nurse met us at the gate and led us into a bright, airy room filled with chairs and tables.
+
+Every month, our class [[visit|visits|G|a habit with a singular subject takes -s]] a home for the elderly. Last month, we [[sung|sang|G|the past tense of sing is sang]] songs and played games with the residents. One old lady, Madam Ong, [[tould|told|S|told is spelt t-o-l-d]] us stories about her childhood. Her stories were [[hilarous|hilarious|S|hilarious has an i before ous]]. We felt [[priviledged|privileged|S|privileged has no d before the ge]] to meet her. Madam Ong [[hug|hugged|G|the story is in the past tense]] each of us before we left.
+
+Before we left, the [[staf|staff|S|staff has a double f]] gave each of us a [[handmaid|handmade|S|handmade is spelt h-a-n-d-m-a-d-e]] card. On the bus home, we [[discuss|discussed|G|the story is in the past tense]] what we had [[learn|learnt|G|'had' needs the past participle: learnt]]. Many of us [[decide|decided|G|the story is in the past tense]] to visit again. Our teacher said that small acts of kindness [[makes|make|G|a plural subject takes make]] a big difference.`],
+["Recycling Drive",`The idea for the drive began in a Science lesson, when our teacher showed us a short video about plastic in the ocean. Many of us were shocked. We decided that our school should do something about it. The student council made posters, and each class was given a large bin to place near the canteen.
+
+Our school [[hold|held|G|irregular verb: hold, held]] a recycling drive last month. Pupils [[brang|brought|G|irregular verb: bring, brought]] old newspapers, bottles and cans. The [[enviroment|environment|S|environment has an n before the m]] club counted everything. It was the [[bigest|biggest|S|big becomes biggest: double the g]] collection in the school's history. Everyone was [[delited|delighted|S|delighted has a gh]]. If every family [[recycle|recycles|G|a singular subject takes -s]], we can reduce waste.
+
+The principal [[announce|announced|G|the story is in the past tense]] the results during assembly. Our class won a [[trophie|trophy|S|trophy ends in y]], and we held it up [[prowdly|proudly|S|proud + ly = proudly]]. Mr Goh [[say|said|G|irregular verb: say, said]] that every small effort [[count|counts|G|a singular subject takes -s]]. We [[promissed|promised|S|promised has only one s in the middle]] to keep recycling all year.`],
+["Camping at Pulau Ubin",`The ferry ride to the island took only a few minutes, and the sea was calm and blue. When we landed, we walked along a sandy track lined with coconut trees. Our teachers carried the heavy bags while we carried the tents. By late afternoon, we had reached the campsite near the water.
+
+Our class went camping at Pulau Ubin. We [[pitchd|pitched|S|pitch + ed = pitched]] our tents near the beach. At night, we roasted [[marshmellows|marshmallows|S|marshmallows has -mallows]] over the campfire. The wind [[blowed|blew|G|irregular verb: blow, blew]] so hard that our tent nearly [[fly|flew|G|the story is in the past tense]] away. Mr Lee [[hurridly|hurriedly|S|hurry becomes hurriedly: change y to i]] tied the ropes. We slept [[soundley|soundly|S|sound + ly = soundly]] after that.
+
+The next morning, we [[waked|woke|G|irregular verb: wake, woke]] up to the sound of birds chirping. Mr Lee [[cook|cooked|G|the story is in the past tense]] [[scrambeled|scrambled|S|scrambled has no e before the d]] eggs on a small stove. We [[eat|ate|G|irregular verb: eat, ate]] them quickly because we were hungry. We [[packd|packed|S|packed is spelt p-a-c-k-e-d]] up and headed home, [[tire|tired|G|an adjective is needed here]] but happy.`],
+["The Zoo Visit",`The zoo was already busy when we arrived, and queues had formed at the gates. A friendly guide handed each of us a map and a small notebook. We were told to write down three interesting facts about any animal we liked. Excited, we hurried towards the entrance, our shoes crunching on the gravel.
+
+We went to the zoo on a [[sunney|sunny|S|sunny has a double n and ends in y]] morning. The giraffe stretched its long neck to [[reech|reach|S|reach is spelt r-e-a-c-h]] the leaves. A baby elephant [[spray|sprayed|G|the story is in the past tense]] water over [[it's|its|G|'its' shows belonging and has no apostrophe]] mother. The monkeys [[swinged|swung|G|irregular verb: swing, swung]] from branch to branch. The tigers looked [[dangerus|dangerous|S|dangerous ends in -ous]] but we were safe. We spent the whole day learning about animals.
+
+At lunchtime, our teacher [[buyed|bought|G|irregular verb: buy, bought]] ice cream for everyone. Zara [[drop|dropped|G|the story is in the past tense]] hers, and a hungry [[pegion|pigeon|S|pigeon is spelt p-i-g-e-o-n]] [[swoped|swooped|S|swooped keeps both o's]] down to eat it. We all [[laugh|laughed|G|the story is in the past tense]]. It was the [[funnyest|funniest|S|funny becomes funniest: change y to i]] moment of the day.`],
+["The Night Safari",`As night fell, the forest around us came alive. Insects chirped from the bushes, and a soft wind rustled through the leaves. The tram moved slowly along a narrow track, its dim lights barely lighting the way. The guide spoke in a low voice, pointing out shapes among the trees.
+
+It was our first visit to the Night Safari. The animals [[becomes|become|G|a plural subject takes become]] active after dark. A leopard [[creeped|crept|G|irregular verb: creep, crept]] quietly past our tram. Its eyes gleamed like [[lantrens|lanterns|S|lanterns has an r before the n]]. Everyone held their [[breathe|breath|S|the noun is breath; breathe is the verb]] in [[excitment|excitement|S|excitement keeps the e before ment]]. It was an [[unforgetable|unforgettable|S|unforgettable has a double t]] experience.
+
+On the way out, we [[pass|passed|G|the story is in the past tense]] a cage of fruit bats. Several [[flyed|flew|G|irregular verb: fly, flew]] overhead, and their wings [[was|were|G|'wings' is plural]] [[suprisingly|surprisingly|S|surprisingly has a double r]] large. [[Evryone|Everyone|S|everyone is spelt e-v-e-r-y-o-n-e]] [[gasp|gasped|G|the story is in the past tense]] in amazement. It was a perfect end to the night.`],
+["Cooking Class",`The cooking room was bright and spotless, with rows of steel counters and shiny stoves. Each of us wore an apron and a paper hat. Mrs Sim stood at the front, holding up a bag of rice and a wooden spoon. She explained that cooking was a mixture of patience, practice and a little bit of fun.
+
+In cooking class, Mrs Sim [[teach|taught|G|irregular verb: teach, taught]] us to make fried rice. First, we [[choped|chopped|S|chop + ed doubles the p]] the vegetables into small pieces. We had to be [[carefull|careful|S|careful ends in a single l]] because the oil was bubbling. Aiden [[accidently|accidentally|S|accidental + ly = accidentally]] spilt some on the stove. We [[eated|ate|G|irregular verb: eat, ate]] the fried rice for lunch, and it was [[delishous|delicious|S|delicious is spelt d-e-l-i-c-i-o-u-s]].
+
+At the end of the lesson, Mrs Sim [[ask|asked|G|the story is in the past tense]] us to wash the [[dishs|dishes|G|dish becomes dishes]]. Everyone [[help|helped|G|the story is in the past tense]], and the kitchen was [[spotles|spotless|S|spotless has a double s]] after we [[tidyed|tidied|G|tidy becomes tidied]] up. Mrs Sim was [[impressd|impressed|S|impressed has an e before the d]] with our teamwork.`],
+["The Football Match",`The match was held on a bright Saturday morning, and the stands were packed with noisy supporters. Our players warmed up on the grass, stretching and passing the ball between them. The referee checked his watch and blew a long whistle. Drums beat steadily, and the crowd roared as the game kicked off.
+
+Our school team played [[agaisnt|against|S|against has ain before st]] a strong team. The first half was scoreless. In the second half, Danish's shot [[fly|flew|G|the story is in the past tense]] past the goalkeeper. The crowd [[cheerd|cheered|S|cheered has an e before the d]] loudly. The other team [[equlised|equalised|S|equalised is spelt e-q-u-a-l-i-s-e-d]] in the last minutes. In the end, our team [[winned|won|G|irregular verb: win, won]] by [[too|two|S|'two' is the number; 'too' means also]] goals to one.
+
+After the match, both teams [[line|lined|G|the story is in the past tense]] up to shake hands. The other captain [[congratulate|congratulated|G|the story is in the past tense]] ours [[warmley|warmly|S|warm + ly = warmly]]. Our coach [[tell|told|G|irregular verb: tell, told]] us that we had [[play|played|G|'had' needs the past participle: played]] with great [[couragge|courage|S|courage ends in -age]]. We went home tired but proud.`],
+["Swimming Lesson",`The pool was wide and blue, and the water shimmered under the bright lights. A row of children stood along the edge, waiting for their coach. Some splashed their feet while others chatted nervously. The air smelt of chlorine and sunscreen, and the sound of laughter echoed under the high ceiling.
+
+Hana was [[afrad|afraid|S|afraid is spelt a-f-r-a-i-d]] of deep water. She [[taked|took|G|irregular verb: take, took]] a deep breath and [[jumpped|jumped|S|jump + ed has only one p]] in. She [[swimmed|swam|G|irregular verb: swim, swam]] a full length of the pool. Her coach clapped and said she had [[improve|improved|G|'had' needs the past participle: improved]]. Hana felt much more [[confidant|confident|S|the adjective is confident; a confidant is a person]]. She cannot wait for her next lesson.
+
+After the lesson, Hana [[dry|dried|G|dry becomes dried]] herself and [[wrap|wrapped|G|the story is in the past tense]] a towel around her [[sholders|shoulders|S|shoulders has a u after the o]]. Her mother [[hug|hugged|G|the story is in the past tense]] her and said, "[[Your|You're|G|you're means you are]] so brave!" Hana felt [[prowd|proud|S|proud is spelt p-r-o-u-d]] of herself.`],
+["Art Class",`The art room smelt of paint and fresh paper. Brushes of every size stood in jars, and the sinks were stained with swirls of colour. Our teacher, Mr Yeo, showed us pictures of famous paintings and told us to look closely at the use of light. Then he handed out sheets of thick paper and pots of paint.
+
+Our art teacher asked us to paint a [[landscap|landscape|S|landscape ends in -scape]]. I mixed blue and yellow to make [[grean|green|S|green has a double e]]. Rina [[draw|drew|G|irregular verb: draw, drew]] a [[beutiful|beautiful|S|beautiful is spelt b-e-a-u-t-i-f-u-l]] sunset. Her colours were [[brightter|brighter|S|bright + er has only one t]] than mine. The teacher [[hanged|hung|G|pictures are hung; hanged is only used for people]] our paintings on the wall.
+
+At the end of the lesson, we [[display|displayed|G|the story is in the past tense]] our work in the corridor. Parents [[admire|admired|G|the story is in the past tense]] the colourful [[artwoks|artworks|S|artworks has an r before the k]]. Rina's sunset caught the [[attension|attention|S|attention is spelt a-t-t-e-n-t-i-o-n]] of the principal, who [[say|said|G|irregular verb: say, said]] it was the most [[creativ|creative|S|creative ends in e]] piece he had seen.`],
+["Robotics Club",`The club room was crowded with wires, screws and half-finished machines. On a long table, small robots stood in neat rows, their lights blinking softly. Members wore safety goggles and listened carefully as Mr Hassan explained the rules of the competition. Everyone was eager to find out whose robot would be the fastest.
+
+The Robotics Club meets every Wednesday [[afternon|afternoon|S|afternoon has an o before the on]]. Last week, the members [[buil|built|G|irregular verb: build, built]] a robot that can [[navigates|navigate|G|after 'can' use the plain verb]] a maze. At first, it [[keep|kept|G|irregular verb: keep, kept]] hitting the walls. Mr Hassan told them to check the [[sensers|sensors|S|sensor ends in -or]]. After some adjustments, the robot [[compleated|completed|S|completed has no a]] the maze without a mistake.
+
+Next week, the club will [[enters|enter|G|after 'will' use the plain verb]] a national competition. Mr Hassan reminded the members to [[tested|test|G|after 'to' use the plain verb]] their robot [[agian|again|S|again is spelt a-g-a-i-n]]. [[Evry|Every|S|every is spelt e-v-e-r-y]] member [[are|is|G|'every member' is singular]] [[egar|eager|S|eager is spelt e-a-g-e-r]] to win.`],
+["A Stormy Night",`The wind had been rising since the afternoon, and dark clouds rolled over the sky like heavy blankets. By night, the first drops of rain were rattling against the windows. Our family gathered in the living room with a torch and a few candles in case the power went out. The curtains billowed as the gusts grew stronger.
+
+Thunder [[rumbeled|rumbled|S|rumbled has no e before the l]] in the distance as dark clouds gathered. Within minutes, rain was pouring down [[heavyly|heavily|S|heavy becomes heavily: change y to i]]. Mum [[switch|switched|G|the story is in the past tense]] off the lights to be safe. My little brother [[hide|hid|G|irregular verb: hide, hid]] under the blanket because he was [[scarred|scared|S|scared has one r; scarred means marked by a wound]]. By morning, the storm had [[pass|passed|G|'had' needs the past participle: passed]] and the streets were flooded.
+
+In the morning, we [[walk|walked|G|the story is in the past tense]] outside and [[see|saw|G|irregular verb: see, saw]] fallen branches everywhere. A big tree had [[fall|fallen|G|'had' needs the past participle: fallen]] across the road. Workers [[cutted|cut|G|irregular verb: cut, cut, cut]] it into logs, and soon the road was [[cleer|clear|S|clear is spelt c-l-e-a-r]]. Everyone [[help|helped|G|the story is in the past tense]] to tidy up.`],
+["Market Day",`Colourful stalls stretched across the school field, each one decorated with balloons and handmade signs. Pupils called out to passers-by, offering cakes, bookmarks, keychains and cold drinks. The sun shone brightly, and the field was filled with the sounds of chatter and music. Parents strolled around with shopping bags, smiling with pleasure.
+
+Our school held a Market Day to [[rase|raise|S|raise is spelt r-a-i-s-e]] money for charity. Each class [[sell|sold|G|the story is in the past tense]] something [[diffrent|different|S|different is spelt d-i-f-f-e-r-e-n-t]]. Our stall offered cupcakes [[decoreted|decorated|S|decorated is spelt d-e-c-o-r-a-t-e-d]] with [[colourfull|colourful/colorful|S|colourful ends in a single l]] icing. Within an hour, we had sold [[evrything|everything|S|everything starts with every]].
+
+By lunchtime, our stall had [[earn|earned|G|'had' needs the past participle: earned]] ninety dollars. We [[count|counted|G|the story is in the past tense]] the money twice to make [[shure|sure|S|sure is spelt s-u-r-e]] it was [[corect|correct|S|correct has a double r]]. The principal [[thank|thanked|G|the story is in the past tense]] us for our [[genarosity|generosity|S|generosity is spelt g-e-n-e-r-o-s-i-t-y]].`],
+["The Museum Trip",`The museum was cool and quiet, with polished floors and soft lighting. Glass cases displayed old coins, tools and clothing from long ago. We moved from room to room in small groups, each carrying a worksheet. At every stop, the guide paused to tell us a story about the people who had once used these objects.
+
+We visited the National Museum with our [[histroy|history|S|history is spelt h-i-s-t-o-r-y]] teacher. The guide [[explaind|explained|S|explained has an e before the d]] how Singapore [[have|has|G|a singular subject takes has]] changed over the years. One [[exibit|exhibit|S|exhibit has an h after the x]] showed old [[photograps|photographs|S|photographs ends in -graphs]] of the Singapore River. Many pupils [[was|were|G|a plural subject takes were]] amazed.
+
+Before we left, the guide [[show|showed|G|the story is in the past tense]] us a model of an old kampung. [[Their|There|S|'there' is used with 'were'; 'their' shows belonging]] were wooden houses on stilts and [[chickins|chickens|S|chickens is spelt c-h-i-c-k-e-n-s]] running [[freeley|freely|S|free + ly = freely]]. We [[wish|wished|G|the story is in the past tense]] we could [[of|have|G|'could have' is correct; 'could of' is a common mistake]] lived there.`],
+["Grandfather's Watch",`The watch had a round face, a worn leather strap and tiny gold numbers. Grandfather kept it in a small wooden box lined with soft cloth. When I was little, he would let me hold it to my ear and listen to the faint ticking. I remember feeling as though I were holding a tiny, beating heart.
+
+Grandfather's old watch [[stoped|stopped|S|stop + ed doubles the p]] working last year. It was a [[presious|precious|S|precious has -cious]] gift from his own father, who [[give|gave|G|irregular verb: give, gave]] it to him on his [[eightteenth|eighteenth|S|eighteenth is spelt e-i-g-h-t-e-e-n-t-h]] birthday. A watchmaker [[replace|replaced|G|the story is in the past tense]] the broken spring. Grandfather wears it proudly on [[specal|special|S|special has an i before the al]] occasions.
+
+Last week, Grandfather [[lend|lent|G|irregular verb: lend, lent]] it to me for a school play. I [[wear|wore|G|irregular verb: wear, wore]] it on my wrist and felt very [[importent|important|S|important ends in -ant]]. After the play, I [[return|returned|G|the story is in the past tense]] it [[safley|safely|S|safe + ly = safely]]. He [[smile|smiled|G|the story is in the past tense]] and said it would be mine one day.`],
+["Kite Flying",`The park was wide and green, with a gentle slope that led down to the water. Families spread out their mats and unpacked picnic baskets. Above us, kites of every shape and colour danced in the sky. Some were long and thin, like snakes, while others were round, like glowing suns.
+
+Every weekend, Dad [[take|takes|G|a habit with a singular subject takes -s]] us to Marina Barrage to fly kites. The [[breaze|breeze|S|breeze has a double e]] there is [[perfct|perfect|S|perfect has an e before the c]]. My kite, [[wich|which|S|which begins with wh]] is [[shape|shaped|G|'is shaped like' needs the past participle]] like a [[draggon|dragon|S|dragon has only one g]], flies the highest. We always have a lot of fun.
+
+Yesterday, a gust of wind [[lift|lifted|G|the story is in the past tense]] my kite high into the [[clowds|clouds|S|clouds has ou]]. It [[rised|rose|G|irregular verb: rise, rose]] higher and higher. People [[stop|stopped|G|the story is in the past tense]] to [[wach|watch|S|watch has a t before the ch]] it. A little girl clapped her hands [[excitedley|excitedly|S|excited + ly = excitedly]].`],
+["The Spelling Bee",`The competition was held in the school hall, and the stage was decorated with bright banners. A long table stood at the front, where three judges sat with their pens and score sheets. Contestants waited in a line, mouthing words under their breath. Parents in the audience kept their hands folded and their eyes fixed on the stage.
+
+Naomi had [[prepaired|prepared|S|prepare + d = prepared]] for the spelling bee for [[mounths|months|S|months is spelt m-o-n-t-h-s]]. Each night, she [[write|wrote|G|the story is in the past tense]] difficult words ten times. On stage, her palms were [[swety|sweaty|S|sweaty is spelt s-w-e-a-t-y]] and her heart pounded to the [[rythm|rhythm|S|rhythm has two h's]] of the ticking clock. She spelt every letter [[correctley|correctly|S|correct + ly = correctly]] and won the title.
+
+The final word was "necessary". Naomi [[pause|paused|G|the story is in the past tense]] and [[closd|closed|S|closed is spelt c-l-o-s-e-d]] her eyes. She [[spell|spelt|G|the story is in the past tense]] it slowly, one letter at a time. The hall [[bursted|burst|G|irregular verb: burst, burst, burst]] into cheers. Naomi [[hugd|hugged|S|hug + ed doubles the g]] her parents [[tightley|tightly|S|tight + ly = tightly]].`],
+["The Broken Vase",`It was a quiet afternoon, and Kai was home alone. His grandmother had gone to the market, and the house was still. He had been told many times not to play ball indoors, but the living room was so large and so inviting. He kicked the ball gently at first, then harder, then harder again.
+
+A loud crash [[ecoed|echoed|S|echoed has ch]] through the house. Kai [[freezed|froze|G|irregular verb: freeze, froze]]. The vase, which belonged to his [[grandmuther|grandmother|S|grandmother ends in -mother]], lay in [[peices|pieces|S|pieces follows i before e]] on the floor. He knew he should [[tells|tell|G|after 'should' use the plain verb]] the truth. His grandmother [[forgive|forgave|G|irregular verb: forgive, forgave]] him because he was honest.
+
+Grandmother [[explain|explained|G|the story is in the past tense]] that the vase was [[olde|old|S|old is spelt o-l-d]] and could be [[replace|replaced|G|the passive form needs 'replaced']]. "What matters most is [[honesety|honesty|S|honesty is spelt h-o-n-e-s-t-y]]," she said. Kai [[feeled|felt|G|irregular verb: feel, felt]] much lighter. He promised to be more [[carful|careful|S|careful is spelt c-a-r-e-f-u-l]] in future.`],
+["Moving House",`The movers arrived early on Saturday morning, carrying brown boxes and rolls of tape. The old flat looked bare, with pale squares on the walls where pictures had hung. My parents hurried from room to room, checking cupboards and drawers. Our cat sat on the windowsill, watching the strange scene with wide eyes.
+
+My family [[have|has|G|'family' is singular here, so use has]] moved to a bigger flat. Packing was exhausting. We [[wrap|wrapped|G|the story is in the past tense]] every plate in newspaper. The movers lifted the [[heavey|heavy|S|heavy ends in y]] sofa. I [[mised|missed|S|missed has a double s]] my old friends [[terribley|terribly|S|terrible becomes terribly]], but I soon [[maked|made|G|irregular verb: make, made]] new ones.
+
+On the first night, I [[layed|lay|G|irregular verb: lie, lay]] awake in my new room, [[listenning|listening|S|listen + ing has only one n]] to [[strang|strange|S|strange ends in e]] sounds. The next morning, Mum [[call|called|G|the story is in the past tense]] me for breakfast. We [[unpack|unpacked|G|the story is in the past tense]] the last box and [[finaly|finally|S|final + ly = finally]] felt at home.`],
+["Learning to Cycle",`The bicycle was blue, with a shiny bell and two small training wheels that Dad had taken off the week before. We stood on the quiet path at the edge of the park, where there were few people and no cars. A light breeze rustled the leaves. I gripped the handlebars so tightly that my fingers turned white.
+
+Dad promised to teach me how to cycle. At first, I [[falled|fell|G|irregular verb: fall, fell]] off again and again. My knees [[hurted|hurt|G|hurt is the same in every tense]] badly, but I refused to give up. [[Gradualy|Gradually|S|gradual + ly = gradually]], I [[learn|learned|G|the story is in the past tense]] to [[balence|balance|S|balance ends in -ance]]. One day, I realised that Dad had [[leted|let|G|irregular verb: let, let, let]] go of the seat.
+
+Last Sunday, I [[cycle|cycled|G|the story is in the past tense]] around the park [[allone|alone|S|alone has only one l]]. The wind [[blow|blew|G|irregular verb: blow, blew]] against my face. I [[wave|waved|G|the story is in the past tense]] to Dad, who [[stand|stood|G|irregular verb: stand, stood]] under a tree and [[proudley|proudly|S|proud + ly = proudly]] gave me a thumbs up.`],
+["The Vegetable Garden",`The garden lay behind the school canteen, in a sunny corner of the field. Rows of wooden boxes were filled with dark, rich soil, and each box had a small sign with the name of a class. A hose stretched across the grass, and a small shed held trowels, gloves and watering cans.
+
+Our school has a small vegetable garden. Pupils [[takes|take|G|a plural subject takes take]] turns to [[watter|water|S|water has only one t]] the plants. Last term, we [[plant|planted|G|the sentence is in the past tense]] spinach and [[tomatos|tomatoes|G|tomato becomes tomatoes]]. After two weeks, tiny green [[leafs|leaves|G|the plural of leaf is leaves]] [[apeared|appeared|S|appeared has a double p]]. It is amazing how fast they grow.
+
+Next month, we will [[harvests|harvest|G|after 'will' use the plain verb]] the vegetables. Our teacher [[say|said|G|the story is in the past tense]] we can take some home. We [[plan|planned|G|the story is in the past tense]] to cook a [[vegitable|vegetable|S|vegetable is spelt v-e-g-e-t-a-b-l-e]] soup for our families. Everyone [[are|is|G|'everyone' is singular]] excited. [[Gardning|Gardening|S|gardening has an e after the d]] has taught us a lot.`],
+["Beach Clean-up",`The morning was bright and warm, and the sea sparkled beneath a cloudless sky. We gathered at the beach in matching T-shirts, holding large rubbish bags and long tongs. A volunteer in a green cap explained how to sort the items we found. She reminded us to stay together and to drink plenty of water.
+
+On Saturday, our class joined a beach clean-up at East Coast Park. We [[wear|wore|G|irregular verb: wear, wore]] gloves and picked up [[rubish|rubbish|S|rubbish has a double b]]. The amount of plastic was [[shokking|shocking|S|shocking is spelt s-h-o-c-k-i-n-g]]. Bottles, straws and bags [[was|were|G|a plural subject takes were]] everywhere. A volunteer [[explain|explained|G|the story is in the past tense]] that plastic can harm sea animals. By evening, we felt proud of [[ourselfs|ourselves|G|the plural of self is selves]].
+
+Afterwards, the organisers [[give|gave|G|irregular verb: give, gave]] each of us a [[certifcate|certificate|S|certificate has an i after the f]]. We [[take|took|G|irregular verb: take, took]] a group photo [[besid|beside|S|beside ends in e]] the sea. I [[promise|promised|G|the story is in the past tense]] to [[returns|return|G|after 'to' use the plain verb]] next month.`],
+["Lost in the Mall",`The mall was busy that afternoon, filled with shoppers carrying bags and children clinging to their parents. Music played softly from the speakers, and the smell of freshly baked bread floated from a nearby shop. Aisha's mother had promised to buy her new shoes. She had been looking forward to this trip all week.
+
+Aisha let go of her mother's hand to look at a toy [[displey|display|S|display ends in -ay]]. When she turned around, her mother [[have|had|G|the story is in the past tense]] vanished. Aisha [[wanderd|wandered|S|wandered has an e before the d]] through the crowd, trying not to panic. A security guard [[notice|noticed|G|the story is in the past tense]] her tears and [[lead|led|G|the past tense of lead is led]] her to the [[informaton|information|S|information has an i before the o]] counter.
+
+Her mother [[hug|hugged|G|the story is in the past tense]] her tightly and [[cry|cried|G|cry becomes cried]] with relief. "I will never let go of your hand [[agin|again|S|again is spelt a-g-a-i-n]]," she said. Aisha [[nod|nodded|G|the story is in the past tense]] and [[thank|thanked|G|the story is in the past tense]] the guard. Then her mother [[buyed|bought|G|irregular verb: buy, bought]] her an ice cream to celebrate.`],
+["At the Dentist",`The clinic was small and clean, with a fish tank in the waiting room and cartoon posters on the walls. The receptionist smiled and asked Jia Wei to take a seat. He picked up a magazine, but he could not read a single word. His palms felt damp, and his stomach felt as though it were full of butterflies.
+
+Jia Wei felt [[nervus|nervous|S|nervous ends in -ous]] about visiting the dentist. Dr Lim [[smile|smiled|G|the story is in the past tense]] gently and showed him the [[instrumants|instruments|S|instruments is spelt i-n-s-t-r-u-m-e-n-t-s]] she would use. The check-up was quick and [[painles|painless|S|painless has a double s]]. She advised him to brush [[twise|twice|S|twice ends in -ice]] a day and to avoid [[sugery|sugary|S|sugary has an a after the g]] drinks.
+
+Jia Wei [[open|opened|G|the story is in the past tense]] his mouth wide while Dr Lim [[examine|examined|G|the story is in the past tense]] his teeth. She [[finded|found|G|irregular verb: find, found]] one small [[cavaty|cavity|S|cavity is spelt c-a-v-i-t-y]] and [[filld|filled|S|filled has a double l]] it [[quikly|quickly|S|quick + ly = quickly]]. Jia Wei walked out of the clinic with a bright smile.`],
+["The Class Photo",`The photographer arrived with a tall tripod and a large black camera. He walked around the steps, studying the light and frowning at the clouds. Pupils straightened their uniforms and combed down their hair. Some of the girls whispered and giggled, while the boys pretended not to care how they looked.
+
+Our class [[gather|gathered|G|the story is in the past tense]] on the school steps for the class photo. Mr Wong [[arrange|arranged|G|the story is in the past tense]] us by [[hieght|height|S|height is spelt h-e-i-g-h-t]]. The shortest pupils [[sit|sat|G|the past tense of sit is sat]] in front, while the taller ones [[standed|stood|G|irregular verb: stand, stood]] behind. The photographer told us to [[smil|smile|S|smile ends in e]].
+
+A week later, the photographs [[arrive|arrived|G|the story is in the past tense]]. Everyone [[crowd|crowded|G|the story is in the past tense]] around to look. Kevin's eyes were [[shutt|shut|S|shut has only one t]] in the photo, and everyone [[laugh|laughed|G|the story is in the past tense]]. Mr Wong [[promise|promised|G|the story is in the past tense]] to take another one [[tomorow|tomorrow|S|tomorrow has a double r]].`],
+["Examination Week",`For weeks, the whole school had been preparing for the examinations. The library was packed during recess, and many pupils carried thick notes under their arms. Teachers handed out past-year papers and gave tips on how to manage time. In the evenings, the lights in many flats stayed on long after dinner.
+
+Exam week was [[stresfull|stressful|S|stressful has a double s and ends in a single l]] for everyone. Rahul [[stay|stayed|G|the story is in the past tense]] up late to revise, which made him [[sleepyer|sleepier|S|sleepy becomes sleepier: change y to i]] than usual. On the first paper, he [[forgeted|forgot|G|irregular verb: forget, forgot]] to bring his [[calculater|calculator|S|calculator ends in -or]], but his friend [[lend|lent|G|irregular verb: lend, lent]] him a spare one.
+
+After the last paper, the class [[celebrate|celebrated|G|the story is in the past tense]] at the [[playgrond|playground|S|playground has ou]]. Rahul [[sayed|said|G|irregular verb: say, said]] he would [[sleeps|sleep|G|after 'would' use the plain verb]] for a whole day. His friend [[remind|reminded|G|the story is in the past tense]] him that the results [[is|are|G|'results' is plural]] still to come.`],
+["School Camp",`The camp took place at a large outdoor centre, surrounded by tall trees and wide fields. On the first morning, we were divided into groups and given bright bandanas. Our instructors, who wore green caps, taught us how to tie knots and read maps. Everything seemed new and exciting, and nobody wanted to waste a single moment.
+
+The Primary 6 camp [[last|lasted|G|the story is in the past tense]] three days. We [[sleep|slept|G|irregular verb: sleep, slept]] in [[dormitorys|dormitories|G|dormitory becomes dormitories]] and ate in a large [[cafetaria|cafeteria|S|cafeteria is spelt c-a-f-e-t-e-r-i-a]]. The [[higlight|highlight|S|highlight has gh]] was a night hike. Using only [[torchs|torches|G|torch becomes torches]], we found our way back safely.
+
+On the final night, we [[perform|performed|G|the story is in the past tense]] skits around a campfire. My group [[act|acted|G|the story is in the past tense]] out a story about a [[forgetfull|forgetful|S|forgetful ends in a single l]] pirate. The instructors clapped and [[cheer|cheered|G|the story is in the past tense]] the [[lowdest|loudest|S|loudest is spelt l-o-u-d-e-s-t]]. I will never [[forgit|forget|S|forget ends in -et]] this camp.`],
+["Mid-Autumn Festival",`The park was glowing with soft yellow light, and the air was filled with the sweet smell of tea and mooncakes. Children ran about with paper lanterns shaped like rabbits, stars and fish. Families sat on mats under the trees, talking and laughing. High above, the moon was full and shining, like a giant silver coin.
+
+On Mid-Autumn night, my family [[gather|gathered|G|the story is in the past tense]] in the park with our lanterns. The moon was round and [[brite|bright|S|bright has gh]]. We [[share|shared|G|the story is in the past tense]] mooncakes [[filed|filled|S|filled has a double l]] with lotus paste while Grandma told us the [[legand|legend|S|legend ends in -end]] of the Moon Lady. [[Childrens|Children|G|children is already plural]] ran around with glowing lanterns.
+
+Later, we [[lighted|lit|G|irregular verb: light, lit]] our lanterns and [[walk|walked|G|the story is in the past tense]] along the path. The lanterns [[glow|glowed|G|the story is in the past tense]] like tiny [[starrs|stars|S|stars has only one r]]. A little boy [[drop|dropped|G|the story is in the past tense]] his lantern and [[begun|began|G|the past tense of begin is began]] to cry, but his father quickly lit it again.`],
+["Hari Raya",`The morning of Hari Raya began with prayers at the mosque. Afterwards, the family returned home dressed in matching green outfits. The flat was spotless, and the sweet scent of cookies filled every room. Plates of pineapple tarts, kuih lapis and ketupat were arranged neatly on the table.
+
+During Hari Raya, we [[visit|visited|G|the story is in the past tense]] our relatives. Aunt Siti had [[cook|cooked|G|'had' needs the past participle: cooked]] a huge pot of rendang. We [[recieved|received|S|received follows i before e except after c, so it is ei]] green packets, and my cousins compared their [[colection|collection|S|collection has a double l]]. Our [[nieghbours|neighbours/neighbors|S|neighbours has ei before gh]] dropped by too. It was a [[joyfull|joyful|S|joyful ends in a single l]] day.
+
+In the evening, we [[play|played|G|the story is in the past tense]] [[traditionel|traditional|S|traditional ends in -al]] games such as congkak. My grandfather [[win|won|G|irregular verb: win, won]] every round, [[althogh|although|S|although is spelt a-l-t-h-o-u-g-h]] he pretended to be surprised. We [[sleept|slept|S|slept is spelt s-l-e-p-t]] [[happyly|happily|S|happy becomes happily]] that night.`],
+["Chinese New Year",`Red lanterns hung from the ceiling, and the flat was decorated with golden ornaments. Mandarin oranges were stacked in neat pyramids on the coffee table. In the kitchen, my aunts were busy preparing dishes, and the delicious smell drifted through the air. The whole family had come home, and the flat was filled with noise and laughter.
+
+Every Chinese New Year, my [[grandparants|grandparents|S|grandparents ends in -parents]] host a reunion dinner. Relatives [[comes|come|G|a plural subject takes come]] from all over the island. The table is [[fill|filled|G|the passive form needs 'filled']] with [[dishs|dishes|G|dish becomes dishes]] of food. The elders [[gives|give|G|a plural subject takes give]] red packets to the children, and we wish each other [[prosparity|prosperity|S|prosperity is spelt p-r-o-s-p-e-r-i-t-y]].
+
+After dinner, the children [[play|played|G|the story is in the past tense]] games while the adults [[chat|chatted|G|the story is in the past tense]] [[cheerfuly|cheerfully|S|cheerful + ly = cheerfully]]. My uncle [[tell|told|G|irregular verb: tell, told]] us jokes that [[maked|made|G|irregular verb: make, made]] everyone laugh. We stayed up until [[midnite|midnight|S|midnight ends in -ght]].`],
+["Deepavali Lights",`Colourful rangoli patterns decorated the floor outside every door. Garlands of marigold flowers hung over the entrances, and oil lamps glowed softly in the dark. The streets were crowded with families in bright new clothes. Shops were open late, selling sweets, garlands and glittering ornaments.
+
+Our street is [[decorate|decorated|G|the passive form needs 'decorated']] with bright lights for Deepavali. The [[colorfull|colourful/colorful|S|colourful ends in a single l]] lamps shine through the night. Families [[lights|light|G|a plural subject takes light]] oil lamps at their [[enterance|entrance|S|entrance has no a before the nce]]. The scent of jasmine and [[insence|incense|S|incense has a c before the e]] [[fill|fills|G|a singular subject 'scent' takes fills]] the air.
+
+At night, the whole [[neigbourhood|neighbourhood/neighborhood|S|neighbourhood has ghb in the middle]] [[sparkle|sparkled|G|the story is in the past tense]] like a fairy tale. Children [[holds|held|G|the story is in the past tense]] sparklers while their parents [[takes|took|G|the story is in the past tense]] photographs. My friend Kavya [[invite|invited|G|the story is in the past tense]] us into her house and [[serve|served|G|the story is in the past tense]] us sweets.`],
+["Orchestra Practice",`The music room was a large, airy space with tall windows and rows of black chairs. Music stands were set up in a half circle, and instruments lay in open cases on the floor. The members tuned their strings and polished their brass until everything shone. Mr Chong tapped his baton on the stand and waited for silence.
+
+The school [[orcestra|orchestra|S|orchestra has an h after the c]] rehearses every Tuesday afternoon. Mr Chong [[raise|raised|G|the story is in the past tense]] his baton, and the music [[begun|began|G|the past tense of begin is began]]. The [[trumpats|trumpets|S|trumpets ends in -ets]] joined in [[loudley|loudly|S|loud + ly = loudly]] while everyone [[concentrate|concentrated|G|the story is in the past tense]] on keeping time.
+
+At the end of the piece, the audience [[stand|stood|G|irregular verb: stand, stood]] up and [[clap|clapped|G|the story is in the past tense]] [[enthusiasticly|enthusiastically|S|enthusiastically ends in -ically]]. Mr Chong [[bow|bowed|G|the story is in the past tense]] to them. The players [[was|were|G|'players' is plural]] delighted, and [[Rehersals|Rehearsals|S|rehearsals has an a after the e]] had been worth every minute.`],
+["A Kind Teacher",`Mrs Devi has been teaching for more than twenty years, and many of her former pupils still visit her. She always arrives early, and she keeps a small box of sweets in her drawer for children who need cheering up. Her classroom is neat and bright, with colourful charts covering the walls. Nobody ever feels afraid to ask her questions.
+
+Mrs Devi is the [[kindist|kindest|S|kindest ends in -est]] teacher I have ever [[meet|met|G|'have ever' needs the past participle: met]]. She [[alway|always|S|always ends in s]] listens [[patient|patiently|G|an adverb is needed to describe how she listens]] to her pupils. When I struggled with fractions, she stayed back to [[explan|explain|S|explain has an i before the n]] them again. Her [[encouragment|encouragement|S|encouragement keeps the e before ment]] helped me to improve my marks.
+
+Last week, I [[forget|forgot|G|irregular verb: forget, forgot]] my [[homwork|homework|S|homework has an e after the m]] at home. I was [[scare|scared|G|an adjective is needed here]] that she would be [[angery|angry|S|angry has no e]]. Instead, she [[smile|smiled|G|the story is in the past tense]] and [[say|said|G|irregular verb: say, said]] I could bring it the next day.`],
+["The Last Day of Term",`The term had flown by, and soon the final bell would ring. For days, the pupils had been clearing their lockers and returning library books. The notice boards were empty, and the posters had been taken down. In the staff room, teachers packed away their files and said cheerful goodbyes to one another.
+
+On the last day of term, the classroom felt [[strangly|strangely|S|strange + ly = strangely]] quiet. The desks [[was|were|G|a plural subject takes were]] empty and the walls were [[bear|bare|S|bare means empty; a bear is an animal]]. Our teacher [[hand|handed|G|the story is in the past tense]] out the report books. When I opened mine, I saw that my marks had [[improve|improved|G|'had' needs the past participle: improved]], and I [[grined|grinned|S|grin + ed doubles the n]] from ear to ear.
+
+Outside, my friends [[wait|waited|G|the story is in the past tense]] for me at the school [[gait|gate|S|gate is spelt g-a-t-e; gait means a way of walking]]. We [[hug|hugged|G|the story is in the past tense]] one another and promised to [[keeps|keep|G|after 'to' use the plain verb]] in touch. Next year, we will [[attends|attend|G|after 'will' use the plain verb]] different [[secondry|secondary|S|secondary is spelt s-e-c-o-n-d-a-r-y]] schools.`]
+];
+
+const TIPS=[
+ "i before e, except after c: relief, believe, receive, ceiling.",
+ "Short word + ed or ing after one vowel + one consonant: double the last letter (stop → stopped, big → biggest).",
+ "Drop the silent e before -ing and -ed: prepare → preparing, fade → faded.",
+ "Words ending in consonant + y: change y to i before -ed, -er, -est, -ly (carry → carried, happy → happiest, hurry → hurriedly).",
+ "Adding -ly to a word ending in l keeps both l's: careful → carefully, final → finally.",
+ "-ful at the end of a word has only one l: careful, grateful, joyful, stressful.",
+ "Irregular past tenses must be memorised: swim → swam, bring → brought, take → took, forgive → forgave.",
+ "'had / have / has' + past participle: had ridden, had played, has changed.",
+ "After can, could, would, should, must use the plain verb: would blow, should tell.",
+ "Singular subject (he, she, it, everyone, queue) → is / was / has / verb + s. Plural subject → are / were / have / plain verb.",
+ "Irregular plurals: child → children, leaf → leaves, self → selves; words ending in o, ch, sh, s often add -es.",
+ "Use an adverb (ending -ly) to describe a verb: listened quietly, cheered loudly. Use an adjective to describe a noun.",
+ "Comparing two things → -er / more (taller). Comparing three or more → -est / most (tallest, best).",
+ "Silly mix-ups: bare/bear, scared/scarred, its/it's, two/too/to, breath/breathe."
+];
+
+/* ===== STORAGE ===== */
+const KEY='p6edit_v1';
+let S={ex:{},mist:[],days:[],stat:{S:0,G:0},rerolls:0,pin:'2468',timer:false,sec:[]};
+try{const t=localStorage.getItem(KEY);if(t)S=Object.assign(S,JSON.parse(t));}catch(e){}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
+
+/* ===== HELPERS ===== */
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function toast(m){const d=document.createElement('div');d.className='toast';d.textContent=m;document.body.appendChild(d);setTimeout(()=>d.remove(),3200);}
+function today(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
+function streak(){let n=0;const set=new Set(S.days);const d=new Date();if(!set.has(today()))d.setDate(d.getDate()-1);
+ while(true){const k=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');if(set.has(k)){n++;d.setDate(d.getDate()-1);}else break;}return n;}
+function starsFor(m){return m>=9?3:m>=7?2:m>=5?1:0;}
+function parse(i){const parts=[];const re=/\[\[(.*?)\]\]/g;const t=P[i][1];let last=0,m;
+ while((m=re.exec(t))){if(m.index>last)parts.push({t:t.slice(last,m.index)});const f=m[1].split('|');parts.push({w:f[0],r:f[1],c:f[2],y:f[3]});last=re.lastIndex;}
+ if(last<t.length)parts.push({t:t.slice(last)});return parts;}
+function ctx(parts,k){const s=parts.map((p,j)=>p.t!==undefined?p.t:(j===k?'⟦'+p.w+'⟧':p.r)).join('');
+ const sn=s.split(/(?<=[.!?"])\s+/);const f=sn.find(x=>x.includes('⟦'))||s;
+ return esc(f).replace('⟦','<u class="ul">').replace('⟧','</u>');}
+function ctxPlain(parts,k){const s=parts.map((p,j)=>p.t!==undefined?p.t:(j===k?p.w:p.r.split('/')[0])).join('');return s.split(/(?<=[.!?"])\s+/).find(x=>x.includes(parts[k].w))||s;}
+function match(q,v){v=v.trim().toLowerCase().replace(/[\u2019]/g,"'");return v&&q.r.split('/').some(a=>a.trim().toLowerCase()===v);}
+function hintOf(q){const a=q.r.split('/')[0];return a[0]+' '+Array(a.length-1).fill('_').join(' ')+'   ('+a.length+' letters)';}
+function header(){$('#hStreak').textContent='🔥 Streak: '+streak()+' day'+(streak()===1?'':'s');
+ let st=0;Object.values(S.ex).forEach(e=>st+=starsFor(e.best||0));$('#hStars').textContent='⭐ '+st+' / 150';}
+
+/* ===== HOME ===== */
+let cur=null,tick=null,tmr=null;
+function home(){clearInterval(tick);clearInterval(tmr);cur=null;header();
+ const done=Object.keys(S.ex).length;let next=0;for(let i=0;i<P.length;i++){if(!S.ex[i]){next=i;break;}next=-1;}
+ if(next<0){next=0;let low=9;for(let i=0;i<P.length;i++){const b=S.ex[i].best;if(b<low){low=b;next=i;}}}
+ let g='';for(let i=0;i<P.length;i++){const e=S.ex[i];g+=`<div class="tile ${e?'done':''} ${i===next?'today':''}" onclick="start(${i})"><b>${i+1}</b><small>${e?'⭐'.repeat(starsFor(e.best))||'☆':'new'}</small></div>`;}
+ $('#app').innerHTML=`<div class="card ui"><h2 style="margin-top:0">Today's practice</h2>
+ <p>Find the <b>10 underlined words</b> in each passage. Each one has a spelling or grammar mistake. Type the correct word.</p>
+ <div class="row"><button onclick="start(${next})">▶ Start Exercise ${next+1}</button><button class="sec" onclick="review()">🔁 Mistake Review (${S.mist.length})</button><button class="sec" onclick="tips()">💡 Spelling &amp; Grammar Tips</button><button class="sec" onclick="parent()">🔒 Parent Area</button></div>
+ <p style="margin-bottom:0"><label><input type="checkbox" id="tm" ${S.timer?'checked':''} onchange="S.timer=this.checked;save()"> Exam-pace timer (8 minutes)</label></p>
+ <p style="color:#5f6f80;font-size:13px;margin-bottom:0">Completed: ${done} / 50 exercises</p></div>
+ <div class="card"><div class="grid">${g}</div></div>`;}
+
+/* ===== EXERCISE ===== */
+const MINSEC=45;
+function start(i){cur=newAttempt(i);drawEx();}
+function newAttempt(i){const parts=parse(i);const idx=shuffle([0,1,2,3,4,5,6,7,8,9,10,11]).slice(0,10).sort((a,b)=>a-b);
+ const spots=parts.map((p,j)=>p.t===undefined?j:-1).filter(j=>j>=0);
+ const qs=idx.map((k,n)=>{const j=spots[k];const p=parts[j];return {j,n:n+1,w:p.w,r:p.r,c:p.c,y:p.y,att:0,st:'open',first:false,hint:false,val:''};});
+ return {i,parts,qs,t0:Date.now(),fin:false,ctxs:qs.map(q=>ctxPlain(parts,q.j))};}
+function drawEx(){clearInterval(tick);clearInterval(tmr);header();const c=cur;const chosen={};c.qs.forEach(q=>chosen[q.j]=q);
+ let html=c.parts.map((p,j)=>p.t!==undefined?esc(p.t):(chosen[j]?`<u class="ul">${esc(p.w)}</u><sup>(${chosen[j].n})</sup>`:esc(p.r.split('/')[0]))).join('');
+ let qh=c.qs.map(q=>`<div class="q" id="q${q.n}"><label>(${q.n}) <b>${esc(q.w)}</b> →</label><input id="in${q.n}" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" placeholder="Type the correct word" onpaste="return false" ondrop="return false" ondragstart="return false"><button class="sec" onclick="hint(${q.n})">Hint</button><div class="msg" id="m${q.n}"></div></div>`).join('');
+ $('#app').innerHTML=`<div class="card ui"><div class="row" style="justify-content:space-between"><b>Exercise ${c.i+1} of 50 · ${esc(P[c.i][0])}</b><span><span id="tmrShow"></span> <button class="sec" onclick="home()">✕ Exit</button></span></div>
+ <p style="margin:8px 0 0;font-size:14px;color:#5f6f80">Each of the underlined words has a spelling or grammar error. Write the correct word in each box. (10 marks)</p></div>
+ <div class="card"><div class="passage" oncopy="return false" oncut="return false" oncontextmenu="return false">${html}</div>
+ <div class="row ui" style="margin-top:10px"><button class="sec" onclick="readAloud()">🔊 Read aloud</button></div></div>
+ <div class="card ui">${qh}<div class="row" style="margin-top:12px"><button id="chk" onclick="checkAll()">Check answers</button><span id="chkNote" style="font-size:13px;color:#5f6f80"></span></div></div>`;
+ c.qs.forEach(q=>{const el=$('#in'+q.n);el.addEventListener('keydown',e=>{if(e.key==='Enter')checkAll();});});
+ tick=setInterval(()=>{if(!cur||cur.fin)return;const left=MINSEC-Math.floor((Date.now()-cur.t0)/1000);const b=$('#chk');if(!b)return;
+  if(left>0){b.disabled=true;$('#chkNote').textContent='Read the passage carefully first… '+left+'s';}else{b.disabled=false;$('#chkNote').textContent='';}},500);
+ if(S.timer){const end=Date.now()+480000;tmr=setInterval(()=>{const s=Math.max(0,Math.round((end-Date.now())/1000));const e=$('#tmrShow');if(!e)return;e.textContent='⏱ '+Math.floor(s/60)+':'+String(s%60).padStart(2,'0');if(s===0){e.textContent='⏱ Time is up!';clearInterval(tmr);}},500);}}
+function readAloud(){try{speechSynthesis.cancel();const c=cur;const ch={};c.qs.forEach(q=>ch[q.j]=q);
+ const t=c.parts.map((p,j)=>p.t!==undefined?p.t:(ch[j]?p.w:p.r.split('/')[0])).join('');const u=new SpeechSynthesisUtterance(t);u.lang='en-GB';u.rate=.9;speechSynthesis.speak(u);}catch(e){toast('Read aloud is not available on this device');}}
+function hint(n){const q=cur.qs[n-1];if(q.st==='ok'||q.st==='done')return;q.hint=true;$('#m'+n).className='msg w';$('#m'+n).textContent='Hint: '+hintOf(q)+'  (a hint means no mark for this one)';}
+function checkAll(){const c=cur;if(!c||c.fin)return;if(Date.now()-c.t0<MINSEC*1000){toast('Read the passage first!');return;}
+ let empty=false;
+ c.qs.forEach(q=>{if(q.st==='ok'||q.st==='done')return;const inp=$('#in'+q.n);const v=inp.value;
+  if(!v.trim()){empty=true;return;}
+  const row=$('#q'+q.n),m=$('#m'+q.n);
+  if(q.st==='rev'){if(match(q,v)){q.st='done';row.className='q ok';inp.disabled=true;m.className='msg o';m.textContent='Good. Remember this one!';}else{m.className='msg w';m.textContent='Type the correct word shown above exactly.';}return;}
+  if(match(q,v)){q.st='ok';q.first=(q.att===0);row.className='q ok';inp.disabled=true;m.className='msg o';m.textContent='✔ Correct';}
+  else{q.att++;if(q.att>=3){q.st='rev';row.className='q rev';inp.value='';inp.placeholder='Type this word: '+q.r.split('/')[0];m.className='msg w';m.textContent='The correct word is "'+q.r.split('/')[0]+'". Type it in the box to continue.';}
+   else{row.className='q bad';m.className='msg b';m.textContent='✘ Not quite. Look at the word and the sentence again. Attempts left: '+(3-q.att);}}});
+ if(empty)toast('Answer every box first');
+ if(c.qs.every(q=>q.st==='ok'||q.st==='done'))finish();}
+function finish(){const c=cur;c.fin=true;clearInterval(tick);clearInterval(tmr);
+ const marks=c.qs.filter(q=>q.first&&!q.hint).length;const secs=Math.round((Date.now()-c.t0)/1000);
+ const e=S.ex[c.i]||{best:0,tries:0};e.best=Math.max(e.best,marks);e.tries++;e.last=marks;e.secs=secs;S.ex[c.i]=e;
+ if(!S.days.includes(today()))S.days.push(today());
+ c.qs.forEach((q,k)=>{if(!(q.first&&!q.hint)){S.stat[q.c]=(S.stat[q.c]||0)+1;
+  if(!S.mist.some(m=>m.w===q.w&&m.r===q.r))S.mist.push({w:q.w,r:q.r,y:q.y,ctx:c.ctxs[k],ok:0});}});
+ save();header();
+ const st=starsFor(marks);
+ $('#app').innerHTML=`<div class="card ui" style="text-align:center"><h2 style="margin-top:0">Exercise ${c.i+1} complete</h2><div class="stars">${'★'.repeat(st)}${'☆'.repeat(3-st)}</div>
+ <p style="font-size:20px;margin:4px 0"><b>${marks} / 10</b> marks (first try, no hint)</p><p style="color:#5f6f80;margin:0">Time: ${Math.floor(secs/60)}m ${secs%60}s</p></div>
+ <div class="card ui"><h3 style="margin-top:0">Why each answer is right</h3><table>${c.qs.map(q=>`<tr><td>(${q.n})</td><td><s style="color:#c62828">${esc(q.w)}</s> → <b>${esc(q.r.split('/')[0])}</b><br><span style="color:#5f6f80">${q.c==='S'?'Spelling':'Grammar'}: ${esc(q.y)}</span></td><td>${q.first&&!q.hint?'✔':'✘'}</td></tr>`).join('')}</table></div>
+ <div class="card ui row"><button onclick="start(${c.i})">Try again (reshuffled)</button>${c.i<49?`<button onclick="start(${c.i+1})">Next exercise ▶</button>`:''}<button class="sec" onclick="home()">Home</button></div>`;}
+
+/* anti-cheat: reshuffle when he leaves and comes back */
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&cur&&!cur.fin&&$('#chk')){S.rerolls++;save();const i=cur.i;cur=newAttempt(i);drawEx();toast('Welcome back! The questions were reshuffled.');}});
+window.addEventListener('beforeunload',()=>{save();});
+
+/* ===== MISTAKE REVIEW ===== */
+let rv=null;
+function review(){if(!S.mist.length){toast('No mistakes saved yet. Complete an exercise first!');return;}
+ rv={list:shuffle(S.mist).slice(0,5),k:0,att:0,good:0};drawRv();}
+function drawRv(){const m=rv.list[rv.k];
+ if(!m){save();$('#app').innerHTML=`<div class="card ui" style="text-align:center"><h2>Review done</h2><p>${rv.good} / ${rv.list.length} correct this round.</p><p style="color:#5f6f80">A word leaves your Mistake Bank after you get it right twice.</p><button onclick="home()">Home</button></div>`;return;}
+ $('#app').innerHTML=`<div class="card ui"><b>Mistake Review · ${rv.k+1} of ${rv.list.length}</b><p style="font-family:Georgia,serif;font-size:19px;line-height:1.8;user-select:none">${esc(m.ctx).replace(esc(m.w),'<u class="ul">'+esc(m.w)+'</u>')}</p>
+ <div class="q"><input id="rin" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" placeholder="Type the correct word" onpaste="return false"><button onclick="rvCheck()">Check</button><div class="msg" id="rm"></div></div><button class="sec" onclick="home()">Exit</button></div>`;
+ $('#rin').addEventListener('keydown',e=>{if(e.key==='Enter')rvCheck();});}
+function rvCheck(){const m=rv.list[rv.k];const v=$('#rin').value;if(!v.trim())return;
+ if(match(m,v)){m.ok++;rv.good++;if(m.ok>=2)S.mist=S.mist.filter(x=>x!==S.mist.find(y=>y.w===m.w&&y.r===m.r));save();$('#rm').className='msg o';$('#rm').textContent='✔ Correct';rv.k++;rv.att=0;setTimeout(drawRv,700);}
+ else{rv.att++;if(rv.att>=2){m.ok=0;save();$('#rm').className='msg w';$('#rm').textContent='The answer is "'+m.r.split('/')[0]+'" — '+m.y;rv.k++;rv.att=0;setTimeout(drawRv,3500);}else{$('#rm').className='msg b';$('#rm').textContent='✘ Not quite. One more try.';}}}
+
+/* ===== TIPS ===== */
+function tips(){$('#app').innerHTML=`<div class="card ui"><h2 style="margin-top:0">Spelling &amp; Grammar Tips</h2><ul class="tips">${TIPS.map(t=>'<li>'+esc(t)+'</li>').join('')}</ul><button onclick="home()">Home</button></div>`;}
+
+/* ===== PARENT AREA ===== */
+function pinGate(cb){const l=$('#layer');l.innerHTML=`<div class="ov"><div class="card ui"><h3 style="margin-top:0">Parent PIN</h3><input id="pin" type="password" inputmode="numeric" maxlength="8" style="padding:10px;font-size:18px;width:100%;border:2px solid #dbe3ec;border-radius:10px"><div class="msg b" id="pm"></div><div class="row" style="margin-top:10px"><button id="pok">Unlock</button><button class="sec" id="pno">Cancel</button></div></div></div>`;
+ $('#pno').onclick=()=>{l.innerHTML='';};$('#pok').onclick=()=>{if($('#pin').value===S.pin){l.innerHTML='';cb();}else $('#pm').textContent='Wrong PIN';};
+ $('#pin').addEventListener('keydown',e=>{if(e.key==='Enter')$('#pok').click();});$('#pin').focus();}
+function parent(){pinGate(drawParent);}
+function drawParent(sel){sel=sel||0;const ex=Object.entries(S.ex);const tot=ex.length;
+ const avg=tot?(ex.reduce((a,[k,v])=>a+(v.last||0),0)/tot).toFixed(1):'–';
+ const tSecs=tot?Math.round(ex.reduce((a,[k,v])=>a+(v.secs||0),0)/tot):0;
+ const sp=S.stat.S||0,gr=S.stat.G||0,sum=(sp+gr)||1;
+ const parts=parse(sel);const key=parts.filter(p=>p.t===undefined).map(p=>`<tr><td><s>${esc(p.w)}</s></td><td><b>${esc(p.r)}</b></td><td>${p.c==='S'?'Spelling':'Grammar'}: ${esc(p.y)}</td></tr>`).join('');
+ $('#app').innerHTML=`<div class="card ui"><h2 style="margin-top:0">Parent Area</h2>
+ <ul style="padding-left:18px"><li>Exercises completed: <b>${tot} / 50</b></li><li>Average marks (latest attempt): <b>${avg} / 10</b></li><li>Average time per exercise: <b>${Math.floor(tSecs/60)}m ${tSecs%60}s</b></li><li>Times he left the page mid-exercise (reshuffled): <b>${S.rerolls}</b></li><li>Mistake Bank: <b>${S.mist.length}</b> words</li></ul>
+ <p><b>Where the mistakes are</b></p>
+ <div>Spelling mistakes: ${sp}</div><div class="bar"><i style="width:${Math.round(sp/sum*100)}%"></i></div>
+ <div style="margin-top:8px">Grammar mistakes: ${gr}</div><div class="bar"><i style="width:${Math.round(gr/sum*100)}%"></i></div></div>
+ <div class="card ui"><h3 style="margin-top:0">Answer key</h3><select onchange="drawParent(+this.value)" style="padding:8px;font-size:15px">${P.map((p,i)=>`<option value="${i}" ${i===sel?'selected':''}>${i+1}. ${esc(p[0])}</option>`).join('')}</select>
+ <p style="color:#5f6f80;font-size:13px">Each time he plays, 10 of these 12 words are chosen at random to appear as mistakes.</p><table><tr><th>Wrong</th><th>Correct</th><th>Reason</th></tr>${key}</table></div>
+ <div class="card ui row"><button class="sec" onclick="chPin()">Change PIN</button><button class="sec" onclick="resetAll()">Reset all progress</button><button onclick="home()">Home</button></div>`;}
+function chPin(){const l=$('#layer');l.innerHTML=`<div class="ov"><div class="card ui"><h3 style="margin-top:0">New PIN (4–8 digits)</h3><input id="np" type="password" inputmode="numeric" maxlength="8" style="padding:10px;font-size:18px;width:100%;border:2px solid #dbe3ec;border-radius:10px"><div class="row" style="margin-top:10px"><button id="ps">Save</button><button class="sec" id="pc">Cancel</button></div></div></div>`;
+ $('#pc').onclick=()=>l.innerHTML='';$('#ps').onclick=()=>{const v=$('#np').value;if(/^\d{4,8}$/.test(v)){S.pin=v;save();l.innerHTML='';toast('PIN changed');}else toast('Use 4 to 8 digits');};}
+function resetAll(){const l=$('#layer');l.innerHTML=`<div class="ov"><div class="card ui"><h3 style="margin-top:0">Reset all progress?</h3><p>This clears stars, streak, mistakes and reports. The PIN stays the same.</p><div class="row"><button id="ry" style="background:#c62828">Yes, reset</button><button class="sec" id="rn">Cancel</button></div></div></div>`;
+ $('#rn').onclick=()=>l.innerHTML='';$('#ry').onclick=()=>{S.ex={};S.mist=[];S.days=[];S.stat={S:0,G:0};S.rerolls=0;save();l.innerHTML='';drawParent();};}
+
+home();
+</script>
+</body>
+</html>

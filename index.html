@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<!--
+  index.html  |  Hub version 1.0
+  WHAT THIS FILE IS: the home page for Adam's 9 P6 English practice apps.
+  - It does NOT contain the apps. Each app is its own file inside the "apps" folder, unchanged.
+  - It only (1) opens the apps, (2) reads each app's saved progress to show a summary, (3) backs up / restores all progress together.
+  - It never changes an app's progress except when you press Restore.
+  TO UPDATE AN APP: replace that file in the "apps" folder, then raise its "v" number in the APPS list below (this forces a fresh copy).
+  TO ADD AN APP: add one line to the APPS list.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="P6 English">
+<meta name="robots" content="noindex,nofollow">
+<title>P6 English Practice Hub</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:#eef3fb;color:#1c2b45;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+#app{max-width:820px;margin:0 auto;padding:14px 14px 60px}
+h1{font-size:24px;margin:4px 0}h2{font-size:18px;margin:4px 0 8px}
+.card{background:#fff;border-radius:16px;padding:16px;margin:12px 0;box-shadow:0 2px 8px rgba(30,60,120,.08)}
+.row{display:flex;gap:10px;flex-wrap:wrap}.row>*{flex:1;min-width:110px}
+.stat{text-align:center;background:#f4f7fd;border-radius:12px;padding:10px}.stat b{display:block;font-size:22px}.stat span{font-size:12px;color:#5b6b88}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
+a.tile{display:block;text-decoration:none;color:inherit;background:#f4f7fd;border:2px solid #d4ddf0;border-radius:14px;padding:14px;position:relative}
+a.tile:active{background:#e8f0ff}
+a.tile.due{border-color:#e0a100;background:#fff8e6}
+a.tile.fresh{border-color:#2f6fed}
+.tile b{font-size:17px;display:block;margin-bottom:2px}
+.tile .sub{font-size:12px;color:#5b6b88}
+.tile ul{margin:8px 0 0;padding-left:18px;font-size:13px}.tile li{margin:2px 0}
+.badge{position:absolute;top:-8px;right:8px;background:#e8554e;color:#fff;border-radius:9px;font-size:11px;font-weight:700;padding:2px 8px}
+.badge.ok{background:#1f9d57}
+.meter{height:8px;background:#dfe7f6;border-radius:6px;overflow:hidden;margin-top:8px}.meter i{display:block;height:100%;background:#2f6fed}
+.btn{display:block;width:100%;border:0;border-radius:12px;padding:14px;font-size:16px;font-weight:700;background:#2f6fed;color:#fff;cursor:pointer;margin:8px 0}
+.btn.alt{background:#e3ebfb;color:#1f4fb8}.btn.warn{background:#e8554e}
+.msg{padding:10px 12px;border-radius:10px;margin:8px 0;font-size:14px}.msg.y{background:#fff3d6}.msg.g{background:#e0f5e9}.msg.r{background:#fde8e6}
+ul{margin:6px 0;padding-left:22px}li{margin:4px 0;line-height:1.45}
+small,.mut{color:#5b6b88;font-size:12px}
+details summary{cursor:pointer;font-weight:700;padding:6px 0}
+input[type=text]{width:100%;font-size:16px;padding:10px;border:2px solid #d4ddf0;border-radius:10px}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+'use strict';
+/* ---------- THE APP LIST: edit this when an app is added, renamed or updated ---------- */
+/* file = file inside the "apps" folder | key = the app's own save slot in the browser | v = raise by 1 after you replace the file */
+const APPS=[
+ {id:'vocabmcq',   name:'Vocabulary MCQ',               what:'Synonyms, idioms, phrasal verbs',   file:'ADAM_P6_English_Vocabulary_MCQ.html', key:'p6_vocab_daily_v2',          v:1},
+ {id:'vocabcloze', name:'Vocabulary Cloze',             what:'Fill the blank in a passage',       file:'Vocabulary_Cloze.html',               key:'p6vc_v2',                    v:1},
+ {id:'grammcq',    name:'Grammar MCQ',                  what:'Grammar choose the best answer',    file:'ADAM_P6_English_Grammar_MCQ.html',    key:'p6_grammar_daily_v2',        v:1},
+ {id:'gramcloze',  name:'Grammar Cloze',                what:'Fill the blank with grammar words', file:'Grammar_Cloze.html',                  key:'gc6_v2',                     v:1},
+ {id:'editing',    name:'Editing (Spelling & Grammar)', what:'Find and fix the mistakes',         file:'Editing_for_Spelling___Grammar.html', key:'p6edit_v1',                  v:1},
+ {id:'compcloze',  name:'Comprehension Cloze',          what:'Fill the blanks in a story',        file:'Comprehension_Cloze.html',            key:'p6_comprehension_cloze_v2',  v:1},
+ {id:'compoe',     name:'Comprehension Open-Ended',     what:'Read and write full answers',       file:'Comprehension_Open_Ended.html',       key:'p6_comp_oe_v1',              v:1},
+ {id:'synth',      name:'Synthesis & Transformation',   what:'Rewrite sentences',                 file:'Synthesis_and_Transformation.html',   key:'p6_synth_transform_v1',      v:1},
+ {id:'visual',     name:'Visual Text',                  what:'Read posters and notices',          file:'Visual_Text_Daily_Practice.html',     key:'vt_p6_visual_v1',            v:1}
+];
+const HUBKEY='p6_hub_v1';           /* the hub's own tiny save slot (only remembers the last backup date) */
+const HUBVER='1.0';
+const BACKUP_DAYS=7;
+
+/* ---------- small helpers ---------- */
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const fmt=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const todayStr=()=>fmt(new Date());
+const DATE=/^\d{4}-\d{2}-\d{2}$/;
+function lsGet(k){try{return localStorage.getItem(k)}catch(e){return null}}
+function lsSet(k,v){try{localStorage.setItem(k,v);return true}catch(e){return false}}
+let storageOK=true;try{localStorage.setItem('_t','1');localStorage.removeItem('_t')}catch(e){storageOK=false}
+function hub(){try{return JSON.parse(lsGet(HUBKEY))||{}}catch(e){return {}}}
+function hubSave(o){lsSet(HUBKEY,JSON.stringify(o))}
+
+/* ---------- read one app's progress (defensive: every app saves in a slightly different shape) ---------- */
+function collectDates(o,set){
+ ['days','dates'].forEach(k=>{if(Array.isArray(o[k]))o[k].forEach(x=>{if(typeof x==='string'&&DATE.test(x))set.add(x)})});
+ ['hist','att','log','history','attempts'].forEach(k=>{if(Array.isArray(o[k]))o[k].forEach(x=>{
+   if(x&&typeof x==='object')['d','date','day'].forEach(f=>{if(typeof x[f]==='string'&&DATE.test(x[f].slice(0,10)))set.add(x[f].slice(0,10))})})});
+ if(o.streak&&typeof o.streak==='object'&&typeof o.streak.last==='string'&&DATE.test(o.streak.last))set.add(o.streak.last);
+}
+function summarise(app){
+ const raw=lsGet(app.key);
+ if(!raw)return {state:'new',attempted:0,stars:0,due:0,dates:new Set()};
+ let o;try{o=JSON.parse(raw)}catch(e){return {state:'bad',attempted:0,stars:0,due:0,dates:new Set()}}
+ if(!o||typeof o!=='object')return {state:'bad',attempted:0,stars:0,due:0,dates:new Set()};
+ const t=todayStr(),ex=(o.ex&&typeof o.ex==='object')?o.ex:{},vals=Object.values(ex).filter(x=>x&&typeof x==='object');
+ let stars=0,due=0;
+ vals.forEach(e=>{const s=Number.isFinite(e.stars)?e.stars:(Number.isFinite(e.st)?e.st:0);stars+=s;if(typeof e.due==='string'&&DATE.test(e.due)&&e.due<=t)due++});
+ const dates=new Set();collectDates(o,dates);
+ return {state:vals.length||dates.size?'used':'new',attempted:vals.length,stars,due,dates}
+}
+function hubStreak(all){
+ const set=new Set();all.forEach(s=>s.dates.forEach(d=>set.add(d)));
+ let d=new Date(),n=0;if(!set.has(fmt(d)))d.setDate(d.getDate()-1);
+ while(set.has(fmt(d))){n++;d.setDate(d.getDate()-1)}
+ return n}
+
+/* ---------- backup and restore (all apps in ONE file) ---------- */
+function exportAll(){
+ const data={};let count=0;
+ APPS.forEach(a=>{const r=lsGet(a.key);if(r!==null){data[a.key]=r;count++}});
+ if(!count){alert('There is no progress to back up yet.');return}
+ const pkg={hubBackup:1,hubVersion:HUBVER,created:new Date().toISOString(),data};
+ const b=new Blob([JSON.stringify(pkg)],{type:'application/json'}),a=document.createElement('a');
+ a.href=URL.createObjectURL(b);a.download='P6_English_ALL_progress_backup_'+todayStr()+'.json';
+ document.body.appendChild(a);a.click();a.remove();
+ const h=hub();h.lastBackup=todayStr();hubSave(h);render()}
+function importAll(inp){
+ const f=inp.files[0];if(!f)return;const r=new FileReader();
+ r.onload=()=>{
+  try{
+   const p=JSON.parse(r.result);
+   if(!p||p.hubBackup!==1||!p.data||typeof p.data!=='object')throw 0;
+   const known=new Set(APPS.map(a=>a.key)),keys=[],skipped=[];
+   Object.keys(p.data).filter(k=>known.has(k)).forEach(k=>{   /* each piece is checked first; a damaged piece is skipped, the rest still restore */
+    let ok=false;try{ok=typeof p.data[k]==='string'&&p.data[k].trim().startsWith('{')&&!!JSON.parse(p.data[k])}catch(e){}
+    (ok?keys:skipped).push(k)});
+   if(!keys.length)throw 0;
+   const nm=k=>APPS.find(a=>a.key===k).name;
+   const ans=prompt('This will REPLACE progress on this device for:\n'+keys.map(nm).join(', ')+(skipped.length?'\n\nSKIPPED (damaged in the backup): '+skipped.map(nm).join(', '):'')+'\n\nBackup date: '+(p.created||'unknown').slice(0,10)+'\n\nType RESTORE to continue.');
+   if(ans!=='RESTORE'){alert('Cancelled. Nothing was changed.');inp.value='';return}
+   keys.forEach(k=>lsSet(k,p.data[k]));
+   alert('Restored '+keys.length+' app(s).'+(skipped.length?' Skipped (damaged): '+skipped.map(nm).join(', ')+'.':''));render()
+  }catch(e){alert('That file is not a valid backup from this hub. Nothing was changed.')}
+  inp.value=''};
+ r.readAsText(f)}
+
+/* ---------- screen ---------- */
+function daysSince(s){if(!s)return null;return Math.round((new Date(todayStr()+'T00:00:00')-new Date(s+'T00:00:00'))/864e5)}
+function render(){
+ const sums=APPS.map(summarise),t=todayStr(),h=hub();
+ const used=sums.filter(s=>s.state==='used').length,totalStars=sums.reduce((a,s)=>a+s.stars,0),totalDue=sums.reduce((a,s)=>a+s.due,0),totalEx=sums.reduce((a,s)=>a+s.attempted,0),streak=hubStreak(sums);
+ const since=daysSince(h.lastBackup);
+ let o='<h1>📚 P6 English Practice</h1>';
+ if(!storageOK)o+='<div class="msg r">⚠️ This browser is blocking saving (private mode?). Progress will NOT be kept. Open this page in a normal browser window.</div>';
+ if(used&&(since===null||since>=BACKUP_DAYS))o+='<div class="msg y">💾 Backup reminder for a parent:<ul><li>'+(since===null?'No backup has been made yet':'Last backup was '+since+' days ago')+'</li><li>Scroll down and tap "Back up everything"</li></ul></div>';
+ o+='<div class="card"><div class="row"><div class="stat"><b>'+streak+'</b><span>day streak 🔥</span></div><div class="stat"><b>'+totalEx+'</b><span>exercises tried</span></div><div class="stat"><b>'+(totalDue||'0')+'</b><span>revisions due</span></div></div>'+
+  '<p class="mut">Streak counts any day Adam did at least one exercise in any app. It is read from each app and may show 0 if an app does not record dates.</p></div>';
+ o+='<div class="card"><h2>Pick an app</h2><div class="tiles">';
+ APPS.forEach((a,i)=>{
+  const s=sums[i],doneToday=s.dates.has(t);
+  const cls=s.due?'tile due':(s.state==='new'?'tile fresh':'tile');
+  const badge=s.due?'<span class="badge">DUE '+s.due+'</span>':(doneToday?'<span class="badge ok">done today ✔</span>':'');
+  let li='';
+  if(s.state==='bad')li='<li>⚠️ Saved progress looks damaged. Open the app, then Parent area to restore a backup.</li>';
+  else if(s.state==='new')li='<li>Not started yet</li>';
+  else{li='<li>'+s.attempted+' of 50 exercises tried</li>'+(s.stars?'<li>'+s.stars+' ⭐ earned</li>':'')+(s.due?'<li>'+s.due+' due for revision</li>':'')}
+  o+='<a class="'+cls+'" href="apps/'+encodeURI(a.file)+'?v='+a.v+'">'+badge+'<b>'+esc(a.name)+'</b><span class="sub">'+esc(a.what)+'</span><ul>'+li+'</ul><div class="meter"><i style="width:'+Math.min(100,s.attempted*2)+'%"></i></div></a>'});
+ o+='</div><p class="mut">Orange = something is due for revision. Blue border = not started.</p></div>';
+ o+='<div class="card"><h2>For a parent: backup</h2><ul><li>Progress is saved only inside this browser on this device</li><li>Clearing browser data, or using another device or browser, shows empty progress</li><li>One file below holds all 9 apps</li></ul>'+
+  '<button class="btn" onclick="exportAll()">Back up everything</button>'+
+  '<label class="btn alt" style="text-align:center">Restore everything from a backup file<input type="file" accept=".json" style="display:none" onchange="importAll(this)"></label>'+
+  '<p class="mut">Last backup: '+(h.lastBackup||'never')+'</p></div>';
+ o+='<p class="mut" style="text-align:center">Hub version '+HUBVER+' · each app also has its own Parent area with its own PIN</p>';
+ $('#app').innerHTML=o}
+render();
+window.addEventListener('pageshow',e=>{if(e.persisted)render()});   /* refresh the summary when Adam presses Back from an app */
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)render()});
+</script>
+</body>
+</html>
