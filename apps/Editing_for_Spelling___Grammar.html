@@ -24,16 +24,20 @@ button:disabled{opacity:.5;cursor:not-allowed}
 .tile small{color:var(--mute)}
 .tile.done{background:#e9f7ef;border-color:#a8d9bd}
 .tile.today{outline:3px solid var(--pri)}
-.passage{white-space:pre-line;font-size:18px;line-height:2.1;user-select:none;-webkit-user-select:none;background:#fffdf6;border:1px solid #eadfba;border-radius:12px;padding:16px}
+.passage{white-space:pre-line;font-size:18px;line-height:2.7;user-select:none;-webkit-user-select:none;background:#fffdf6;border:1px solid #eadfba;border-radius:12px;padding:16px}
 u.ul{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:4px;font-weight:bold;color:#0b3d91}
 sup{font-family:system-ui;font-size:12px;color:var(--pri);font-weight:bold}
 .q{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:8px 0;border-bottom:1px dashed var(--line)}
 .q label{min-width:190px;font-size:15px}
 .q input{flex:1;min-width:140px;padding:10px;font-size:17px;border:2px solid var(--line);border-radius:10px}
-.q.ok input{border-color:var(--ok);background:#e9f7ef}
-.q.bad input{border-color:var(--bad);background:#fdecec}
-.q.rev input{border-color:var(--warn);background:#fff6e0}
+.iq.ok input{border-color:var(--ok);background:#e9f7ef}
+.iq.bad input{border-color:var(--bad);background:#fdecec}
+.iq.rev input{border-color:var(--warn);background:#fff6e0}
 .msg{font-family:system-ui;font-size:13px;width:100%;color:var(--mute)}
+.msg:not(:empty)::before{content:'('attr(data-n)') ';font-weight:bold}
+.iq{display:inline-flex;align-items:center;gap:3px;vertical-align:middle;white-space:nowrap}
+.iq input{user-select:text;-webkit-user-select:text;width:130px;padding:2px 6px;font-size:16px;font-family:system-ui,sans-serif;border:2px solid var(--line);border-radius:6px;background:#fff}
+.hb{padding:0 7px;font-size:13px;line-height:22px;border-radius:50%;background:#e8eef6;color:var(--ink)}
 .msg.b{color:var(--bad)}.msg.o{color:var(--ok)}.msg.w{color:var(--warn)}
 .toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#222;color:#fff;padding:10px 16px;border-radius:10px;font-family:system-ui;font-size:14px;z-index:50;max-width:90%}
 .ov{position:fixed;inset:0;background:rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;z-index:40;padding:16px}
@@ -375,13 +379,13 @@ function newAttempt(i){const parts=parse(i);const idx=shuffle([0,1,2,3,4,5,6,7,8
  const qs=idx.map((k,n)=>{const j=spots[k];const p=parts[j];return {j,n:n+1,w:p.w,r:p.r,c:p.c,y:p.y,att:0,st:'open',first:false,hint:false,val:''};});
  return {i,parts,qs,t0:Date.now(),fin:false,ctxs:qs.map(q=>ctxPlain(parts,q.j))};}
 function drawEx(){clearInterval(tick);clearInterval(tmr);header();const c=cur;const chosen={};c.qs.forEach(q=>chosen[q.j]=q);
- let html=c.parts.map((p,j)=>p.t!==undefined?esc(p.t):(chosen[j]?`<u class="ul">${esc(p.w)}</u><sup>(${chosen[j].n})</sup>`:esc(p.r.split('/')[0]))).join('');
- let qh=c.qs.map(q=>`<div class="q" id="q${q.n}"><label>(${q.n}) <b>${esc(q.w)}</b> →</label><input id="in${q.n}" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" placeholder="Type the correct word" onpaste="return false" ondrop="return false" ondragstart="return false"><button class="sec" onclick="hint(${q.n})">Hint</button><div class="msg" id="m${q.n}"></div></div>`).join('');
+ let html=c.parts.map((p,j)=>p.t!==undefined?esc(p.t):(chosen[j]?`<u class="ul">${esc(p.w)}</u><sup>(${chosen[j].n})</sup> <span class="iq" id="q${chosen[j].n}"><input id="in${chosen[j].n}" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" aria-label="Answer ${chosen[j].n}" onpaste="return false" ondrop="return false" ondragstart="return false"><button class="hb" title="Hint (costs the mark)" onclick="hint(${chosen[j].n})">?</button></span>`:esc(p.r.split('/')[0]))).join('');
+ let qh=c.qs.map(q=>`<div class="msg" data-n="${q.n}" id="m${q.n}"></div>`).join('');
  $('#app').innerHTML=`<div class="card ui"><div class="row" style="justify-content:space-between"><b>Exercise ${c.i+1} of 50 · ${esc(P[c.i][0])}</b><span><span id="tmrShow"></span> <button class="sec" onclick="home()">✕ Exit</button></span></div>
- <p style="margin:8px 0 0;font-size:14px;color:#5f6f80">Each of the underlined words has a spelling or grammar error. Write the correct word in each box. (10 marks)</p></div>
+ <p style="margin:8px 0 0;font-size:14px;color:#5f6f80">Each of the underlined words has a spelling or grammar error. Type the correct word in the box right after each underlined word. (10 marks) Use ? for a hint (no mark for that one).</p></div>
  <div class="card"><div class="passage" oncopy="return false" oncut="return false" oncontextmenu="return false">${html}</div>
  <div class="row ui" style="margin-top:10px"><button class="sec" onclick="readAloud()">🔊 Read aloud</button></div></div>
- <div class="card ui">${qh}<div class="row" style="margin-top:12px"><button id="chk" onclick="checkAll()">Check answers</button><span id="chkNote" style="font-size:13px;color:#5f6f80"></span></div></div>`;
+ <div class="card ui">${qh}<div class="row" style="margin-top:8px"><button id="chk" onclick="checkAll()">Check answers</button><span id="chkNote" style="font-size:13px;color:#5f6f80"></span></div></div>`;
  c.qs.forEach(q=>{const el=$('#in'+q.n);el.addEventListener('keydown',e=>{if(e.key==='Enter')checkAll();});});
  tick=setInterval(()=>{if(!cur||cur.fin)return;const left=MINSEC-Math.floor((Date.now()-cur.t0)/1000);const b=$('#chk');if(!b)return;
   if(left>0){b.disabled=true;$('#chkNote').textContent='Read the passage carefully first… '+left+'s';}else{b.disabled=false;$('#chkNote').textContent='';}},500);
@@ -394,10 +398,10 @@ function checkAll(){const c=cur;if(!c||c.fin)return;if(Date.now()-c.t0<MINSEC*10
  c.qs.forEach(q=>{if(q.st==='ok'||q.st==='done')return;const inp=$('#in'+q.n);const v=inp.value;
   if(!v.trim()){empty=true;return;}
   const row=$('#q'+q.n),m=$('#m'+q.n);
-  if(q.st==='rev'){if(match(q,v)){q.st='done';row.className='q ok';inp.disabled=true;m.className='msg o';m.textContent='Good. Remember this one!';}else{m.className='msg w';m.textContent='Type the correct word shown above exactly.';}return;}
-  if(match(q,v)){q.st='ok';q.first=(q.att===0);row.className='q ok';inp.disabled=true;m.className='msg o';m.textContent='✔ Correct';}
-  else{q.att++;if(q.att>=3){q.st='rev';row.className='q rev';inp.value='';inp.placeholder='Type this word: '+q.r.split('/')[0];m.className='msg w';m.textContent='The correct word is "'+q.r.split('/')[0]+'". Type it in the box to continue.';}
-   else{row.className='q bad';m.className='msg b';m.textContent='✘ Not quite. Look at the word and the sentence again. Attempts left: '+(3-q.att);}}});
+  if(q.st==='rev'){if(match(q,v)){q.st='done';row.className='iq ok';inp.disabled=true;m.className='msg o';m.textContent='Good. Remember this one!';}else{m.className='msg w';m.textContent='Type the correct word shown above exactly.';}return;}
+  if(match(q,v)){q.st='ok';q.first=(q.att===0);row.className='iq ok';inp.disabled=true;m.className='msg o';m.textContent='✔ Correct';}
+  else{q.att++;if(q.att>=3){q.st='rev';row.className='iq rev';inp.value='';inp.placeholder=q.r.split('/')[0];m.className='msg w';m.textContent='The correct word is "'+q.r.split('/')[0]+'". Type it in the box to continue.';}
+   else{row.className='iq bad';m.className='msg b';m.textContent='✘ Not quite. Look at the word and the sentence again. Attempts left: '+(3-q.att);}}});
  if(empty)toast('Answer every box first');
  if(c.qs.every(q=>q.st==='ok'||q.st==='done'))finish();}
 function finish(){const c=cur;c.fin=true;clearInterval(tick);clearInterval(tmr);

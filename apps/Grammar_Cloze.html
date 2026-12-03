@@ -222,7 +222,7 @@ function vRead(){
  var ex=R.ex,left=Math.ceil(R.readLeft);
  var h='<div class="row"><h1>#'+(R.i+1)+' · '+esc(ex.t)+'</h1><span class="tag">'+levelOf(R.i)+'</span><span class="sp"></span><button class="btn sec sm" data-a="quit">Leave</button></div>';
  h+='<div class="card"><h2>Step 1: Read the whole passage slowly</h2><div class="paper">'+passageHTML(ex,{})+'</div>';
- h+='<ul><li>There are <b>10 blanks</b>.</li><li>The word box has <b>15 words</b>: 10 are right, <b>5 are traps</b>.</li><li>Each word can be used <b>only once</b>.</li><li>For every blank you pick the word <b>and</b> say what kind of word it is.</li><li>The box is shuffled every time, so remembering a letter or a position will not help.</li></ul>';
+ h+='<ul><li>There are <b>10 blanks</b>.</li><li>The word box has <b>15 words</b>: 10 are right, <b>5 are traps</b>.</li><li>Each word can be used <b>only once</b>.</li><li>You answer the blanks in order, from 1 to 10.</li><li>The box is shuffled every time, so remembering a letter or a position will not help.</li></ul>';
  h+='<div class="row"><button class="btn sec" data-a="speak">🔊 '+(speaking?'Stop reading aloud':'Read aloud')+'</button><span class="sp"></span><button id="rdb" class="btn" data-a="go"'+(left>0?' disabled':'')+'>'+(left>0?'Keep reading… '+left+'s':'I have read it. Start the blanks')+'</button></div></div>';
  return h;
 }
@@ -236,20 +236,15 @@ function vAnswer(){
  h+='<div class="card"><p class="mut" style="margin:0 0 6px">Locked in: <b>'+R.pos+' of '+R.order.length+'</b> &nbsp; <span style="color:#2f5bea;letter-spacing:2px">'+dots+'</span> &nbsp; (right or wrong is shown only after you check)</p><div class="paper">'+passageHTML(ex,{cur:n,place:R.place})+'</div></div>';
  h+='<div class="card"><h2>Blank '+n+'</h2>';
  if(R.round===2) h+='<p class="card warn" style="margin:6px 0"><b>Hint:</b> this blank needs a <b>'+esc(CATS[b[1]].n)+'</b> (<span class="mut">'+esc(CATS[b[1]].d)+'</span>).</p>';
- h+='<h3>Step 1: Choose the word</h3><div class="chips">';
+ h+='<h3>Choose the word that fits this blank</h3><div class="chips">';
  R.box.forEach(function(w,idx){
   var c='chip',us=u[w];
   if(us) c+=' used'; else if(R.selW===w) c+=' sel';
   h+='<button class="'+c+'"'+(us?' disabled':'')+' data-a="pw" data-v="'+esc(w)+'"><b>'+LET.charAt(idx)+'</b>'+esc(w)+'</button>';
  });
  h+='</div>';
- if(R.round===1){
-  h+='<h3>Step 2: What kind of word is it?</h3><div class="cats">';
-  R.catOrder.forEach(function(k){h+='<button class="cat'+(R.selC===k?' sel':'')+'"'+(R.selW?'':' disabled')+' data-a="pc" data-v="'+k+'">'+esc(CATS[k].n)+'<small>'+esc(CATS[k].d)+'</small></button>';});
-  h+='</div>';
- }
  h+='<div class="bar'+(ready?' ready':'')+'" id="tbw"><div id="tb" style="width:'+pct+'%"></div></div><p class="mut" id="tbt">'+(ready?'Thinking time done. Check the whole sentence once more, then lock in.':'Read the highlighted sentence carefully. '+Math.ceil(need-R.think)+'s of thinking time left.')+'</p>';
- h+='<div class="row"><span class="sp"></span><button class="btn" data-a="lock"'+((R.selW&&(R.round===2||R.selC))?'':' disabled')+'>Lock in my answer</button></div></div>';
+ h+='<div class="row"><span class="sp"></span><button class="btn" data-a="lock"'+(R.selW?'':' disabled')+'>Lock in my answer</button></div></div>';
  if(R.overlay){
   h+='<div id="ov"><div class="box"><h2>You stepped away</h2><p>The word box has been shuffled again and this blank is reset.</p><p>Read the highlighted sentence again before you choose.</p><button class="btn" id="awb" data-a="awayok"'+(R.overlayLeft>0?' disabled':'')+'>'+(R.overlayLeft>0?'Please wait '+Math.ceil(R.overlayLeft)+'s':'I’m back')+'</button></div></div>';
  }
@@ -387,18 +382,18 @@ function resumeRun(){
 function startRun(i){
  var ex=D[i],tr=shuffle(ex.z).slice(0,5);
  var box=shuffle(ex.b.map(function(b){return b[0];}).concat(tr));
- R={scr:'read',i:i,ex:ex,box:box,place:{},cat:{},order:shuffle(NUMS.slice()),pos:0,round:1,selW:null,selC:null,think:0,readLeft:readNeed(ex),tooFast:0,away:0,overlay:false,overlayLeft:0,r1:{},pts:{},secs:0,catOrder:shuffle(CATKEYS),hintLeft:0,hiddenAway:false,busy:false};
+ R={scr:'read',i:i,ex:ex,box:box,place:{},cat:{},order:NUMS.slice(),pos:0,round:1,selW:null,selC:null,think:0,readLeft:readNeed(ex),tooFast:0,away:0,overlay:false,overlayLeft:0,r1:{},pts:{},secs:0,catOrder:shuffle(CATKEYS),hintLeft:0,hiddenAway:false,busy:false};
  view='run';render();
 }
 function resetPick(){R.selW=null;R.selC=null;R.think=0;R.box=shuffle(R.box);R.catOrder=shuffle(CATKEYS);}
 function doLock(){
  if(!R||R.scr!=='answer'||R.overlay) return;
  var n=R.order[R.pos],need=minThink(R.ex,n);
- if(!R.selW||(R.round===1&&!R.selC)) return;
+ if(!R.selW) return;
  if(R.think<need){
   R.tooFast++;resetPick();toast('Too fast! Read the whole sentence again, then think. The box has been shuffled.');render();return;
  }
- R.place[n]=R.selW;if(R.round===1) R.cat[n]=R.selC;
+ R.place[n]=R.selW;if(R.round===1) R.cat[n]=R.ex.b[n-1][1];
  R.pos++;resetPick();
  if(R.pos>=R.order.length) R.scr='review';
  render();
@@ -415,7 +410,7 @@ function doCheck1(){
  var okw={};
  for(n=1;n<=NB;n++){if(R.r1[n].w) okw[R.place[n]]=1;}
  wrong.forEach(function(k){delete R.place[k];});
- R.round=2;R.order=shuffle(wrong);R.pos=0;R.selW=null;R.selC=null;R.think=0;
+ R.round=2;R.order=wrong;R.pos=0;R.selW=null;R.selC=null;R.think=0;
  R.box=shuffle(R.box.filter(function(w){return !okw[w];}));
  R.scr='hint';R.hintLeft=8;render();
 }
