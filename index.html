@@ -55,6 +55,13 @@ input[type=email],input[type=password]{width:100%;font-size:17px;padding:12px;bo
 .lg{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:middle;margin-left:6px}
 .tb{width:100%;border-collapse:collapse;font-size:13px}.tb th,.tb td{padding:6px 4px;border-bottom:1px solid #e3e9f5;text-align:left}
 .stat b small{font-size:12px;color:#5b6b88}
+.hero{border:2px solid #2f6fed}.strip{display:flex;justify-content:space-between;font-size:14px;margin-bottom:6px}
+.btn.go{display:block;text-align:center;text-decoration:none;font-size:18px;padding:16px}.why{margin:2px 0 6px;font-size:13px;color:#5b6b88}
+.sec{margin:18px 4px 6px}.tabs{position:sticky;top:0;z-index:4;background:#eef3fb;padding:6px 0}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:#e8554e;margin-left:4px}
+.tiles{grid-template-columns:repeat(2,1fr)!important;gap:10px!important}@media(min-width:600px){.tiles{grid-template-columns:repeat(3,1fr)!important}}
+a.tile{padding:12px!important}.tile b{font-size:15px!important}.tile .sub{display:block;min-height:30px}.tile .nm{font-size:13px;margin-top:6px}.tile .nm b{display:inline;font-size:13px!important}.tile .stt{font-size:12px;margin-top:6px;font-weight:700}
+.tile2 .rep{padding:4px!important;font-size:12px!important}
 @media print{.tabs,.btn,.link,#bar{display:none!important}body{background:#fff}}
 #bar{position:fixed;top:0;left:0;right:0;height:48px;background:#fff;border-bottom:1px solid #d4ddf0;display:flex;align-items:center;gap:10px;padding:0 10px;z-index:5}
 #bar button{border:0;border-radius:10px;background:#e3ebfb;color:#1f4fb8;font-weight:700;font-size:15px;padding:8px 12px;cursor:pointer}
@@ -336,29 +343,33 @@ function tips(sums){const t=todayStr(),R=[],L=allSkills(sums).sort((a,b)=>a.pct-
  idle.slice(0,2).forEach(x=>R.push({i:'🆕',t:x.s.state==='new'?APPS[x.i].name+' has not been started yet.':APPS[x.i].name+' was last done '+x.d+' days ago.',id:APPS[x.i].id}));
  return R.slice(0,6)}
 function last14(sums){const out=[];for(let k=13;k>=0;k--){const d=new Date();d.setDate(d.getDate()-k);const ds=fmt(d);let c=0;sums.forEach(s=>{if(s.perDay[ds])c+=s.perDay[ds];else if(s.dates.has(ds))c+=1});out.push({d:ds,c,w:d.getDay()})}return out}
-function tabsHtml(){const T=[['over','📊 Overview'],['sw','💪 Strengths & weaknesses'],['par','👪 Parent report']];
+function backupDue(){const h=hub(),d=daysSince(h.lastBackup);return APPS.some(a=>lsGet(a.key))&&(d===null||d>=BACKUP_DAYS)}
+function tabsHtml(){const T=[['over','🏠 Home'],['sw','💪 Strengths'],['par','👪 Parent'+(backupDue()?' <i class="dot"></i>':'')]];
  return '<div class="tabs">'+T.map(x=>'<button class="'+(tab===x[0]?'on':'')+'" onclick="setTab(\''+x[0]+'\')">'+x[1]+'</button>').join('')+'</div>'}
 function setTab(t){tab=t;render();window.scrollTo(0,0)}
 function trendHtml(s){return s.trend==='up'?'<span class="ok">▲ improving</span>':(s.trend==='down'?'<span class="bad">▼ dipping</span>':(s.trend==='flat'?'<span class="mut">► steady</span>':''))}
-function tileHtml(a,s){const t=todayStr(),doneToday=s.dates.has(t),cls=s.due?'tile due':(s.state==='new'?'tile fresh':'tile');
- const badge=s.due?'<span class="badge">DUE '+s.due+'</span>':(doneToday?'<span class="badge ok">done today ✔</span>':'');
- let li='';
- if(s.state==='bad')li='<li>⚠️ Saved progress looks damaged. Ask a parent to restore a backup.</li>';
- else if(s.state==='new')li='<li>Not started yet</li>';
+function tileHtml(a,s){const t=todayStr(),cls=s.due?'tile due':(s.state==='new'?'tile fresh':'tile');
+ let st,nm='';
+ if(s.state==='bad')st='<span class="bad">⚠️ Needs restore</span>';
+ else if(s.state==='new')st='<span class="mut">Not started</span>';
  else{const wk=s.skills.filter(k=>k.n>=5).sort((x,y)=>x.pct-y.pct)[0];
-  li='<li>'+s.tried+' of '+MAXEX+' exercises tried</li>'+(s.avg!==null?'<li>Average best score: <b class="'+tone(s.avg)+'">'+s.avg+'%</b> '+trendHtml(s)+'</li>':'')+(s.due?'<li>'+s.due+' due for revision</li>':'')+(wk&&wk.pct<75?'<li>Needs work: '+esc(wk.name)+' ('+wk.pct+'%)</li>':'')}
- return '<div class="tile2"><a class="'+cls+'" href="#/app/'+a.id+'">'+badge+'<b>'+esc(a.name)+'</b><span class="sub">'+esc(a.what)+'</span><ul>'+li+'</ul>'+bar(s.tried/MAXEX*100)+'</a>'+(s.state==='used'?'<a class="rep" href="#/report/'+a.id+'">📈 See full report</a>':'')+'</div>'}
+  st=s.due?'<span class="wait">🔁 '+s.due+' to revise</span>':(s.dates.has(t)?'<span class="ok">✔ Done today</span>':(wk&&wk.pct<75?'<span class="mut">Focus: '+esc(wk.name)+'</span>':'<span class="mut">On track</span>'));
+  nm=s.tried+'/'+MAXEX+(s.avg!==null?' · <b class="'+tone(s.avg)+'">'+s.avg+'%</b> '+(s.trend==='up'?'▲':(s.trend==='down'?'▼':'')):'')}
+ return '<div class="tile2"><a class="'+cls+'" href="#/app/'+a.id+'"><b>'+esc(a.name)+'</b><span class="sub">'+esc(a.what)+'</span><div class="nm">'+(nm||'&nbsp;')+'</div>'+bar(s.tried/MAXEX*100)+'<div class="stt">'+st+'</div></a>'+(s.state==='used'?'<a class="rep" href="#/report/'+a.id+'">📈 Report</a>':'')+'</div>'}
+function nextStep(sums){const R=tips(sums).filter(r=>r.id);
+ if(R[0]){const a=APPS.find(x=>x.id===R[0].id);return {a,why:R[0].t}}
+ let bi=0;sums.forEach((x,i)=>{if(x.tried<sums[bi].tried)bi=i});return {a:APPS[bi],why:'This is the app with the fewest exercises done so far.'}}
 function overView(sums){
- const t=todayStr(),used=sums.filter(s=>s.state==='used'),tried=sums.reduce((a,s)=>a+s.tried,0),due=sums.reduce((a,s)=>a+s.due,0),stars=sums.reduce((a,s)=>a+s.stars,0);
+ const t=todayStr(),used=sums.filter(s=>s.state==='used'),tried=sums.reduce((a,s)=>a+s.tried,0),due=sums.reduce((a,s)=>a+s.due,0);
  const avs=used.filter(s=>s.avg!==null),avg=avs.length?Math.round(avs.reduce((a,s)=>a+s.avg,0)/avs.length):null;
- const A=last14(sums),mx=Math.max(1,...A.map(x=>x.c)),wk=A.slice(7).reduce((a,x)=>a+x.c,0),pw=A.slice(0,7).reduce((a,x)=>a+x.c,0),dd=A.slice(7).filter(x=>x.c>0).length;
- let o='<div class="card"><div class="row"><div class="stat"><b>'+hubStreak(sums)+'</b><span>day streak 🔥</span></div><div class="stat"><b>'+tried+'<small>/'+(MAXEX*APPS.length)+'</small></b><span>exercises tried</span></div><div class="stat"><b class="'+(avg===null?'':tone(avg))+'">'+(avg===null?'–':avg+'%')+'</b><span>average best score</span></div><div class="stat"><b>'+due+'</b><span>revisions due</span></div></div>'+
-  bar(tried/(MAXEX*APPS.length)*100)+'<small>Overall course progress: '+Math.round(tried/(MAXEX*APPS.length)*100)+'% of all exercises tried at least once · '+stars+' ⭐ earned</small></div>';
- const R=tips(sums);
- o+='<div class="card"><h2>🎯 What to do next</h2>'+(R.length?'<ul class="tips">'+R.map(r=>'<li>'+r.i+' '+(r.id?'<a href="#/app/'+r.id+'">'+esc(r.t)+'</a>':esc(r.t))+'</li>').join('')+'</ul>':'<p>Everything is on track. Keep going!</p>')+'</div>';
- o+='<div class="card"><h2>📅 Last 14 days</h2><div class="chart">'+A.map(x=>'<div class="col" title="'+x.d+': '+x.c+'"><div class="cb" style="height:'+Math.round(x.c/mx*100)+'%;background:'+(x.d===t?'#2f6fed':'#7fa6f5')+'"></div><small>'+['S','M','T','W','T','F','S'][x.w]+'</small></div>').join('')+'</div>'+
-  '<ul><li>This week: <b>'+wk+'</b> exercises on <b>'+dd+'</b> of 7 days'+(pw?' (last week: '+pw+')':'')+'</li></ul></div>';
- o+='<div class="card"><h2>Pick an app</h2><div class="tiles">'+APPS.map((a,i)=>tileHtml(a,sums[i])).join('')+'</div><p class="mut">Orange = revision due. Blue border = not started. Tap "See full report" for scores, skills and weak exercises.</p></div>';
+ const doneToday=sums.some(s=>s.dates.has(t)),N=nextStep(sums),R=tips(sums).filter(r=>r.id&&r.t!==N.why).slice(0,2);
+ let o='<div class="card hero"><div class="strip"><span>🔥 <b>'+hubStreak(sums)+'</b> day streak</span><span>'+(doneToday?'<b class="ok">✔ Done today</b>':'<b class="wait">Not done today</b>')+'</span></div>'+
+  '<a class="btn go" href="#/app/'+N.a.id+'">▶ Start: '+esc(N.a.name)+'</a><p class="why">'+esc(N.why)+'</p>'+
+  (R.length?'<ul class="tips">'+R.map(r=>'<li><a href="#/app/'+r.id+'">'+r.i+' '+esc(r.t)+'</a></li>').join('')+'</ul>':'')+'</div>';
+ o+='<h2 class="sec">All apps</h2><div class="tiles">'+APPS.map((a,i)=>tileHtml(a,sums[i])).join('')+'</div>';
+ const A=last14(sums),mx=Math.max(1,...A.map(x=>x.c)),wk=A.slice(7).reduce((a,x)=>a+x.c,0),dd=A.slice(7).filter(x=>x.c>0).length;
+ o+='<div class="card"><h2>Your progress</h2><div class="row"><div class="stat"><b>'+tried+'<small>/'+(MAXEX*APPS.length)+'</small></b><span>exercises tried</span></div><div class="stat"><b class="'+(avg===null?'':tone(avg))+'">'+(avg===null?'–':avg+'%')+'</b><span>average best score</span></div><div class="stat"><b>'+due+'</b><span>to revise</span></div></div>'+bar(tried/(MAXEX*APPS.length)*100)+
+  '<div class="chart">'+A.map(x=>'<div class="col" title="'+x.d+': '+x.c+'"><div class="cb" style="height:'+Math.round(x.c/mx*100)+'%;background:'+(x.d===t?'#2f6fed':'#7fa6f5')+'"></div><small>'+['S','M','T','W','T','F','S'][x.w]+'</small></div>').join('')+'</div><small>Last 14 days · this week: '+wk+' exercises on '+dd+' of 7 days</small></div>';
  return o}
 function swView(sums){
  const L=allSkills(sums),W=L.slice().sort((a,b)=>a.pct-b.pct).filter(x=>x.pct<80).slice(0,8),S=L.slice().sort((a,b)=>b.pct-a.pct).filter(x=>x.pct>=80).slice(0,6);
@@ -388,10 +399,9 @@ function homeView(){
  let o='<div class="row" style="align-items:center"><h1>📚 P6 English Practice</h1><div style="text-align:right">'+chipHtml()+'</div></div>';
  if(!storageOK)o+='<div class="msg r">⚠️ This browser is blocking saving (private mode?). Progress will NOT be kept. Open this page in a normal browser window.</div>';
  if(CLOUD&&!sess)o+='<div class="msg y">You are using this device only. Progress here is NOT in the cloud yet.<ul><li><button class="link" onclick="offlineOnly=false;render()">Sign in to save to the cloud</button></li></ul></div>';
- if(!CLOUD)o+='<div class="msg y">Cloud saving is not switched on in this copy of the hub. Progress stays on this device only.</div>';
+ if(!CLOUD&&tab==='par')o+='<div class="msg y">Cloud saving is not switched on in this copy. Progress stays on this device only.</div>';
  notes.slice(-4).forEach(n=>o+='<div class="msg b">ℹ️ '+esc(n)+'</div>');
- if(used&&(since===null||since>=BACKUP_DAYS))o+='<div class="msg y">💾 Backup reminder for a parent:<ul><li>'+(since===null?'No backup file has been made yet':'Last backup file was '+since+' days ago')+'</li><li>Open the "Parent report" tab and tap "Back up everything"</li></ul></div>';
- o+=tabsHtml()+(tab==='sw'?swView(sums):(tab==='par'?parView(sums):overView(sums)));
+ o+=tabsHtml()+(tab==='par'&&backupDue()?'<div class="msg y">💾 Backup reminder:<ul><li>'+(since===null?'No backup file has been made yet':'Last backup file was '+since+' days ago')+'</li><li>Tap "Back up everything" below</li></ul></div>':'')+(tab==='sw'?swView(sums):(tab==='par'?parView(sums):overView(sums)));
  o+='<p class="mut" style="text-align:center">Hub version '+HUBVER+' · each app also has its own Parent area with its own PIN</p>';
  document.body.classList.remove('inapp');$('#app').innerHTML=o}
 function reportView(id){
