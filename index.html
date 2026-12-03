@@ -45,7 +45,7 @@ input[type=email],input[type=password]{width:100%;font-size:17px;padding:12px;bo
 .link{background:none;border:0;color:#2f6fed;font-size:14px;text-decoration:underline;cursor:pointer;padding:8px}
 .chip{display:inline-block;border-radius:12px;padding:3px 10px;font-size:12px;font-weight:700;background:#e3ebfb;color:#1f4fb8}
 .chip.ok{background:#e0f5e9;color:#17703f}.chip.bad{background:#fde8e6;color:#a8302a}.chip.wait{background:#fff3d6;color:#8a6200}
-.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}.tabs button{flex:1;min-width:120px;border:0;border-radius:12px;padding:11px 8px;font-size:14px;font-weight:700;background:#e3ebfb;color:#1f4fb8;cursor:pointer}.tabs button.on{background:#2f6fed;color:#fff}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}.tabs button{flex:1;min-width:90px;border:0;border-radius:12px;padding:11px 8px;font-size:14px;font-weight:700;background:#e3ebfb;color:#1f4fb8;cursor:pointer}.tabs button.on{background:#2f6fed;color:#fff}
 .ok{color:#17703f}.bad{color:#c0392b}.wait{color:#b07800}.meter i.bad{background:#e8554e}.meter i.wait{background:#e0a100}.meter i.ok{background:#1f9d57}
 .sk{margin:10px 0}.skt{display:flex;justify-content:space-between;gap:8px;font-size:14px}
 .chart{display:flex;align-items:flex-end;gap:4px;height:110px;margin:8px 0}.col{flex:1;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center}.cb{width:100%;border-radius:4px 4px 0 0;min-height:2px}.col small{font-size:10px}
@@ -344,9 +344,9 @@ function tips(sums){const t=todayStr(),R=[],L=allSkills(sums).sort((a,b)=>a.pct-
  return R.slice(0,6)}
 function last14(sums){const out=[];for(let k=13;k>=0;k--){const d=new Date();d.setDate(d.getDate()-k);const ds=fmt(d);let c=0;sums.forEach(s=>{if(s.perDay[ds])c+=s.perDay[ds];else if(s.dates.has(ds))c+=1});out.push({d:ds,c,w:d.getDay()})}return out}
 function backupDue(){const h=hub(),d=daysSince(h.lastBackup);return APPS.some(a=>lsGet(a.key))&&(d===null||d>=BACKUP_DAYS)}
-function tabsHtml(){const T=[['over','🏠 Home'],['sw','💪 Strengths'],['par','👪 Parent'+(backupDue()?' <i class="dot"></i>':'')]];
+function tabsHtml(){const T=[['over','🏠 Home'],['sw','💪 Strengths'],['par','👪 Parent'+(backupDue()?' <i class="dot"></i>':'')],['print','🖨 Print']];
  return '<div class="tabs">'+T.map(x=>'<button class="'+(tab===x[0]?'on':'')+'" onclick="setTab(\''+x[0]+'\')">'+x[1]+'</button>').join('')+'</div>'}
-function setTab(t){tab=t;render();window.scrollTo(0,0)}
+function setTab(t){if(t==='print'){location.hash='#/print';return}tab=t;render();window.scrollTo(0,0)}
 function trendHtml(s){return s.trend==='up'?'<span class="ok">▲ improving</span>':(s.trend==='down'?'<span class="bad">▼ dipping</span>':(s.trend==='flat'?'<span class="mut">► steady</span>':''))}
 function tileHtml(a,s){const t=todayStr(),cls=s.due?'tile due':(s.state==='new'?'tile fresh':'tile');
  let st,nm='';
