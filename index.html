@@ -560,12 +560,30 @@ const PRINT_CSS=`
 function printMenu(){
  const sel=(id,v)=>'<select id="'+id+'">'+Array.from({length:50},(_,i)=>'<option value="'+(i+1)+'"'+(i+1===v?' selected':'')+'>'+(i+1)+'</option>').join('')+'</select>';
  let o='<div class="row" style="align-items:center"><div><button class="link" onclick="goHome()">← Back to dashboard</button><h1>🖨 Print worksheets</h1></div></div>'+
- '<div class="card"><ul><li>Pick an app and the exercises to print</li><li>"Worksheet" = questions only, for Adam</li><li>"Answers" = answer key with explanations, for a parent</li><li>Printing works from any browser on a computer or tablet connected to a printer</li></ul></div>';
+ '<div class="card"><ul><li>Pick an app and the exercises to print</li><li>"Worksheet" = questions only, for Adam</li><li>"Answers" = answer key with explanations, for a parent (needs the parent PIN)</li><li>Printing works from any browser on a computer or tablet connected to a printer</li></ul></div>';
  APPS.forEach(a=>{o+='<div class="card"><b>'+esc(a.name)+'</b><div class="mut">'+esc(a.what)+'</div><div class="row" style="align-items:end;margin-top:8px"><label>From exercise<br>'+sel('f_'+a.id,1)+'</label><label>To exercise<br>'+sel('t_'+a.id,1)+'</label></div>'+
-  '<div class="row"><button class="btn" onclick="doPrint(\''+a.id+'\',\'ws\')">🖨 Worksheet</button><button class="btn alt" onclick="doPrint(\''+a.id+'\',\'key\')">🔑 Answers</button></div></div>'});
+  '<div class="row"><button class="btn" onclick="doPrint(\''+a.id+'\',\'ws\')">🖨 Worksheet</button><button class="btn alt" onclick="doPrint(\''+a.id+'\',\'key\')">🔑 Answers (parent)</button></div></div>'});
  document.body.classList.remove('inapp');$('#app').innerHTML=o}
 function doPrint(id,mode){let f=+$('#f_'+id).value,t=+$('#t_'+id).value;if(t<f){const x=f;f=t;t=x}location.hash='#/printdoc/'+id+'/'+f+'/'+t+'/'+mode}
+
+/* ---- parent PIN for the answer key (kept on this device only) ---- */
+let pinUntil=0,pinFail=0,pinLock=0;
+const pinHash=p=>sig('p6hub|'+p);
+function pinScreen(msg){const h=hub(),setup=!h.pin;document.body.classList.remove('inapp');
+ $('#app').innerHTML='<div class="card"><h2>🔒 '+(setup?'Create a parent PIN':'Parent PIN needed')+'</h2><ul><li>'+(setup?'The answer key is locked so Adam cannot open it by himself':'Enter the 4-digit parent PIN to see the answers')+'</li>'+(setup?'<li>Choose 4 digits and remember them</li><li>This PIN is saved on this device only</li>':'')+'</ul>'+
+ '<input type="password" id="pn1" inputmode="numeric" maxlength="4" placeholder="4-digit PIN" autocomplete="off" style="width:100%;font-size:20px;padding:12px;border:2px solid #d4ddf0;border-radius:10px;margin:6px 0">'+
+ (setup?'<input type="password" id="pn2" inputmode="numeric" maxlength="4" placeholder="Type the PIN again" autocomplete="off" style="width:100%;font-size:20px;padding:12px;border:2px solid #d4ddf0;border-radius:10px;margin:6px 0">':'')+
+ (msg?'<div class="msg r">'+esc(msg)+'</div>':'')+'<button class="btn" onclick="pinSubmit()">'+(setup?'Save PIN and open answers':'Open answers')+'</button><button class="btn alt" onclick="location.hash=\'#/print\'">← Back</button>'+(setup?'':'<button class="link" onclick="pinReset()">Forgot the PIN?</button>')+'</div>'}
+function pinSubmit(){const h=hub(),a=($('#pn1')||{}).value||'',b=$('#pn2');
+ if(Date.now()<pinLock){pinScreen('Too many wrong tries. Wait '+Math.ceil((pinLock-Date.now())/1000)+' seconds.');return}
+ if(!/^\d{4}$/.test(a)){pinScreen('The PIN must be exactly 4 digits.');return}
+ if(!h.pin){if(!b||b.value!==a){pinScreen('The two PINs do not match. Try again.');return}h.pin=pinHash(a);hubSave(h)}
+ else if(h.pin!==pinHash(a)){pinFail++;if(pinFail>=3){pinFail=0;pinLock=Date.now()+30000;pinScreen('Wrong PIN. Locked for 30 seconds.')}else pinScreen('Wrong PIN. Try again.');return}
+ pinFail=0;pinUntil=Date.now()+10*60000;route()}
+function pinReset(){const t=prompt('Only a parent should do this.\nType RESET to remove the current PIN, then create a new one.');
+ if(t==='RESET'){const h=hub();delete h.pin;hubSave(h);pinScreen()}}
 async function printDoc(id,f,t,mode){
+ if(mode==='key'&&Date.now()>=pinUntil){pinScreen();return}
  const a=APPS.find(x=>x.id===id);document.body.classList.remove('inapp');
  $('#app').innerHTML='<div class="card"><p>Preparing your '+(mode==='key'?'answer key':'worksheet')+'…</p><small>The first time can take a few seconds.</small></div>';
  try{await pdLoad()}catch(e){$('#app').innerHTML='<div class="msg r">Could not load the exercises. Check the internet connection and try again.<br><button class="link" onclick="location.reload()">Reload</button> <button class="link" onclick="location.hash=\'#/print\'">Back</button></div>';return}
