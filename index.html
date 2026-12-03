@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <!--
-  index.html  |  Hub version 2.1  (cloud saving + progress dashboard with strengths and weaknesses)
+  index.html  |  Hub version 2.2  (cloud saving + dashboard + printable worksheets; needs print_data.js next to this file)
   WHAT THIS FILE IS: the home page for Adam's 9 P6 English practice apps.
   - The apps are NOT inside this file. Each is its own file in the "apps" folder, unchanged.
   - This page: (1) asks Adam to sign in, (2) loads his saved progress from the cloud onto this device,
@@ -91,7 +91,7 @@ const APPS=[
  {id:'visual',     name:'Visual Text',                  what:'Read posters and notices',          file:'Visual_Text_Daily_Practice.html',     key:'vt_p6_visual_v1',            v:1}
 ];
 const HUBKEY='p6_hub_v1',SESSKEY='p6_hub_session_v1',METAKEY='p6_hub_sync_v1';
-const HUBVER='2.1',BACKUP_DAYS=7,POLL_MS=5000,PULL_MS=60000;
+const HUBVER='2.2',BACKUP_DAYS=7,POLL_MS=5000,PULL_MS=60000;
 /* ==================================================================== */
 
 const CLOUD=SB_URL.indexOf('https://')===0&&SB_KEY.length>20;
@@ -366,7 +366,7 @@ function overView(sums){
  let o='<div class="card hero"><div class="strip"><span>🔥 <b>'+hubStreak(sums)+'</b> day streak</span><span>'+(doneToday?'<b class="ok">✔ Done today</b>':'<b class="wait">Not done today</b>')+'</span></div>'+
   '<a class="btn go" href="#/app/'+N.a.id+'">▶ Start: '+esc(N.a.name)+'</a><p class="why">'+esc(N.why)+'</p>'+
   (R.length?'<ul class="tips">'+R.map(r=>'<li><a href="#/app/'+r.id+'">'+r.i+' '+esc(r.t)+'</a></li>').join('')+'</ul>':'')+'</div>';
- o+='<h2 class="sec">All apps</h2><div class="tiles">'+APPS.map((a,i)=>tileHtml(a,sums[i])).join('')+'</div>';
+ o+='<h2 class="sec">All apps</h2><div class="tiles">'+APPS.map((a,i)=>tileHtml(a,sums[i])).join('')+'</div><a class="btn alt" style="text-align:center;text-decoration:none;margin-top:12px" href="#/print">🖨 Print worksheets for paper practice</a>';
  const A=last14(sums),mx=Math.max(1,...A.map(x=>x.c)),wk=A.slice(7).reduce((a,x)=>a+x.c,0),dd=A.slice(7).filter(x=>x.c>0).length;
  o+='<div class="card"><h2>Your progress</h2><div class="row"><div class="stat"><b>'+tried+'<small>/'+(MAXEX*APPS.length)+'</small></b><span>exercises tried</span></div><div class="stat"><b class="'+(avg===null?'':tone(avg))+'">'+(avg===null?'–':avg+'%')+'</b><span>average best score</span></div><div class="stat"><b>'+due+'</b><span>to revise</span></div></div>'+bar(tried/(MAXEX*APPS.length)*100)+
   '<div class="chart">'+A.map(x=>'<div class="col" title="'+x.d+': '+x.c+'"><div class="cb" style="height:'+Math.round(x.c/mx*100)+'%;background:'+(x.d===t?'#2f6fed':'#7fa6f5')+'"></div><small>'+['S','M','T','W','T','F','S'][x.w]+'</small></div>').join('')+'</div><small>Last 14 days · this week: '+wk+' exercises on '+dd+' of 7 days</small></div>';
@@ -427,18 +427,158 @@ function appView(a){
  $('#app').innerHTML='<div id="bar"><button onclick="goHome()">← Home</button><b>'+esc(a.name)+'</b>'+chipHtml()+'</div><iframe id="fr" src="apps/'+encodeURI(a.file)+'?v='+a.v+'" allow="autoplay"></iframe>'}
 function goHome(){if(location.hash)location.hash='';else route()}
 function route(){
- const m=location.hash.match(/^#\/app\/(\w+)$/),a=m&&APPS.find(x=>x.id===m[1]),rm=location.hash.match(/^#\/report\/(\w+)$/);
+ const m=location.hash.match(/^#\/app\/(\w+)$/),a=m&&APPS.find(x=>x.id===m[1]),rm=location.hash.match(/^#\/report\/(\w+)$/),pm=location.hash==='#/print',pd=location.hash.match(/^#\/printdoc\/(\w+)\/(\d+)\/(\d+)\/(ws|key)$/);
  if(CLOUD&&!offlineOnly&&!sess){view='login';loginView();return}
  if(!booted){startSession();return}
  if(a){view='app';openId=a.id;appView(a);return}
  if(rm&&APPS.find(x=>x.id===rm[1])){const w=view;view='report';repId=rm[1];openId=null;reportView(repId);window.scrollTo(0,0);if(w==='app')syncNow(true);return}
+ if(pm){view='print';openId=null;printMenu();window.scrollTo(0,0);return}
+ if(pd&&APPS.find(x=>x.id===pd[1])){view='printdoc';openId=null;printDoc(pd[1],+pd[2],+pd[3],pd[4]);return}
  const was=view;view='home';openId=null;
  if(was==='app'){render();syncNow(true)}else render()}
 function render(){
  if(CLOUD&&!offlineOnly&&!sess){view='login';loginView();return}
  if(view==='app')return;
  if(view==='report'){reportView(repId);return}
+ if(view==='print'){printMenu();return}
+ if(view==='printdoc')return;
  view='home';homeView()}
+
+/* ====================== PRINT WORKSHEETS ====================== */
+/* Exercises come from print_data.js (rebuilt whenever an app file is replaced). Opens only when a parent/child asks to print. */
+const PDV=1,pdCache={};let pdLoading=null;
+function pdLoad(){if(window.PD)return Promise.resolve();if(pdLoading)return pdLoading;
+ pdLoading=new Promise((ok,bad)=>{const s=document.createElement('script');s.src='print_data.js?v='+PDV;s.onload=()=>ok();s.onerror=()=>{pdLoading=null;bad(new Error('load'))};document.head.appendChild(s)});return pdLoading}
+function pdGet(id){if(pdCache[id])return pdCache[id];const K='p6print-2026',b=atob(window.PD[id]),u=new Uint8Array(b.length);
+ for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i)^K.charCodeAt(i%K.length);return pdCache[id]=JSON.parse(new TextDecoder().decode(u))}
+const E2=esc,NL=n=>'<span class="ln"></span>'.repeat(n);
+const paras=t=>String(t).split(/\n\s*\n/).map(x=>'<p>'+E2(x.replace(/\n/g,' ').trim())+'</p>').join('');
+const BL=n=>'<span class="bl"><b>('+n+')</b></span>';
+const fillBlanks=(t,re)=>E2(t).replace(re,(m,n)=>BL(n));
+function hdr(a,title,total,sub){return '<div class="ph"><div><b>P6 English · '+E2(a.name)+'</b>'+(sub?' <span class="mut">· '+E2(sub)+'</span>':'')+'</div><div class="nm">Name: <i></i> Date: <i></i> Score: <i class="sc"></i> / '+total+'</div></div><h2 class="et">'+E2(title)+'</h2>'}
+const instr=t=>'<p class="ins">'+t+'</p>';
+const opts=(o,sty,colCls)=>'<div class="'+(colCls||'o4')+'">'+o.map((x,i)=>'<span><b>'+(sty==='L'?'('+String.fromCharCode(65+i)+')':'('+(i+1)+')')+'</b> '+E2(x)+'</span>').join('')+'</div>';
+const BR='<span class="br">(&emsp;&emsp;)</span>';
+function mcqList(qs,fmtS){return qs.map((q,i)=>'<div class="q"><span class="no">'+(i+1)+'.</span><div class="qb"><div>'+fmtS(q.s)+'</div>'+opts(q.o)+'</div>'+BR+'</div>').join('')}
+function keyMcq(qs){return '<ol class="ky">'+qs.map(q=>'<li><b>('+(q.a+1)+') '+E2(q.o[q.a])+'</b>'+(q.e?' <span class="mut">'+E2(q.e)+'</span>':'')+'</li>').join('')+'</ol>'}
+const blankFmt=s=>E2(s).replace(/_{2,}/g,'<span class="bl w"></span>');
+const ulFmt=s=>E2(s).replace(/\[([^\]]+)\]/g,'<u>$1</u>').replace(/_{2,}/g,'<span class="bl w"></span>');
+function synDisp(a){return a.split('//').map(x=>x.trim()).map(x=>x.replace(/\{([^}]*)\}/g,(m,g)=>{const o=g.split('|');return o.some(y=>y==='')?'('+o.filter(y=>y!=='').join('/').trim()+')':o.join('/')}).replace(/\s+/g,' ').trim()).join('  <i>or</i>  ')}
+/* Visual Text blocks, ported from the app (same look, print-friendly) */
+function vtBlocks(bl){let h='',i=0;
+ while(i<bl.length){const b=bl[i],c=b[0];
+  if(c==='L'){h+='<ul class="b-l">';while(i<bl.length&&bl[i][0]==='L'){h+='<li>'+E2(bl[i][2])+'</li>';i++}h+='</ul>';continue}
+  if(c==='G'){h+='<div class="grid">';while(i<bl.length&&bl[i][0]==='G'){const p=bl[i][2].split('|');let lab='',ti,de;if(p.length>=3){lab=p[0];ti=p[1];de=p.slice(2).join('|')}else{ti=p[0];de=p[1]||''}
+     h+='<div class="cell">'+(lab?'<b>'+E2(lab.trim())+'</b> ':'')+'<h4>'+E2(ti.trim())+'</h4><p>'+E2(de.trim())+'</p></div>';i++}h+='</div>';continue}
+  if(c==='R'){h+='<table class="tbl">';while(i<bl.length&&bl[i][0]==='R'){const r=bl[i];h+='<tr>'+r[2].map(x=>r[3]?'<th>'+E2(x)+'</th>':'<td>'+E2(x)+'</td>').join('')+'</tr>';i++}h+='</table>';continue}
+  if(c==='H')h+='<div class="b-h">'+E2(b[2])+'</div>';else if(c==='S')h+='<div class="b-s">'+E2(b[2])+'</div>';else if(c==='K')h+='<div class="b-k">'+E2(b[2])+'</div>';else if(c==='F')h+='<div class="b-f">'+E2(b[2])+'</div>';
+  else if(c==='TT')h+='<h3 class="tt">'+E2(b[2])+'</h3>';
+  else if(c==='M'){const m=b[2].split('|');h+='<div class="meta"><b>'+E2(m[0])+(m[1]!==undefined?':</b> '+E2(m.slice(1).join('|')):'</b>')+'</div>'}
+  else if(c==='P1')h+='<p class="b-p">'+E2(b[2])+'</p>';
+  else if(c==='P2')h+='<p class="b-p">'+b[2].map(s=>E2(s[1])).join(' ')+'</p>';
+  else if(c==='I')h+='<div class="b-i">'+E2(b[2])+'</div>';
+  i++}return h}
+const VTK={poster:'a poster',notice:'a notice',flyer:'a flyer',web:'a web page',email:'an email',schedule:'a schedule',sign:'a sign',ad:'an advertisement',brochure:'a brochure',infographic:'an infographic',article:'an article',blog:'a blog post',news:'a news report',review:'a review',report:'a report',letter:'a letter',message:'a message',form:'a form',menu:'a menu',ticket:'a ticket'};
+function vtText(ex,n,img){const t=n===1?ex.t1:ex.t2,k=t.kind;
+ return '<div class="tl">Text '+n+'</div><p class="ins">'+(n===1?'The text below shows ':'The extract below is taken from ')+(VTK[k]||'a text')+'.</p><div class="txt k-'+k+'">'+(k==='web'?'<div class="bar2">'+E2(t.title||'www.example.sg')+'</div>':'')+(n===1&&img?'<img src="'+img+'" alt="">':'')+vtBlocks(t.b)+'</div>'}
+const OEMARK=q=>q[1];
+const PR={
+ grammcq:{total:()=>10,ws(a,e){return hdr(a,'Exercise '+e.n+': '+e.title,10,e.topic)+instr('Choose the correct answer. Write its number (1, 2, 3 or 4) in the brackets.')+mcqList(e.qs,blankFmt)},
+  key:(a,e)=>keyMcq(e.qs),title:e=>'Exercise '+e.n+': '+e.title},
+ vocabmcq:{total:()=>10,ws(a,e){return hdr(a,'Exercise '+e.n+': '+e.title,10,e.topic)+instr('Choose the best answer. Write its number (1, 2, 3 or 4) in the brackets. The underlined word is the word being tested.')+mcqList(e.qs,ulFmt)},
+  key:(a,e)=>keyMcq(e.qs),title:e=>'Exercise '+e.n+': '+e.title},
+ gramcloze:{total:()=>10,ws(a,e,i){return hdr(a,'Exercise '+(i+1)+': '+e.t,10)+instr('Choose the best word from the box for each blank. Write the <b>letter</b> of your answer in the blank. Each word is used only once.')+
+  '<div class="wbox">'+e.box.map(b=>'<span><b>'+b.l+'</b> '+E2(b.w)+'</span>').join('')+'</div><div class="pass">'+paras(e.x).replace(/\{(\d+)\}/g,(m,n)=>BL(n))+'</div>'},
+  key:(a,e)=>'<table class="kt"><tr><th>No.</th><th>Answer</th><th>Type</th><th>Why</th></tr>'+e.ans.map(x=>'<tr><td>'+x.n+'</td><td><b>'+x.l+'</b> '+E2(x.w)+'</td><td>'+E2(x.c)+'</td><td>'+E2(x.e)+'</td></tr>').join('')+'</table>',title:(e,i)=>'Exercise '+(i+1)+': '+e.t},
+ editing:{total:()=>10,ws(a,e,i){const body=e.parts.map(p=>p.t!==undefined?E2(p.t):'<u>'+E2(p.w)+'</u><sup>('+p.n+')</sup>').join('');
+  const pp=body.split(/\n\s*\n/).map(x=>'<p>'+x.replace(/\n/g,' ').trim()+'</p>').join('');
+  return hdr(a,'Exercise '+(i+1)+': '+e.t,10)+instr('Each of the <b>10 underlined words</b> has a spelling or grammar mistake. Write the correct word in the table below.')+'<div class="pass">'+pp+'</div>'+
+  '<table class="at">'+[0,1,2,3,4].map(r=>'<tr>'+[r+1,r+6].map(n=>'<td>('+n+')</td><td class="wr"></td>').join('')+'</tr>').join('')+'</table>'},
+  key:(a,e)=>'<table class="kt"><tr><th>No.</th><th>Mistake</th><th>Correct</th><th>Type</th><th>Why</th></tr>'+e.ans.map(x=>'<tr><td>'+x.n+'</td><td>'+E2(x.w)+'</td><td><b>'+E2(x.r)+'</b></td><td>'+(x.c==='S'?'Spelling':'Grammar')+'</td><td>'+E2(x.y)+'</td></tr>').join('')+'</table>',title:(e,i)=>'Exercise '+(i+1)+': '+e.t},
+ compcloze:{total:()=>15,ws(a,e,i){return hdr(a,'Exercise '+(i+1)+': '+e.t,15)+instr('Choose the best word for each blank. Write the <b>letter</b> of your answer in the blank.')+'<div class="pass">'+paras(e.p).replace(/\{(\d+)\}/g,(m,n)=>BL(n))+'</div>'+
+  '<table class="ot">'+e.q.map((q,n)=>'<tr><td class="n">('+(n+1)+')</td>'+q.o.map((x,k)=>'<td><b>('+String.fromCharCode(65+k)+')</b> '+E2(x)+'</td>').join('')+'</tr>').join('')+'</table>'},
+  key:(a,e)=>'<table class="kt"><tr><th>No.</th><th>Answer</th><th>Type</th><th>Hint</th></tr>'+e.q.map((q,n)=>'<tr><td>'+(n+1)+'</td><td><b>('+String.fromCharCode(65+q.a)+') '+E2(q.o[q.a])+'</b></td><td>'+E2(q.k)+'</td><td>'+E2(q.h)+'</td></tr>').join('')+'</table>',title:(e,i)=>'Exercise '+(i+1)+': '+e.t},
+ vocabcloze:{total:()=>10,ws(a,e,i){return hdr(a,'Exercise '+(i+1)+': '+e.t,10)+instr('Choose the best word for each blank. Write the <b>letter</b> of your answer in the blank.')+'<div class="pass">'+paras(e.p).replace(/\[(\d+)\]/g,(m,n)=>BL(n))+'</div>'+
+  '<table class="ot">'+e.q.map((q,n)=>'<tr><td class="n">('+(n+1)+')</td>'+q.o.map((x,k)=>'<td><b>('+String.fromCharCode(65+k)+')</b> '+E2(x)+'</td>').join('')+'</tr>').join('')+'</table>'},
+  key:(a,e)=>'<table class="kt"><tr><th>No.</th><th>Answer</th><th>Why</th></tr>'+e.q.map((q,n)=>'<tr><td>'+(n+1)+'</td><td><b>('+String.fromCharCode(65+q.a)+') '+E2(q.o[q.a])+'</b></td><td>'+E2(q.r)+'</td></tr>').join('')+'</table>',title:(e,i)=>'Exercise '+(i+1)+': '+e.t},
+ synth:{total:()=>10,ws(a,e,i){return hdr(a,'Exercise '+(i+1)+': '+e.t,10)+instr('Rewrite each sentence using the word(s) given. Do not change the meaning. Each question is worth 2 marks.')+
+  e.q.map((q,n)=>'<div class="q"><span class="no">'+(n+1)+'.</span><div class="qb"><div>'+E2(q.s)+'</div><div class="use">Word(s) to use: <b>'+E2(q.p)+'</b></div>'+NL(2)+'</div><span class="mk">[2]</span></div>').join('')},
+  key:(a,e)=>'<ol class="ky">'+e.q.map(q=>'<li><b>'+synDisp(q.a)+'</b> <span class="mut">('+E2(q.k)+')</span></li>').join('')+'</ol><p class="mut">A slash (/) means either word is accepted. Brackets ( ) mean the word is optional.</p>',title:(e,i)=>'Exercise '+(i+1)+': '+e.t},
+ compoe:{total:e=>e.q.reduce((s,q)=>s+q[1],0),ws(a,e,i){
+  const ps=e.p.map((p,k)=>'<div class="pp"><span class="pn">'+(k+1)+'</span><p>'+E2(p)+'</p></div>').join('');
+  const qs=e.q.map((q,n)=>{const t=q[0];let b='';
+   if(t==='w')b=NL(q[1]>=2?3:2);else if(t==='p')b=NL(1);
+   else if(t==='v')b='<table class="rt">'+q[3].map(p=>'<tr><td>'+E2(p[0])+'</td><td class="wr"></td></tr>').join('')+'</table>';
+   else if(t==='r')b='<table class="rt"><tr><th>Word(s) in the passage</th><th>What it refers to</th></tr>'+q[3].map(r=>'<tr><td>'+E2(r[0])+'</td><td class="wr"></td></tr>').join('')+'</table>';
+   else b='<table class="rt tq"><tr><th></th><th>Statement</th><th>True / False</th><th>Reason</th></tr>'+q[3].map((r,k)=>'<tr><td>'+String.fromCharCode(97+k)+')</td><td>'+E2(r[0])+'</td><td class="tf">☐ True<br>☐ False</td><td class="wr"></td></tr>').join('')+'</table>';
+   return '<div class="q oq"><span class="no">'+(n+1)+'.</span><div class="qb"><div>'+E2(q[2])+'</div>'+b+'</div><span class="mk">['+q[1]+']</span></div>'}).join('');
+  return hdr(a,'Exercise '+(i+1)+': '+e.t,PR.compoe.total(e))+instr('Read the passage carefully. Then answer the questions in full sentences unless told otherwise. The number of marks is shown in [ ].')+'<div class="pass oep">'+ps+'</div><div class="oeq">'+qs+'</div>'},
+  key:(a,e)=>'<ol class="ky">'+e.q.map(q=>{const t=q[0];let m;
+   if(t==='w')m=q[4];else if(t==='p')m=q[3][0];else if(t==='v')m=q[3].map(p=>p[0]+' → '+p[1][0]).join('; ');
+   else if(t==='r')m=q[3].map(r=>r[0].split(' (')[0]+': '+r[2]).join('; ');else m=q[3].map((r,k)=>String.fromCharCode(97+k)+') '+(r[1]?'True':'False')+' – '+r[3]).join(' | ');
+   return '<li><b>'+E2(m)+'</b> <span class="mut">['+q[1]+(q[5]?', '+E2(q[5]):'')+']</span></li>'}).join('')+'</ol>',title:(e,i)=>'Exercise '+(i+1)+': '+e.t},
+ visual:{total:()=>5,ws(a,e,i,d){return hdr(a,'Exercise '+e.id+': '+e.title,5)+instr('Read both texts carefully. Then answer the questions. Write the number of your answer (1, 2, 3 or 4) in the brackets.')+vtText(e,1,d.img[e.id])+vtText(e,2)+
+  '<div class="vq">'+e.q.map((q,n)=>'<div class="q"><span class="no">'+(n+1)+'.</span><div class="qb"><div>'+E2(q.q)+'</div>'+opts(q.o,'N','o1')+'</div>'+BR+'</div>').join('')+'</div>'},
+  key:(a,e)=>'<ol class="ky">'+e.q.map(q=>'<li><b>('+(q.a+1)+') '+E2(q.o[q.a])+'</b> <span class="mut">'+E2(q.x&&q.x[q.a]||'')+'</span></li>').join('')+'</ol>',title:e=>'Exercise '+e.id+': '+e.title}
+};
+const PRINT_CSS=`
+.pdoc{background:#fff;color:#000;font:10.5pt/1.4 Georgia,"Times New Roman",serif;max-width:210mm;margin:0 auto;padding:12mm 14mm;box-shadow:0 2px 10px rgba(0,0,0,.15)}
+.ptool{position:sticky;top:0;z-index:6;background:#fff;border-bottom:1px solid #d4ddf0;padding:8px 10px;margin:-14px -14px 12px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;font:14px system-ui,sans-serif}
+.ptool button{border:0;border-radius:10px;padding:10px 14px;font-weight:700;font-size:15px;cursor:pointer;background:#e3ebfb;color:#1f4fb8}.ptool button.go{background:#2f6fed;color:#fff}.ptool small{flex-basis:100%}
+.pdoc section{break-before:page}.pdoc section:first-of-type{break-before:auto}.pdoc section.kk{break-before:auto;margin-bottom:8mm}
+.pdoc h2.et{font-size:15pt;margin:2mm 0 2mm}.pdoc .ph{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2mm 10px;border-bottom:1.5pt solid #000;padding-bottom:2mm;font:10pt system-ui,sans-serif}
+.pdoc .nm{white-space:nowrap}.pdoc .nm i{display:inline-block;width:32mm;border-bottom:.7pt solid #000;height:1em;vertical-align:baseline}.pdoc .nm i.sc{width:10mm}
+.pdoc .mut{color:#555}.pdoc .ins{font:italic 10pt system-ui,sans-serif;margin:2mm 0 4mm}
+.pdoc .q{display:flex;gap:3mm;margin:0 0 3.2mm;break-inside:avoid}.pdoc .no{font-weight:700;min-width:6mm}.pdoc .qb{flex:1}.pdoc .br{white-space:nowrap;align-self:flex-start}.pdoc .mk{font-weight:700;white-space:nowrap}
+.pdoc .o4{display:grid;grid-template-columns:1fr 1fr;gap:.4mm 6mm;margin-top:1mm}.pdoc .o1{margin-top:1.5mm}.pdoc .o1 span{display:block;margin:.8mm 0}
+.pdoc .ln{display:block;border-bottom:.7pt solid #444;height:8mm}.pdoc .use{margin-top:1mm;font-size:10pt}
+.pdoc .bl{display:inline-block;min-width:20mm;border-bottom:.7pt solid #000;text-align:left;font-size:8.5pt;line-height:1.1;margin:0 1mm;white-space:nowrap}.pdoc .bl.w{min-width:24mm}
+.pdoc .pass{line-height:2.1;text-align:left}.pdoc .pass p{margin:0 0 3mm;orphans:3;widows:3}.pdoc .oep{line-height:1.6}
+.pdoc .pp{display:flex;gap:3mm}.pdoc .pn{font:700 9pt system-ui,sans-serif;min-width:5mm;color:#555;padding-top:.7mm}.pdoc .pp p{flex:1;margin:0 0 3mm}
+.pdoc .wbox{display:grid;grid-template-columns:repeat(5,1fr);gap:1.5mm 3mm;border:1pt solid #000;padding:3mm;margin:0 0 4mm;break-inside:avoid;font:10.5pt system-ui,sans-serif}
+.pdoc table{border-collapse:collapse;width:100%}.pdoc .ot,.pdoc .at,.pdoc .rt,.pdoc .kt{break-inside:avoid;margin:3mm 0}
+.pdoc .ot td{padding:1mm 2mm;border-bottom:.5pt solid #bbb;font:10pt system-ui,sans-serif}.pdoc .ot td.n{font-weight:700;width:11mm}
+.pdoc .at td{padding:2mm;border:.7pt solid #000;height:9mm}.pdoc .at td.wr{width:34%}
+.pdoc .rt th,.pdoc .rt td{border:.7pt solid #000;padding:1.5mm 2mm;vertical-align:top;font:10pt system-ui,sans-serif;text-align:left}.pdoc .rt td.wr{min-width:45mm;height:9mm}.pdoc .rt td.tf{white-space:nowrap}
+.pdoc .oq{margin-bottom:6mm}.pdoc .tq td.wr{height:15mm;width:36%}.pdoc .tq td.tf{width:15%}.pdoc .tq td:first-child{width:7mm}
+.pdoc .ky{margin:2mm 0;padding-left:7mm;font:10.5pt/1.45 system-ui,sans-serif}.pdoc .ky li{margin:1.2mm 0;break-inside:avoid}
+.pdoc .kt th,.pdoc .kt td{border:.5pt solid #777;padding:1mm 2mm;text-align:left;font:9.5pt system-ui,sans-serif;vertical-align:top}.pdoc .kt th{background:#e8e8e8}
+.pdoc h3.kh{font:700 12pt system-ui,sans-serif;margin:0 0 2mm;border-bottom:1pt solid #000}
+.pdoc .tl{font:700 11pt system-ui,sans-serif;margin:3mm 0 1mm}
+.pdoc .txt{border:1.5pt solid #333;border-radius:3mm;padding:3mm 4mm;margin:0 0 4mm;break-inside:avoid;font:10.5pt/1.4 system-ui,sans-serif}
+.pdoc .txt img{display:block;width:100%;max-height:55mm;object-fit:cover;margin:0 0 2mm;border:.5pt solid #777}
+.pdoc .b-h{font:800 15pt system-ui;text-align:center;margin:1mm 0}.pdoc .b-s,.pdoc .b-k{font-weight:700;margin:.5mm 0}.pdoc .b-f{font-style:italic;text-align:center;margin-top:2mm}
+.pdoc .k-poster .b-k,.pdoc .k-flyer .b-k,.pdoc .k-ad .b-k,.pdoc .k-poster .b-s,.pdoc .k-flyer .b-s{text-align:center}
+.pdoc .b-p{margin:1.5mm 0}.pdoc .tt{margin:1mm 0;font-size:12.5pt}.pdoc .meta{margin:.4mm 0;font-size:10pt}.pdoc .b-l{margin:1mm 0;padding-left:5mm}
+.pdoc .grid{display:grid;grid-template-columns:1fr 1fr;gap:2mm;margin:2mm 0}.pdoc .cell{border:.8pt solid #555;border-radius:2mm;padding:1.5mm 2.5mm;break-inside:avoid}.pdoc .cell h4{display:inline;margin:0}.pdoc .cell p{margin:.5mm 0 0;font-size:9.5pt}
+.pdoc .tbl th{background:#ddd;border:.7pt solid #555;padding:1mm 2mm;text-align:left}.pdoc .tbl td{border:.7pt solid #777;padding:1mm 2mm}
+.pdoc .bar2{background:#eee;border-bottom:.7pt solid #777;margin:-3mm -4mm 2mm;padding:1.5mm 3mm;font-size:9pt}.pdoc .b-i{border:.7pt dashed #666;padding:2mm;font-style:italic;margin:1.5mm 0}
+.pdoc .vq{margin-top:4mm}
+@page{size:A4;margin:12mm 12mm 14mm}
+@media print{body,html{background:#fff!important}#app{max-width:none!important;padding:0!important;margin:0!important}.ptool{display:none!important}.pdoc{box-shadow:none;padding:0;max-width:none}}
+`;
+function printMenu(){
+ const sel=(id,v)=>'<select id="'+id+'">'+Array.from({length:50},(_,i)=>'<option value="'+(i+1)+'"'+(i+1===v?' selected':'')+'>'+(i+1)+'</option>').join('')+'</select>';
+ let o='<div class="row" style="align-items:center"><div><button class="link" onclick="goHome()">← Back to dashboard</button><h1>🖨 Print worksheets</h1></div></div>'+
+ '<div class="card"><ul><li>Pick an app and the exercises to print</li><li>"Worksheet" = questions only, for Adam</li><li>"Answers" = answer key with explanations, for a parent</li><li>Printing works from any browser on a computer or tablet connected to a printer</li></ul></div>';
+ APPS.forEach(a=>{o+='<div class="card"><b>'+esc(a.name)+'</b><div class="mut">'+esc(a.what)+'</div><div class="row" style="align-items:end;margin-top:8px"><label>From exercise<br>'+sel('f_'+a.id,1)+'</label><label>To exercise<br>'+sel('t_'+a.id,1)+'</label></div>'+
+  '<div class="row"><button class="btn" onclick="doPrint(\''+a.id+'\',\'ws\')">🖨 Worksheet</button><button class="btn alt" onclick="doPrint(\''+a.id+'\',\'key\')">🔑 Answers</button></div></div>'});
+ document.body.classList.remove('inapp');$('#app').innerHTML=o}
+function doPrint(id,mode){let f=+$('#f_'+id).value,t=+$('#t_'+id).value;if(t<f){const x=f;f=t;t=x}location.hash='#/printdoc/'+id+'/'+f+'/'+t+'/'+mode}
+async function printDoc(id,f,t,mode){
+ const a=APPS.find(x=>x.id===id);document.body.classList.remove('inapp');
+ $('#app').innerHTML='<div class="card"><p>Preparing your '+(mode==='key'?'answer key':'worksheet')+'…</p><small>The first time can take a few seconds.</small></div>';
+ try{await pdLoad()}catch(e){$('#app').innerHTML='<div class="msg r">Could not load the exercises. Check the internet connection and try again.<br><button class="link" onclick="location.reload()">Reload</button> <button class="link" onclick="location.hash=\'#/print\'">Back</button></div>';return}
+ if(view!=='printdoc'||location.hash.indexOf('#/printdoc/'+id)!==0)return;
+ let d,P=PR[id];try{d=pdGet(id)}catch(e){$('#app').innerHTML='<div class="msg r">The print data looks damaged. Ask a parent to re-upload print_data.js.</div>';return}
+ const list=id==='visual'?d.ex:d,html=[];
+ for(let n=f;n<=t&&n<=list.length;n++){const e=list[n-1],i=n-1;
+  if(mode==='key')html.push('<section class="kk"><h3 class="kh">Answer key · '+esc(a.name)+' · '+esc(P.title(e,i))+'</h3>'+P.key(a,e,i)+'</section>');
+  else html.push('<section>'+P.ws(a,e,i,d)+'</section>')}
+ const cnt=Math.min(t,list.length)-f+1;
+ $('#app').innerHTML='<style>'+PRINT_CSS+'</style><div class="ptool"><button onclick="location.hash=\'#/print\'">← Back</button><button class="go" onclick="window.print()">🖨 Print</button><b>'+esc(a.name)+' · '+(mode==='key'?'Answers':'Worksheet')+' · '+(cnt>1?'Exercises '+f+' to '+t:'Exercise '+f)+'</b>'+
+  '<small>In the print window: Paper = A4 · Scale = 100% · Margins = Default · turn OFF "Headers and footers". Check the preview before printing.</small></div><div class="pdoc">'+html.join('')+'</div>';
+ window.scrollTo(0,0)}
 
 /* ====================== start-up and timers ====================== */
 window.addEventListener('hashchange',route);
