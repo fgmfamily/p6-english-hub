@@ -20,6 +20,47 @@
 <meta name="apple-mobile-web-app-title" content="P6 English">
 <meta name="robots" content="noindex,nofollow">
 <title>P6 English Practice Hub</title>
+<style id="p6theme">
+/* P6 shared theme: one look for the hub and all 9 apps. Injected into each app when it opens. */
+html:root{--p6f:"Inter","SF Pro Text",system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;--p6pri:#4361ee;--p6ink:#162038;--p6mut:#5b6784;--p6line:#e2e7f3;
+ --bg:#f3f6fd;--card:#fff;--ink:#162038;--mut:#5b6784;--mute:#5b6784;--pri:#4361ee;--pri2:#eef1ff;--ok:#16a34a;--okbg:#e3f6ea;--bad:#dc3545;--badbg:#fdebec;--warn:#d97706;--warnbg:#fff4d9;--line:#e2e7f3}
+html body:not(.dark){background:linear-gradient(180deg,#e8edff 0,#f3f6fd 340px) fixed;background-color:#f3f6fd}
+html body{font-family:var(--p6f);color:var(--p6ink);line-height:1.55;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+html body h1{font-weight:800;letter-spacing:-.015em;color:var(--p6ink)}html body h2{font-weight:750;letter-spacing:-.01em}html body h3{font-weight:700}
+html body .card{background:#fff;border:1px solid rgba(22,32,70,.06);border-radius:20px;box-shadow:0 1px 2px rgba(22,32,70,.05),0 12px 30px rgba(22,32,70,.07)}
+html body .btn{background:linear-gradient(135deg,#5a76ff,#3a4fe0);color:#fff;border:0;border-radius:14px;font-weight:700;letter-spacing:.005em;box-shadow:0 4px 12px rgba(40,60,160,.2);transition:transform .08s,box-shadow .15s,filter .15s}
+html body .btn:active:not(:disabled),html body button.pri:active:not(:disabled){transform:translateY(1px);box-shadow:0 1px 4px rgba(40,60,160,.25)}
+html body button.pri{background:linear-gradient(135deg,#5a76ff,#3a4fe0);color:#fff;border:0;border-radius:12px;font-weight:700;box-shadow:0 4px 12px rgba(40,60,160,.2)}
+html body button{transition:transform .08s,background-color .15s,border-color .15s,box-shadow .15s;-webkit-tap-highlight-color:transparent}
+html body :focus-visible{outline:3px solid rgba(67,97,238,.35);outline-offset:2px}
+html body .opt{border:2px solid #dfe5f3;border-radius:16px;background:#fff;box-shadow:0 1px 2px rgba(22,32,70,.04);transition:border-color .15s,background-color .15s,transform .08s}
+html body .opt:active:not(:disabled){transform:scale(.99)}
+html body .tile{box-shadow:0 1px 2px rgba(22,32,70,.05)}
+html body .tag,html body .chip,html body .pill{border-radius:99px;font-weight:650}
+html:not([data-p6app=synth]) body .bar{background:#e6ebf8;border-radius:99px}
+html:not([data-p6app=synth]) body .bar>i,html:not([data-p6app=synth]) body .bar>div{background:linear-gradient(90deg,#4f6bff,#7a90ff);border-radius:99px}
+html body input[type=text],html body input[type=password],html body textarea,html body select{border:2px solid #dfe5f3;border-radius:12px;font-family:inherit;background:#fff;color:var(--p6ink)}
+html body input:focus,html body textarea:focus{border-color:#4361ee;outline:3px solid rgba(67,97,238,.18)}
+html body .toast{background:#162038;border-radius:14px;box-shadow:0 10px 30px rgba(10,20,50,.35)}
+html body .modal,html body #mbox,html body .ov .card{border-radius:20px}
+html body table td,html body table th{border-color:#e6ebf5}
+/* Editing + Synthesis used a serif/Arial look: bring them to the same type and button style */
+html[data-p6app=synth] *,html[data-p6app=editing] *{font-family:var(--p6f)}
+html[data-p6app=editing] button:not(.sec):not(.hb){background:linear-gradient(135deg,#5a76ff,#3a4fe0);border-radius:12px;font-weight:700;box-shadow:0 4px 12px rgba(40,60,160,.2)}
+html[data-p6app=editing] button.sec{background:#e9eefc;color:#2a3a7a;border-radius:12px;font-weight:650}
+html[data-p6app=editing] header{background:linear-gradient(135deg,#4f6bff,#3a4fe0)}
+html[data-p6app=synth] button:not(.alt):not(.warn):not(.ok):not(.ex):not(.tile){background:linear-gradient(135deg,#5a76ff,#3a4fe0);border-radius:12px;font-weight:700;box-shadow:0 4px 12px rgba(40,60,160,.2)}
+html[data-p6app=synth] button.alt{background:#e9eefc;color:#2a3a7a;border-radius:12px;font-weight:650}
+html[data-p6app=synth] button.ok{background:#16a34a;border-radius:12px}html[data-p6app=synth] button.warn{background:#dc3545;border-radius:12px}
+html[data-p6app=synth] .card,html[data-p6app=synth] .ex,html[data-p6app=synth] .stat{border-radius:16px}
+html[data-p6app=synth] .stat b{color:#3a4fe0}
+html[data-p6app=compoe] header,html[data-p6app=compcloze] header{backdrop-filter:blur(8px)}
+html[data-p6app=compoe] header{background:rgba(255,255,255,.88)}
+html[data-p6app=compcloze] button:not(.pri):not(.opt):not(.tile):not(.blank):not(.sel):not(:disabled),html[data-p6app=compoe] body:not(.dark) button:not(.pri):not(.sel):not(:disabled){background:#e9eefc;color:#2a3a7a;border-color:transparent;border-radius:12px;font-weight:650}
+html[data-p6app=vocabmcq] .btn.alt,html[data-p6app=vocabcloze] .btn.alt{background:#e9eefc}
+html[data-p6app=vocabcloze] .btn.red{background:#dc3545}
+html[data-p6app=vocabcloze] .btn:disabled{background:#c9d1e3}
+</style>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;background:#eef3fb;color:#1c2b45;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
@@ -62,6 +103,26 @@ input[type=email],input[type=password]{width:100%;font-size:17px;padding:12px;bo
 .tiles{grid-template-columns:repeat(2,1fr)!important;gap:10px!important}@media(min-width:600px){.tiles{grid-template-columns:repeat(3,1fr)!important}}
 a.tile{padding:12px!important}.tile b{font-size:15px!important}.tile .sub{display:block;min-height:30px}.tile .nm{font-size:13px;margin-top:6px}.tile .nm b{display:inline;font-size:13px!important}.tile .stt{font-size:12px;margin-top:6px;font-weight:700}
 .tile2 .rep{padding:4px!important;font-size:12px!important}
+html body .hero{background:linear-gradient(135deg,#4f6bff 0,#3a4fe0 70%,#2f3fc2 100%);color:#fff;border:0;box-shadow:0 14px 34px rgba(58,79,224,.35)}
+html body .hero .btn.go{background:#fff;color:#2f3fc2;box-shadow:0 6px 16px rgba(10,20,80,.25)}
+html body .hero .why,html body .hero .strip,html body .hero .tips a{color:rgba(255,255,255,.92)}html body .hero .ok{color:#b9f6ca}html body .hero .wait{color:#ffe08a}
+html body .tabs{background:rgba(238,243,251,.85);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+html body .tabs{flex-wrap:nowrap;gap:5px}html body .tabs button{min-width:0;padding:11px 2px;font-size:13px}
+html body .tabs button{background:#fff;color:#3a4fe0;border:1px solid rgba(22,32,70,.07);box-shadow:0 1px 2px rgba(22,32,70,.05);border-radius:14px}
+html body .tabs button.on{background:linear-gradient(135deg,#5a76ff,#3a4fe0);color:#fff;border-color:transparent;box-shadow:0 6px 16px rgba(58,79,224,.3)}
+html body a.tile{background:#fff;border:1px solid rgba(22,32,70,.07);border-radius:18px;box-shadow:0 1px 2px rgba(22,32,70,.05),0 10px 24px rgba(22,32,70,.06);transition:transform .1s,box-shadow .15s}
+html body a.tile:active{transform:scale(.985);background:#fff}
+html body a.tile.due{border-color:#f5c26b;background:linear-gradient(180deg,#fffaf0,#fff)}html body a.tile.fresh{border-color:#c9d3ff}
+html body .tile .ic{display:inline-flex;width:34px;height:34px;align-items:center;justify-content:center;border-radius:11px;background:#eef1ff;font-size:18px;margin-bottom:6px}
+html body .stat{background:#f5f7fe;border-radius:14px}html body .stat b{color:#162038}
+html body .meter{height:7px;background:#e6ebf8;border-radius:99px}html body .meter i{background:linear-gradient(90deg,#4f6bff,#7a90ff);border-radius:99px}
+html body .meter i.bad{background:#e5484d}html body .meter i.wait{background:#f59e0b}html body .meter i.ok{background:#16a34a}
+html body #bar{background:rgba(255,255,255,.9);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-bottom:1px solid rgba(22,32,70,.08);height:52px}
+html body #bar button{background:#eef1ff;color:#3a4fe0;border-radius:99px;padding:8px 16px}html body #fr{top:52px;height:calc(100% - 52px)}
+html body .chip{border-radius:99px}
+html body .msg{border-radius:14px}
+html body .btn.alt{background:#eaeffd;color:#2a3a7a;box-shadow:none}html body .btn.warn{background:#dc3545}
+html body .sec{color:#162038}
 @media print{.tabs,.btn,.link,#bar{display:none!important}body{background:#fff}}
 #bar{position:fixed;top:0;left:0;right:0;height:48px;background:#fff;border-bottom:1px solid #d4ddf0;display:flex;align-items:center;gap:10px;padding:0 10px;z-index:5}
 #bar button{border:0;border-radius:10px;background:#e3ebfb;color:#1f4fb8;font-weight:700;font-size:15px;padding:8px 12px;cursor:pointer}
@@ -348,6 +409,7 @@ function tabsHtml(){const T=[['over','🏠 Home'],['sw','💪 Strengths'],['par'
  return '<div class="tabs">'+T.map(x=>'<button class="'+(tab===x[0]?'on':'')+'" onclick="setTab(\''+x[0]+'\')">'+x[1]+'</button>').join('')+'</div>'}
 function setTab(t){if(t==='print'){location.hash='#/print';return}tab=t;render();window.scrollTo(0,0)}
 function trendHtml(s){return s.trend==='up'?'<span class="ok">▲ improving</span>':(s.trend==='down'?'<span class="bad">▼ dipping</span>':(s.trend==='flat'?'<span class="mut">► steady</span>':''))}
+const APPIC={vocabmcq:'📘',vocabcloze:'📝',grammcq:'✏️',gramcloze:'🧩',editing:'🔍',compcloze:'📖',compoe:'💬',synth:'🔄',visual:'🖼️'};
 function tileHtml(a,s){const t=todayStr(),cls=s.due?'tile due':(s.state==='new'?'tile fresh':'tile');
  let st,nm='';
  if(s.state==='bad')st='<span class="bad">⚠️ Needs restore</span>';
@@ -355,7 +417,7 @@ function tileHtml(a,s){const t=todayStr(),cls=s.due?'tile due':(s.state==='new'?
  else{const wk=s.skills.filter(k=>k.n>=5).sort((x,y)=>x.pct-y.pct)[0];
   st=s.due?'<span class="wait">🔁 '+s.due+' to revise</span>':(s.dates.has(t)?'<span class="ok">✔ Done today</span>':(wk&&wk.pct<75?'<span class="mut">Focus: '+esc(wk.name)+'</span>':'<span class="mut">On track</span>'));
   nm=s.tried+'/'+MAXEX+(s.avg!==null?' · <b class="'+tone(s.avg)+'">'+s.avg+'%</b> '+(s.trend==='up'?'▲':(s.trend==='down'?'▼':'')):'')}
- return '<div class="tile2"><a class="'+cls+'" href="#/app/'+a.id+'"><b>'+esc(a.name)+'</b><span class="sub">'+esc(a.what)+'</span><div class="nm">'+(nm||'&nbsp;')+'</div>'+bar(s.tried/MAXEX*100)+'<div class="stt">'+st+'</div></a>'+(s.state==='used'?'<a class="rep" href="#/report/'+a.id+'">📈 Report</a>':'')+'</div>'}
+ return '<div class="tile2"><a class="'+cls+'" href="#/app/'+a.id+'"><span class="ic">'+(APPIC[a.id]||'📚')+'</span><b>'+esc(a.name)+'</b><span class="sub">'+esc(a.what)+'</span><div class="nm">'+(nm||'&nbsp;')+'</div>'+bar(s.tried/MAXEX*100)+'<div class="stt">'+st+'</div></a>'+(s.state==='used'?'<a class="rep" href="#/report/'+a.id+'">📈 Report</a>':'')+'</div>'}
 function nextStep(sums){const R=tips(sums).filter(r=>r.id);
  if(R[0]){const a=APPS.find(x=>x.id===R[0].id);return {a,why:R[0].t}}
  let bi=0;sums.forEach((x,i)=>{if(x.tried<sums[bi].tried)bi=i});return {a:APPS[bi],why:'This is the app with the fewest exercises done so far.'}}
@@ -424,7 +486,14 @@ async function manualSync(){await syncNow(true);render()}
 
 function appView(a){
  document.body.classList.add('inapp');
- $('#app').innerHTML='<div id="bar"><button onclick="goHome()">← Home</button><b>'+esc(a.name)+'</b>'+chipHtml()+'</div><iframe id="fr" src="apps/'+encodeURI(a.file)+'?v='+a.v+'" allow="autoplay"></iframe>'}
+ $('#app').innerHTML='<div id="bar"><button onclick="goHome()">← Home</button><b>'+esc(a.name)+'</b>'+chipHtml()+'</div><iframe id="fr" src="apps/'+encodeURI(a.file)+'?v='+a.v+'" allow="autoplay"></iframe>';themeFrame(a)}
+
+function themeFrame(a){const fr=$('#fr');if(!fr)return;let n=0;
+ const put=()=>{try{const d=fr.contentDocument;if(!d||!d.head)return false;
+  if(String(d.location.href).indexOf('apps/')<0)return false;
+  if(!d.getElementById('p6theme')){const st=d.createElement('style');st.id='p6theme';st.textContent=document.getElementById('p6theme').textContent;d.head.appendChild(st);d.documentElement.setAttribute('data-p6app',a.id)}
+  return true}catch(e){return true}};
+ const iv=setInterval(()=>{if(put()||++n>200)clearInterval(iv)},15);fr.addEventListener('load',put)}
 function goHome(){if(location.hash)location.hash='';else route()}
 function route(){
  const m=location.hash.match(/^#\/app\/(\w+)$/),a=m&&APPS.find(x=>x.id===m[1]),rm=location.hash.match(/^#\/report\/(\w+)$/),pm=location.hash==='#/print',pd=location.hash.match(/^#\/printdoc\/(\w+)\/(\d+)\/(\d+)\/(ws|key)$/);
