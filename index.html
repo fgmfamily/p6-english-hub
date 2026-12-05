@@ -156,8 +156,12 @@ html body .sec{color:#162038}
 .wbst{margin:4px 0 6px;font-size:14px;color:#44527a}
 .wbf{margin-top:8px;font-size:15px}.wbmodel{background:#eefaf2;border:1px solid #bfe6cd;border-radius:10px;padding:10px;margin-top:6px}
 .okq{border-left:5px solid #2fa866}.badq{border-left:5px solid #e0554e}
+.wbpr .wl{border-bottom:1px solid #999;height:30px}.wbpr .po{display:grid;grid-template-columns:1fr 1fr;gap:4px 14px;margin-left:18px}.wbpr .ph{display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px}.wbpr .nm i{display:inline-block;width:90px;border-bottom:1px solid #000}
+.wbbarw{height:8px;background:#e3e9f7;border-radius:99px;overflow:hidden;margin:6px 0 10px}.wbbarw i{display:block;height:100%;width:0;background:linear-gradient(90deg,#5a76ff,#3a4fe0);transition:width .25s linear}
 .row2{display:flex;gap:8px}.row2 .btn{margin:4px 0}
 @media print{body.wb-print-hide{}
+ .wbpr .wl{border-bottom:1px solid #000;height:9mm}.wbpr .po{display:grid;grid-template-columns:1fr 1fr;gap:1mm 6mm}.pq{break-inside:avoid;margin:3mm 0}
+ .wbpr .ph{display:flex;justify-content:space-between;border-bottom:2px solid #000;padding-bottom:2mm}.wbpr .nm i{display:inline-block;width:30mm;border-bottom:1px solid #000}
  .wbplay #bar,#bar,.nop,#wbres,.wbf{display:none!important}
  .wbw{padding-top:0}.wbplay .card{box-shadow:none;border:0;break-inside:avoid;padding:6px 0}
  .wbo{border:0;padding:2px 0;background:#fff}.wbo input{appearance:auto}
@@ -557,92 +561,177 @@ async function wbListView(secId){
  try{await wbLoad()}catch(e){$('#app').innerHTML=wbHeader('Workbook','#/','← Home')+'<div class="wbw"><div class="msg r">Could not load the workbook questions. Check the internet and try again.</div></div>';return}
  if(view!=='wb'||wbCur!==secId)return;
  const S=wbSets(secId).sort(wbSort),st=wbGet();
- const done=S.filter(s=>st.ex[s.id]).length,avg=done?Math.round(S.filter(s=>st.ex[s.id]).reduce((t,s)=>t+st.ex[s.id].best,0)/done):null;
- const nxt=S.find(s=>!st.ex[s.id]);
- let o=wbHeader('Workbook · '+a.name,'#/app/'+a.id,'← '+a.name)+'<div class="wbw"><div class="card"><div class="row"><div class="stat"><b>'+done+'<small>/'+S.length+'</small></b><span>sets done</span></div><div class="stat"><b class="'+(avg===null?'':tone(avg))+'">'+(avg===null?'–':avg+'%')+'</b><span>average best</span></div><div class="stat"><b>'+S.reduce((t,s)=>t+(st.ex[s.id]?st.ex[s.id].stars:0),0)+'</b><span>⭐ earned</span></div></div>'+
-  '<p class="mut">Extra practice from SCORE WORKBOOK 6. Your normal 50 exercises are not affected.</p>'+(nxt?'<a class="btn go" href="#/wbset/'+nxt.id+'">▶ Start next: '+esc(nxt.src+' · '+nxt.topic)+'</a>':'<div class="msg g">🎉 Every set in this section is done. Tap any set to redo it.</div>')+'</div>';
+ const dn=s=>st.ex[s.id]&&st.ex[s.id].best!==undefined,done=S.filter(dn).length,avg=done?Math.round(S.filter(dn).reduce((t,s)=>t+st.ex[s.id].best,0)/done):null;
+ const nxt=S.find(s=>!(st.ex[s.id]&&st.ex[s.id].best!==undefined));
+ let o=wbHeader('Workbook · '+a.name,'#/app/'+a.id,'← '+a.name)+'<div class="wbw"><div class="card"><div class="row"><div class="stat"><b>'+done+'<small>/'+S.length+'</small></b><span>sets done</span></div><div class="stat"><b class="'+(avg===null?'':tone(avg))+'">'+(avg===null?'–':avg+'%')+'</b><span>average best</span></div><div class="stat"><b>'+S.reduce((t,s)=>t+(st.ex[s.id]&&st.ex[s.id].stars||0),0)+'</b><span>⭐ earned</span></div></div>'+
+  '<p class="mut">Extra practice from SCORE WORKBOOK 6. Your normal 50 exercises are not affected.</p>'+(nxt?'<a class="btn go" href="#/wbset/'+nxt.id+'">▶ Start next: '+esc(wbTitle(nxt))+'</a>':'<div class="msg g">🎉 Every set in this section is done. Tap any set to redo it.</div>')+'</div>';
  let grp='';
  S.forEach(s=>{const g=/^(MY|EY)/.test(s.id)?'Full practice papers':'Weekly practice';
   if(g!==grp){grp=g;o+='<h2 class="sec">'+g+'</h2>'}
   const r=st.ex[s.id];
-  o+='<a class="wbrow" href="#/wbset/'+s.id+'"><span><b>'+esc(s.src)+'</b> · '+esc(s.topic)+'<small>'+s.items.length+' question'+(s.items.length>1?'s':'')+'</small></span><span class="chip '+(r?(r.best>=70?'ok':'wait'):'')+'">'+(r?(r.best+'% '+'⭐'.repeat(r.stars)):'New')+'</span></a>'});
+  o+='<a class="wbrow" href="#/wbset/'+s.id+'"><span><b>'+esc(wbTitle(s))+'</b><small>'+s.items.length+' question'+(s.items.length>1?'s':'')+'</small></span><span class="chip '+(r&&r.best!==undefined?(r.best>=70?'ok':'wait'):'')+'">'+(r?(r.best!==undefined?r.best+'% '+'⭐'.repeat(r.stars):'⚠ redo slowly'):'New')+'</span></a>'});
  $('#app').innerHTML=o+'</div>';window.scrollTo(0,0)}
-/* ---- one set ---- */
+/* ---- one set: same honest-practice rules as the apps (read first, locks, one retry, no pasting, leaving the screen restarts the timer) ---- */
+const WB_GAP=7000,WB_TERMS=/\b(?:compound |relative |reflexive |emphatic |indefinite )?(?:prepositions?|pronouns?|adverbs?|conjunctions?|linkers?|modals?|quantifiers?|gerunds?|participles?|appositives?|determiners?)\b/gi;
+const wbIns=t=>String(t||'').replace(WB_TERMS,m=>/s$/i.test(m)?'words':'word');
+function wbTitle(s){const L=wbSets(s.sec).filter(x=>x.src===s.src);return s.src+(L.length>1?' · Set '+(L.indexOf(s)+1):' · Practice')}
+const wbWords=t=>String(t).split(/\s+/).filter(Boolean).length;
+const wbShuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+function wbSim(a,m){const t=x=>wbN(x).split(' ').filter(w=>w.length>2),A=t(a),M=t(m);if(!A.length||!M.length)return 0;const sA=new Set(A),sM=new Set(M);let c=0;sM.forEach(w=>{if(sA.has(w))c++});const r=c/sM.size,p=c/sA.size;return r+p?2*r*p/(r+p):0}
+let W=null;
+function wbNoPaste(el){['paste','drop','cut','copy','contextmenu'].forEach(ev=>el.addEventListener(ev,e=>{e.preventDefault();wbMsg('Please type it yourself.')}))}
+function wbMsg(t){const m=document.getElementById('wbmsg');if(m){m.textContent=t;m.style.display=t?'block':'none'}}
 async function wbSetView(setId){
  document.body.classList.remove('inapp');
  $('#app').innerHTML=wbHeader('Workbook','#/','← Home')+'<div class="wbw"><p class="mut">Loading…</p></div>';
  try{await wbLoad()}catch(e){$('#app').innerHTML=wbHeader('Workbook','#/','← Home')+'<div class="wbw"><div class="msg r">Could not load the workbook questions. Check the internet and try again.</div></div>';return}
  const s=wbData().find(x=>x.id===setId);if(!s){goHome();return}
- const a=APPS.find(x=>x.id===s.sec);
- wbCur=setId;const R={set:s,res:{},checked:false};wbRun=R;
- let h=wbHeader(s.src+' · '+s.topic,'#/wb/'+s.sec,'← Workbook')+'<div class="wbw wbplay"><div class="card"><div class="wbt">'+esc(a.name)+' · '+esc(s.src)+'</div><h2 style="margin:4px 0">'+esc(s.topic)+'</h2>'+(s.instr?'<p class="wbins">'+esc(s.instr)+'</p>':'');
- if(s.box)h+='<div class="wbbox">'+esc(s.box).split(' | ').map(x=>'<span>'+x+'</span>').join('')+'</div>';
- (s.img||[]).forEach(u=>h+='<div class="wbimgw"><img class="wbimg" src="'+u+'" alt="Page from the workbook" onclick="this.classList.toggle(\'z\')"></div>');if(s.img&&s.img.length)h+='<p class="mut nop">Tap the picture to make it bigger. Tap again to shrink it.</p>';
- const blanks=s.items.filter(i=>i.k==='blank');
- const markers=(s.passage||[]).join(' ').match(/\{\d+\}/g);
- (s.passage||[]).forEach(p=>{
-  let t=esc(p);
-  t=t.replace(/\{(\d+)\}/g,(m,n)=>'<input class="wbi" data-b="'+n+'" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Blank '+n+'"><sup class="wbn">'+n+'</sup>');
-  if(s.items.some(i=>i.k==='mcq'))t=t.replace(/\((\d{1,2})\)/g,'<b class="wbn">[$1]</b>');
+ const a=APPS.find(x=>x.id===s.sec);wbCur=setId;
+ if(W&&W.tick)clearInterval(W.tick);
+ const units=[];s.items.forEach((it,idx)=>{if(it.k!=='blank')units.push({it,idx})});
+ const bl=s.items.filter(i=>i.k==='blank');if(bl.length)units.push({grp:true,items:bl});
+ const hasPass=(s.passage&&s.passage.length)||(s.img&&s.img.length);
+ W={s,units,u:-1,t0:Date.now(),away:0,pts:0,tot:s.items.length,phase:hasPass?'pread':'next',lockEnd:0,lockMs:0,U:null,done:false};
+ W.readMs=hasPass?Math.max(s.img&&s.img.length?25000:15000,Math.min(60000,wbWords((s.passage||[]).join(' '))*260)):0;
+ const markers=(s.passage||[]).join(' ').match(/\{\d+\}/g),blNums=new Set(bl.map(i=>i.n));
+ let h=wbHeader(wbTitle(s),'#/wb/'+s.sec,'← Workbook').replace('<b>'+esc(wbTitle(s))+'</b>','<b>'+esc(wbTitle(s))+'</b><a class="wbl" href="#/wbprint/'+s.id+'" title="Print this set">🖨</a>')+'<div class="wbw wbplay"><div class="card"><div class="wbt">'+esc(a.name)+' · Workbook</div><h2 style="margin:4px 0">'+esc(wbTitle(s))+'</h2>'+(s.instr?'<p class="wbins">'+esc(/brackets|numbers? of the correct/i.test(s.instr)?'Choose the best answer.':wbIns(s.instr))+'</p>':'');
+ if(s.box)h+='<div class="wbbox" id="wbbox">'+esc(s.box).split(' | ').map(x=>'<span>'+x+'</span>').join('')+'</div>';
+ h+='<div id="wbpass">';
+ (s.img||[]).forEach(u=>h+='<div class="wbimgw"><img class="wbimg" src="'+u+'" alt="Page from the workbook" onclick="this.classList.toggle(\'z\')"></div>');
+ if(s.img&&s.img.length)h+='<p class="mut nop">Tap the picture to make it bigger. Tap again to shrink it.</p>';
+ (s.passage||[]).forEach(p=>{let t=esc(p);
+  t=t.replace(/\{(\d+)\}/g,(m,n)=>blNums.has(+n)?'<input class="wbi" data-b="'+n+'" disabled autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Blank '+n+'"><sup class="wbn">'+n+'</sup>':'<b class="wbn">['+n+']</b>');
+  t=t.replace(/\((\d{1,2})\)/g,'<b class="wbn">[$1]</b>');
   h+='<p class="wbp">'+t+'</p>'});
- if(blanks.length&&!markers)h+='<div class="wbgrid">'+blanks.map(i=>'<label>'+i.n+'<input class="wbi" data-b="'+i.n+'" autocomplete="off" autocapitalize="off" spellcheck="false"></label>').join('')+'</div>';
- h+='</div>';
- s.items.forEach((it,idx)=>{if(it.k==='blank')return;
-  h+='<div class="card wbq" id="wq'+idx+'"><div class="wbs"><b>'+it.n+'.</b> ';
-  if(it.k==='mcq')h+=(it.q?wbBlank(it.q):'Choose the answer for blank <b>'+it.n+'</b>')+'</div>'+it.o.map((o,j)=>'<label class="wbo"><input type="radio" name="wq'+idx+'" value="'+j+'"><span>'+esc(o)+'</span></label>').join('');
-  else if(it.k==='tf')h+=esc(it.q)+'</div><div class="wbtf"><label class="wbo"><input type="radio" name="wq'+idx+'" value="T"><span>True</span></label><label class="wbo"><input type="radio" name="wq'+idx+'" value="F"><span>False</span></label></div>';
-  else if(it.k==='fill'){let n=0;h+=esc(it.q).replace(/_{3,}/g,()=>'<input class="wbi" data-i="'+idx+'" data-j="'+(n++)+'" autocomplete="off" autocapitalize="off" spellcheck="false">')+'</div>'}
-  else h+=esc(it.q)+'</div>'+(it.starter?'<div class="wbst">Start with: <b>'+esc(it.starter)+'</b></div>':'')+'<textarea class="wbta" data-i="'+idx+'" rows="3" placeholder="Write your answer here" aria-label="Your answer"></textarea>';
-  h+='<div class="wbf"></div></div>'});
- h+='<div class="card nop" id="wbact"><button class="btn" id="wbchk">Check my answers</button><button class="btn alt" onclick="window.print()">🖨 Print this set (no answers)</button></div><div id="wbres"></div></div>';
+ if(bl.length&&!markers)h+='<div class="wbgrid">'+bl.map(i=>'<label>'+i.n+'<input class="wbi" data-b="'+i.n+'" disabled autocomplete="off" autocapitalize="off" spellcheck="false"></label>').join('')+'</div>';
+ h+='</div><div id="wbmsg" class="msg y" style="display:none"></div><div id="wbm"></div></div><div id="wbres"></div></div>';
  $('#app').innerHTML=h;window.scrollTo(0,0);
- $('#wbchk').onclick=wbCheck}
-let wbRun=null;
-function wbCheck(){
- const R=wbRun,s=R.set,box=document.querySelector('.wbplay');
- const unanswered=[];
- s.items.forEach((it,idx)=>{
-  if(it.k==='mcq'||it.k==='tf'){if(!box.querySelector('input[name=wq'+idx+']:checked'))unanswered.push(it.n)}
-  else if(it.k==='fill'){if([...box.querySelectorAll('input[data-i="'+idx+'"]')].every(x=>!x.value.trim()))unanswered.push(it.n)}
-  else if(it.k==='open'){if(!box.querySelector('textarea[data-i="'+idx+'"]').value.trim())unanswered.push(it.n)}
-  else if(it.k==='blank'){const x=box.querySelector('input[data-b="'+it.n+'"]');if(x&&!x.value.trim())unanswered.push(it.n)}});
- if(unanswered.length&&!R.warned){R.warned=true;$('#wbres').innerHTML='<div class="msg y">'+unanswered.length+' question'+(unanswered.length>1?'s':'')+' not answered yet (number'+(unanswered.length>1?'s':'')+' '+unanswered.join(', ')+'). Tap "Check my answers" again to check anyway.</div>';return}
- R.checked=true;$('#wbchk').disabled=true;box.querySelectorAll('input,textarea').forEach(x=>x.disabled=true);
- s.items.forEach((it,idx)=>{
-  const card=document.getElementById('wq'+idx),fb=card?card.querySelector('.wbf'):null;
-  if(it.k==='mcq'||it.k==='tf'){
-   const ch=box.querySelector('input[name=wq'+idx+']:checked'),v=ch?(it.k==='tf'?ch.value:+ch.value):null,ok=v===it.a;R.res[idx]=ok;
-   card.classList.add(ok?'okq':'badq');
-   box.querySelectorAll('input[name=wq'+idx+']').forEach(x=>{const val=it.k==='tf'?x.value:+x.value;if(val===it.a)x.parentNode.classList.add('right');else if(x.checked)x.parentNode.classList.add('wrong')});
-   fb.innerHTML=ok?'✅ Correct':'❌ The answer is <b>'+esc(it.k==='tf'?(it.a==='T'?'True':'False'):it.o[it.a])+'</b>'}
-  else if(it.k==='fill'){
-   const ins=[...box.querySelectorAll('input[data-i="'+idx+'"]')];let all=true;
-   ins.forEach((x,j)=>{const ans=it.a[j]!==undefined?it.a[j]:it.a[0],ok=wbSame(x.value,ans);if(!ok)all=false;x.classList.add(ok?'okx':'badx')});
-   R.res[idx]=all;card.classList.add(all?'okq':'badq');
-   fb.innerHTML=all?'✅ Correct':'❌ Answer: <b>'+esc(it.a.join(' · '))+'</b><br><button class="link" data-ov="'+idx+'">I was actually right (another correct answer)</button>'}
-  else if(it.k==='blank'){
-   const x=box.querySelector('input[data-b="'+it.n+'"]');if(!x)return;const ok=wbSame(x.value,it.a[0]);R.res[idx]=ok;x.classList.add(ok?'okx':'badx');
-   if(!ok){const sp=document.createElement('span');sp.className='wbfix';sp.innerHTML=' → <b>'+esc(it.a[0])+'</b> <button class="link" data-ovb="'+idx+'">I was right</button>';x.parentNode.insertBefore(sp,x.nextSibling.nextSibling||null)}}
-  else if(it.k==='open'){
-   const ta=box.querySelector('textarea[data-i="'+idx+'"]'),same=wbN(ta.value)===wbN(it.a);
-   if(same){R.res[idx]=true;card.classList.add('okq');fb.innerHTML='✅ Matches the model answer<div class="wbmodel">'+esc(it.a)+'</div>';return}
-   R.res[idx]=null;fb.innerHTML='<div class="wbmodel"><b>Model answer</b><br>'+esc(it.a)+'</div><p class="mut">Compare with your answer. Was it correct in meaning and grammar?</p><div class="row2"><button class="btn alt" data-mk="'+idx+'" data-v="1">✅ Mine was right</button><button class="btn alt" data-mk="'+idx+'" data-v="0">❌ Not quite</button></div>'}});
- document.getElementById('wbres').onclick=null;
- box.onclick=e=>{const t=e.target;
-  if(t.dataset.ov!==undefined){const i=+t.dataset.ov;R.res[i]=true;const c=document.getElementById('wq'+i);c.classList.remove('badq');c.classList.add('okq');c.querySelector('.wbf').innerHTML='✅ Counted as correct';c.querySelectorAll('.badx').forEach(x=>{x.classList.remove('badx');x.classList.add('okx')});wbFinishCheck()}
-  else if(t.dataset.ovb!==undefined){const i=+t.dataset.ovb;R.res[i]=true;const sp=t.parentNode,inp=sp.previousSibling&&sp.previousSibling.previousSibling;sp.innerHTML=' ✅ counted';const x=box.querySelector('input[data-b="'+s.items[i].n+'"]');if(x){x.classList.remove('badx');x.classList.add('okx')}wbFinishCheck()}
-  else if(t.dataset.mk!==undefined){const i=+t.dataset.mk,v=t.dataset.v==='1';R.res[i]=v;const c=document.getElementById('wq'+i);c.classList.add(v?'okq':'badq');t.parentNode.innerHTML=v?'✅ Counted as correct':'❌ Counted as wrong — study the model answer';wbFinishCheck()}};
- wbFinishCheck()}
-function wbFinishCheck(){
- const R=wbRun,s=R.set,pend=s.items.some((it,idx)=>R.res[idx]===null);
- const el=$('#wbres');if(pend){el.innerHTML='<div class="msg b">Mark each written answer (✅ or ❌) to see your score.</div>';return}
- const tot=s.items.length,ok=s.items.filter((it,idx)=>R.res[idx]===true).length,pct=Math.round(ok*100/tot),stars=wbStars(pct);
+ document.querySelectorAll('#wbpass .wbi').forEach(wbNoPaste);
+ W.tick=setInterval(wbTick,250);
+ if(W.phase==='pread')wbLock(W.readMs);
+ wbRender()}
+function wbLock(ms){W.lockMs=ms;W.lockEnd=Date.now()+ms}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&W&&view==='wbset'&&!W.done){
+ if(['pread','read','ans','gans','gread'].includes(W.phase)){W.away++;
+  if(W.phase==='pread')wbLock(W.readMs);
+  else if(W.phase==='ans'||W.phase==='gans'){W.phase=W.phase==='gans'?'gread':'read';wbLock(5000);if(W.U)W.U.sel=null;wbMsg('You left the screen, so the question was locked again. Read it again.')}
+  else wbLock(Math.max(W.lockMs,4000));
+  wbRender()}}});
+function wbTick(){
+ if(!W||view!=='wbset'||document.hidden||W.done)return;
+ if(['pread','read','gread','fbwait','gfb'].includes(W.phase)){
+  const l=W.lockEnd-Date.now(),c=document.getElementById('wbcd'),b=document.getElementById('wbbar');
+  if(c)c.textContent=Math.max(0,Math.ceil(l/1000));if(b)b.style.width=Math.min(100,100-l/W.lockMs*100)+'%';
+  if(l<=0){
+   if(W.phase==='read'){W.phase='ans';W.ansT=Date.now();W.U.opts=W.U.opts?wbShuf(W.U.opts):null;wbMsg('');wbRender()}
+   else if(W.phase==='gread'){W.phase='gans';W.ansT=Date.now();wbMsg('');wbRender()}
+   else wbRender()}}
+ else if(W.phase==='ans'||W.phase==='gans'){const b=document.getElementById('wbchk');if(b&&W.needGap){const l=W.ansT+W.needGap-Date.now();const t=document.getElementById('wbgap');if(l>0){b.disabled=true;if(t)t.textContent='You can check in '+Math.ceil(l/1000)+'s. Reread your answer.'}else{if(t)t.textContent='';b.disabled=!wbHasAns()}}}}
+function wbHasAns(){const U=W.U;if(!U)return false;if(U.grp)return [...document.querySelectorAll('#wbpass input[data-b]:not([disabled])')].some(x=>x.value.trim());const k=U.it.k;
+ if(k==='mcq'||k==='tf')return U.sel!==null;if(k==='fill')return [...document.querySelectorAll('#wbm .wbi')].some(x=>x.value.trim());return (document.querySelector('#wbm textarea')||{value:''}).value.trim().length>=8}
+function wbNext(){W.u++;
+ if(W.u>=W.units.length){wbFinish();return}
+ const un=W.units[W.u];W.U={grp:!!un.grp,it:un.it,items:un.items,tries:0,sel:null,hidden:[],gone:false,first:null};
+ W.needGap=0;
+ if(un.grp){W.phase='gread';wbLock(5000)}
+ else{const it=un.it;
+  if(it.k==='mcq'){W.U.opts=it.o.map((t,j)=>({t,j}));if(!(it.o.length===2&&it.o[0]==='Fact'))W.U.opts=W.U.opts}
+  const words=wbWords(it.q+' '+(it.o||[]).join(' '));
+  W.phase='read';wbLock(Math.max(4000,Math.min(10000,words*350)))}
+ wbMsg('');wbRender()}
+function wbRender(){
+ const m=document.getElementById('wbm');if(!m||!W)return;const U=W.U,s=W.s;
+ const lockH=(txt)=>'<div class="msg b">'+txt+' <b id="wbcd">'+Math.max(0,Math.ceil((W.lockEnd-Date.now())/1000))+'</b>s</div><div class="wbbarw"><i id="wbbar"></i></div>';
+ if(W.phase==='pread'){m.innerHTML=lockH('👀 Read the passage carefully. The questions open in')+'<button class="btn" id="wbgo" disabled>Questions locked</button>';
+  if(W.lockEnd-Date.now()<=0){m.innerHTML='<button class="btn" id="wbgo">I have read it. Show the questions</button>';document.getElementById('wbgo').onclick=()=>{W.phase='next';wbNext()}}return}
+ if(W.phase==='next'){wbNext();return}
+ if(U&&U.grp){wbRenderGrp(m,lockH);return}
+ const it=U.it;let h='<div class="wbq"><div class="wbs"><b>'+it.n+'.</b> ';
+ const stem=it.k==='mcq'?(it.q?wbBlank(it.q):'Choose the answer for blank <b>'+it.n+'</b>'):it.k==='tf'?esc(it.q):it.k==='fill'?'':esc(it.q);
+ if(it.k==='fill'){let n=0;const dis=W.phase!=='ans'||U.gone;h+=esc(it.q).replace(/_{3,}/g,()=>'<input class="wbi" data-j="'+(n++)+'" '+(dis?'disabled':'')+' autocomplete="off" autocapitalize="off" spellcheck="false" value="'+esc((U.vals||[])[n-1]||'')+'">')}
+ else h+=stem;
+ h+='</div>';
+ if(W.phase==='read'){h+=lockH('👀 Read carefully. The answer opens in')+'</div>';m.innerHTML=h;return}
+ if(W.phase==='ans'){
+  if(it.k==='mcq'||it.k==='tf'){const opts=it.k==='tf'?[{t:'True',j:'T'},{t:'False',j:'F'}]:U.opts.filter(o=>!U.hidden.includes(o.j));
+   h+=opts.map(o=>'<label class="wbo"><input type="radio" name="wbo" value="'+o.j+'"'+(U.sel===o.j?' checked':'')+'><span>'+esc(o.t)+'</span></label>').join('')}
+  else if(it.k==='open'){h+=(it.starter?'<div class="wbst">Start with: <b>'+esc(it.starter)+'</b></div>':'')+'<textarea class="wbta" rows="3" placeholder="Type your answer here" aria-label="Your answer">'+esc(U.text||'')+'</textarea>';W.needGap=WB_GAP}
+  h+=(U.tries?'<div class="msg y">Not quite. Try once more.</div>':'')+'<div id="wbgap" class="mut"></div><button class="btn" id="wbchk" disabled>Check my answer</button></div>';m.innerHTML=h;
+  m.querySelectorAll('.wbi,.wbta').forEach(wbNoPaste);
+  const upd=()=>{const b=document.getElementById('wbchk');if(b&&!(W.needGap&&W.ansT+W.needGap>Date.now()))b.disabled=!wbHasAns()};
+  m.querySelectorAll('input[name=wbo]').forEach(r=>r.onchange=()=>{U.sel=it.k==='tf'?r.value:+r.value;upd()});
+  m.querySelectorAll('.wbi,.wbta').forEach(x=>x.oninput=()=>{if(x.tagName==='TEXTAREA')U.text=x.value;upd()});
+  document.getElementById('wbchk').onclick=wbCheckUnit;upd();
+  const f=m.querySelector('.wbi:not([disabled]),.wbta');if(f&&U.tries)f.focus();return}
+ /* fbwait: answer is shown, child must read it before moving on */
+ h+=U.fb+(W.phase==='fbwait'&&W.lockEnd>Date.now()?lockH('📖 Read the answer carefully. Next opens in'):'')+'<div class="row2">'+(it.k==='open'&&U.pts===0&&!U.accepted?'<button class="btn alt" id="wbpar">Parent review</button>':'')+'<button class="btn" id="wbnx" '+(W.lockEnd>Date.now()?'disabled':'')+'>'+(W.u+1<W.units.length?'Next ➜':'Finish ➜')+'</button></div></div>';m.innerHTML=h;
+ document.getElementById('wbnx').onclick=wbNext;const p=document.getElementById('wbpar');if(p)p.onclick=()=>wbParent();
+ if(W.lockEnd>Date.now()){wbMsg('')}}
+function wbRenderGrp(m,lockH){const U=W.U;
+ const ins=[...document.querySelectorAll('#wbpass input[data-b]')];
+ if(W.phase==='gread'){ins.forEach(x=>x.disabled=true);m.innerHTML=lockH('👀 Read the whole passage before you fill in the blanks. They open in');return}
+ if(W.phase==='gans'){ins.forEach(x=>{if(!x.classList.contains('okx'))x.disabled=false});W.needGap=WB_GAP;
+  m.innerHTML=(U.tries?'<div class="msg y">The red blanks were not right. Try them once more.</div>':'')+'<div id="wbgap" class="mut"></div><button class="btn" id="wbchk" disabled>Check my answers</button>';
+  const b=document.getElementById('wbchk');b.onclick=wbCheckGrp;ins.forEach(x=>x.oninput=()=>{b.disabled=W.ansT+W.needGap>Date.now()||!wbHasAns()});return}
+ ins.forEach(x=>x.disabled=true);
+ m.innerHTML=(U.fb||'')+(W.lockEnd>Date.now()?lockH('📖 Read the correct answers. Finish opens in'):'')+'<button class="btn" id="wbnx" '+(W.lockEnd>Date.now()?'disabled':'')+'>Finish ➜</button>';document.getElementById('wbnx').onclick=wbNext}
+function wbCheckUnit(){
+ const U=W.U,it=U.it;let ok=false,right='';
+ if(it.k==='mcq'||it.k==='tf'){ok=U.sel===it.a;right=it.k==='tf'?(it.a==='T'?'True':'False'):it.o[it.a];if(!ok)U.hidden.push(U.sel)}
+ else if(it.k==='fill'){const ins=[...document.querySelectorAll('#wbm .wbi')];U.vals=ins.map(x=>x.value);let all=true;ins.forEach((x,j)=>{const ans=it.a[j]!==undefined?it.a[j]:it.a[0];if(!wbSame(x.value,ans)){all=false;U.vals[j]=''}});ok=all;right=it.a.join(' · ')}
+ else{const v=(document.querySelector('#wbm textarea')||{}).value||'';U.text=v;ok=wbN(v)===wbN(it.a)||wbSim(v,it.a)>=0.85;right=it.a}
+ if(ok){U.pts=U.tries?0.5:1;W.pts+=U.pts;U.fb='<div class="msg g">✅ Correct'+(U.tries?' on the second try (half mark)':'')+'</div>'+(it.k==='open'?'<div class="wbmodel"><b>Model answer</b><br>'+esc(it.a)+'</div>':'');
+  W.phase='fbwait';wbLock(it.k==='open'?4000:2000);wbRender();return}
+ if(it.k==='open'||U.tries>=1){U.pts=0;U.gone=true;U.fb='<div class="msg r">❌ '+(it.k==='open'?'Compare your answer with the model answer.':'The answer is')+'</div><div class="wbmodel">'+(it.k==='open'?'<b>Model answer</b><br>':'')+'<b>'+esc(right)+'</b></div>'+(it.k==='open'?'<p class="mut">Your answer: '+esc(U.text)+'</p>':'');
+  W.phase='fbwait';wbLock(it.k==='open'?7000:5000);wbRender();return}
+ U.tries=1;U.sel=null;W.phase='read';wbLock(3000);wbMsg('Not quite. That answer is removed. Think again, then try once more.');wbRender()}
+function wbCheckGrp(){
+ const U=W.U,ins=[...document.querySelectorAll('#wbpass input[data-b]')];let wrong=0;
+ ins.forEach(x=>{if(x.classList.contains('okx'))return;const it=U.items.find(i=>i.n===+x.dataset.b);if(!it)return;
+  if(wbSame(x.value,it.a[0])){x.classList.remove('badx');x.classList.add('okx');x.disabled=true;W.pts+=U.tries?0.5:1}
+  else{wrong++;x.classList.add('badx')}});
+ if(!wrong){U.fb='<div class="msg g">✅ All correct'+(U.tries?' (the second-try ones count half)':'')+'</div>';W.phase='gfb';wbLock(1500);wbRender();return}
+ if(U.tries>=1){ins.forEach(x=>{if(x.classList.contains('badx')){const it=U.items.find(i=>i.n===+x.dataset.b);if(it){const sp=document.createElement('span');sp.className='wbfix';sp.innerHTML=' → <b>'+esc(it.a[0])+'</b> ';x.parentNode.insertBefore(sp,x.nextSibling&&x.nextSibling.nextSibling?x.nextSibling.nextSibling:null)}}});
+  U.fb='<div class="msg r">❌ '+wrong+' blank'+(wrong>1?'s were':' was')+' not right. The correct words are shown in red.</div>';W.phase='gfb';wbLock(6000);wbRender();return}
+ U.tries=1;ins.forEach(x=>{if(x.classList.contains('badx')){x.value='';x.classList.remove('badx')}});
+ W.phase='gread';wbLock(4000);wbMsg('Some blanks were not right. They were cleared. Read the passage again, then try once more.');wbRender()}
+function wbParent(){const h=hub();
+ if(!h.pin){alert('To use Parent review, a parent PIN is needed first. Open Print, tap "Answers (parent)" once to create the PIN.');return}
+ const p=prompt('Parent PIN to accept this answer:');if(p===null)return;
+ if(h.pin!==pinHash(p)){alert('Wrong PIN.');return}
+ const U=W.U;if(!U.accepted){U.accepted=true;U.pts=1;W.pts+=1;U.fb='<div class="msg g">✅ Accepted by a parent</div><div class="wbmodel"><b>Model answer</b><br>'+esc(U.it.a)+'</div>';wbRender()}}
+function wbFinish(){
+ W.done=true;clearInterval(W.tick);const s=W.s,secs=Math.round((Date.now()-W.t0)/1000),tot=W.tot||1;
+ const pct=Math.round(Math.min(tot,W.pts)*100/tot),stars=wbStars(pct),rushed=secs<tot*3;
  const st=wbGet(),old=st.ex[s.id]||{best:0,att:0};
- st.ex[s.id]={best:Math.max(old.best,pct),last:pct,att:(old.att||0)+1,stars:Math.max(old.stars||0,stars),d:todayStr()};
- st.log=(st.log||[]).concat([{d:todayStr(),id:s.id,pct}]).slice(-400);wbSave(st);
- const S=wbSets(s.sec).sort(wbSort),nx=S.slice(S.findIndex(x=>x.id===s.id)+1).find(x=>!st.ex[x.id])||S.find(x=>!st.ex[x.id]);
- el.innerHTML='<div class="card"><h2>Score: '+ok+' / '+tot+' ('+pct+'%) '+'⭐'.repeat(stars)+'</h2><p class="mut">'+(pct>=85?'Excellent work!':pct>=60?'Good effort. Read the answers you missed once more.':'Read the answers carefully, then try this set again.')+'</p>'+(nx&&nx.id!==s.id?'<a class="btn go" href="#/wbset/'+nx.id+'">▶ Next set: '+esc(nx.src+' · '+nx.topic)+'</a>':'')+'<a class="btn alt" style="text-align:center;text-decoration:none" href="#/wb/'+s.sec+'">Back to the list</a><button class="btn alt" onclick="wbSetView(\''+s.id+'\')">Try this set again</button></div>';
- el.scrollIntoView({behavior:'smooth',block:'nearest'})}
+ if(rushed)st.ex[s.id]=Object.assign({},old,{att:(old.att||0)+1,rushed:old.best?old.rushed:true,d:todayStr()});
+ else st.ex[s.id]={best:Math.max(old.best||0,pct),last:pct,att:(old.att||0)+1,stars:Math.max(old.stars||0,stars),d:todayStr(),secs,away:W.away};
+ if(!rushed)st.log=(st.log||[]).concat([{d:todayStr(),id:s.id,pct,secs,away:W.away}]).slice(-400);wbSave(st);
+ const L=wbSets(s.sec).sort(wbSort),nx=L.slice(L.findIndex(x=>x.id===s.id)+1).find(x=>!(st.ex[x.id]&&st.ex[x.id].best!==undefined))||L.find(x=>!(st.ex[x.id]&&st.ex[x.id].best!==undefined));
+ const mm=Math.floor(secs/60),ss=String(secs%60).padStart(2,'0');
+ $('#wbm').innerHTML='';
+ $('#wbres').innerHTML='<div class="card"><h2>'+(rushed?'⚠ Too fast':'Score: '+Math.round(W.pts*2)/2+' / '+tot+' ('+pct+'%) '+'⭐'.repeat(stars))+'</h2><ul><li>Time: '+mm+':'+ss+'</li><li>Left the screen: '+W.away+' time'+(W.away===1?'':'s')+'</li><li>Half marks are given for a correct second try</li></ul>'+(rushed?'<p class="bad">This set was finished too quickly to count. Please redo it slowly.</p>':'<p class="mut">'+(pct>=85?'Excellent work!':pct>=60?'Good effort. Read the answers you missed once more.':'Read the answers carefully, then try this set again.')+'</p>')+(nx&&nx.id!==s.id?'<a class="btn go" href="#/wbset/'+nx.id+'">▶ Next set: '+esc(wbTitle(nx))+'</a>':'')+'<a class="btn alt" style="text-align:center;text-decoration:none" href="#/wb/'+s.sec+'">Back to the list</a><button class="btn alt" onclick="wbSetView(\''+s.id+'\')">Try this set again</button></div>';
+ document.getElementById('wbres').scrollIntoView({behavior:'smooth',block:'nearest'})}
+
+
+async function wbPrintView(id){
+ document.body.classList.remove('inapp');
+ try{await wbLoad()}catch(e){goHome();return}
+ const s=wbData().find(x=>x.id===id);if(!s){goHome();return}const a=APPS.find(x=>x.id===s.sec);
+ let h='<div class="wbw wbpr"><div class="nop row2"><a class="btn alt" style="text-align:center;text-decoration:none" href="#/wbset/'+id+'">← Back</a><button class="btn" onclick="window.print()">🖨 Print (no answers)</button></div>'+
+  '<div class="ph"><div><b>P6 English · '+esc(a.name)+' · Workbook</b></div><div class="nm">Name: <i></i> Date: <i></i> Score: <i class="sc"></i> / '+s.items.length+'</div></div><h2 class="et">'+esc(wbTitle(s))+'</h2>'+(s.instr?'<p class="ins">'+esc(wbIns(s.instr))+'</p>':'');
+ if(s.box)h+='<div class="wbbox">'+esc(s.box).split(' | ').map(x=>'<span>'+x+'</span>').join('')+'</div>';
+ (s.img||[]).forEach(u=>h+='<img class="wbimg" style="width:100%;max-width:100%;cursor:default" src="'+u+'">');
+ const bn=new Set(s.items.filter(i=>i.k==='blank').map(i=>i.n)),mk=(s.passage||[]).join(' ').match(/\{\d+\}/g);
+ (s.passage||[]).forEach(p=>{h+='<p class="wbp">'+esc(p).replace(/\{(\d+)\}/g,(m,n)=>'<b>('+n+')</b> ______________').replace(/\((\d{1,2})\)/g,'<b>($1)</b>')+'</p>'});
+ if(bn.size&&!mk)h+='<div class="wbgrid">'+[...bn].map(n=>'<div><b>'+n+'.</b> ____________________</div>').join('')+'</div>';
+ s.items.forEach(it=>{if(it.k==='blank')return;h+='<div class="wbq pq"><div class="wbs"><b>'+it.n+'.</b> ';
+  if(it.k==='mcq')h+=(it.q?esc(it.q).replace(/_{3,}/g,'__________'):'Choose the answer for blank <b>'+it.n+'</b>')+'</div><div class="po">'+it.o.map((o,j)=>'<span>('+(j+1)+') '+esc(o)+'</span>').join('')+'</div>';
+  else if(it.k==='tf')h+=esc(it.q)+'</div><div class="po"><span>( ) True</span><span>( ) False</span></div>';
+  else if(it.k==='fill')h+=esc(it.q).replace(/_{3,}/g,'______________')+'</div>';
+  else h+=esc(it.q).replace(/_{3,}/g,'__________')+'</div>'+(it.starter?'<div class="wbst">Start with: <b>'+esc(it.starter)+'</b></div>':'')+'<div class="wl"></div><div class="wl"></div><div class="wl"></div>';
+  h+='</div>'});
+ $('#app').innerHTML=h+'</div>';window.scrollTo(0,0)}
 /* ---- card on the Home dashboard ---- */
 function wbHomeCard(){
  const st=wbGet();let o='<h2 class="sec">📘 Workbook practice</h2><div class="card"><p class="mut">Extra questions from SCORE WORKBOOK 6, placed inside each section. Open a section, then tap “Workbook”, or jump straight in:</p>';
@@ -651,12 +740,13 @@ function wbHomeCard(){
  return o+(n?'<p class="mut">Workbook sets completed so far: <b>'+n+'</b></p>':'')+'</div>'}
 
 function route(){
- const m=location.hash.match(/^#\/app\/(\w+)$/),a=m&&APPS.find(x=>x.id===m[1]),rm=location.hash.match(/^#\/report\/(\w+)$/),pm=location.hash==='#/print',wm=location.hash.match(/^#\/wb\/(\w+)$/),wsm=location.hash.match(/^#\/wbset\/([\w-]+)$/),pd=location.hash.match(/^#\/printdoc\/(\w+)\/(\d+)\/(\d+)\/(ws|key)$/);
+ const m=location.hash.match(/^#\/app\/(\w+)$/),a=m&&APPS.find(x=>x.id===m[1]),rm=location.hash.match(/^#\/report\/(\w+)$/),pm=location.hash==='#/print',wm=location.hash.match(/^#\/wb\/(\w+)$/),wsm=location.hash.match(/^#\/wbset\/([\w-]+)$/),wpm=location.hash.match(/^#\/wbprint\/([\w-]+)$/),pd=location.hash.match(/^#\/printdoc\/(\w+)\/(\d+)\/(\d+)\/(ws|key)$/);
  if(CLOUD&&!offlineOnly&&!sess){view='login';loginView();return}
  if(!booted){startSession();return}
  if(a){view='app';openId=a.id;appView(a);return}
  if(rm&&APPS.find(x=>x.id===rm[1])){const w=view;view='report';repId=rm[1];openId=null;reportView(repId);window.scrollTo(0,0);if(w==='app')syncNow(true);return}
  if(wm&&APPS.find(x=>x.id===wm[1])){view='wb';openId=null;wbCur=wm[1];wbListView(wm[1]);return}
+ if(wpm){view='wbprint';openId=null;wbPrintView(wpm[1]);return}
  if(wsm){view='wbset';openId=null;wbSetView(wsm[1]);return}
  if(pm){view='print';openId=null;printMenu();window.scrollTo(0,0);return}
  if(pd&&APPS.find(x=>x.id===pd[1])){view='printdoc';openId=null;printDoc(pd[1],+pd[2],+pd[3],pd[4]);return}
@@ -664,7 +754,7 @@ function route(){
  if(was==='app'){render();syncNow(true)}else render()}
 function render(){
  if(CLOUD&&!offlineOnly&&!sess){view='login';loginView();return}
- if(view==='app'||view==='wbset')return;
+ if(view==='app'||view==='wbset'||view==='wbprint')return;
  if(view==='wb'){wbListView(wbCur);return}
  if(view==='report'){reportView(repId);return}
  if(view==='print'){printMenu();return}
