@@ -193,7 +193,7 @@ const APPS=[
 ];
 const SYNC=APPS.concat([{id:'wb',name:'Workbook practice',key:'p6_hub_wb_v1',what:''},{id:'papers',name:'Past-year papers',key:'p6_hub_papers_v1',what:''},{id:'writing',name:'Writing practice',key:'p6_hub_writing_v1',what:''}]);
 const HUBKEY='p6_hub_v1',SESSKEY='p6_hub_session_v1',METAKEY='p6_hub_sync_v1';
-const HUBVER='2.7',BACKUP_DAYS=7,POLL_MS=5000,PULL_MS=60000;
+const HUBVER='2.8',BACKUP_DAYS=7,POLL_MS=5000,PULL_MS=60000;
 /* ==================================================================== */
 
 const CLOUD=SB_URL.indexOf('https://')===0&&SB_KEY.length>20;
@@ -1028,8 +1028,11 @@ const WRRUB={
   q:['My story matches the title or pictures','It has a clear beginning, middle and ending','It has a real problem and a solution','I showed feelings, actions and what people said','My ending ties up the story or shows what was learnt']},
   {k:'lo',n:'Language and Organisation',max:18,b:[[15,18,'Grammar, spelling and punctuation are accurate. Vocabulary is wide and suitable. Sentences are varied. Paragraphs and linking words give a clear flow.'],[12,14,'Mostly accurate. Some variety in words and sentences. Paragraphs are mostly clear.'],[9,11,'Simple language that is generally understood. Errors are noticeable. Vocabulary is basic.'],[5,8,'Frequent errors. Limited vocabulary. Hard to follow at times.'],[1,4,'Errors make it very hard to understand.'],[0,0,'Nothing can be understood.']],
   q:['I used paragraphs and linking words','I started sentences in different ways','I used good words, not only simple ones','I checked tenses and punctuation, including speech marks','I checked spelling']}]};
+async function wrModelsCloud(){ /* private model texts from Supabase table model_texts (signed-in users only) */
+ try{if(!CLOUD||!sess||offlineOnly)return;const r=await sb('/rest/v1/model_texts?select=id,body');if(!r.ok)return;const a=await r.json();
+  window.CWM=window.CWM||{};(Array.isArray(a)?a:[]).forEach(x=>{if(x&&/^c\d+$/.test(x.id)&&x.body&&String(x.body).trim())window.CWM[x.id]=String(x.body).trim()})}catch(e){}}
 function wrLoad(){if(WRL)return Promise.resolve();if(wrLoading)return wrLoading;
- wrLoading=new Promise((ok,bad)=>{const s=document.createElement('script');s.src='writing_data.js?v='+WRV;s.onload=()=>{WRL=true;window.CWM=window.CWM||{};fetch('models_private.txt?v='+Date.now()).then(r=>r.ok?r.text():'').then(t=>{String(t).split(/^===\s*(c\d+)\b.*$/m).forEach((x,i,a)=>{if(i%2===1){const b=String(a[i+1]||'').trim();if(b&&b.indexOf('(paste')!==0)window.CWM[x]=b}})}).catch(()=>{}).then(()=>ok())};s.onerror=()=>{wrLoading=null;bad(new Error('load'))};document.head.appendChild(s)});return wrLoading}
+ wrLoading=new Promise((ok,bad)=>{const s=document.createElement('script');s.src='writing_data.js?v='+WRV;s.onload=()=>{WRL=true;window.CWM=window.CWM||{};wrModelsCloud().then(()=>fetch('models_private.txt?v='+Date.now())).then(r=>r.ok?r.text():'').then(t=>{String(t).split(/^===\s*(c\d+)\b.*$/m).forEach((x,i,a)=>{if(i%2===1){const b=String(a[i+1]||'').trim();if(b&&b.indexOf('(paste')!==0)window.CWM[x]=b}})}).catch(()=>{}).then(()=>ok())};s.onerror=()=>{wrLoading=null;bad(new Error('load'))};document.head.appendChild(s)});return wrLoading}
 function wrTasks(){return {sw:SWR.map(t=>Object.assign({kind:'sw'},t)),cw:CWR.map(r=>({kind:'cw',id:r[0],cat:r[1],type:r[2],title:r[3],hook:r[4],pics:r[5],o:r[6],w:r[7]}))}}
 const wrFind=id=>{const t=wrTasks();return t.sw.concat(t.cw).find(x=>x.id===id)};
 function wrGet(){try{const o=JSON.parse(lsGet(WRKEY)||'null');if(o&&typeof o==='object'&&o.r)return o}catch(e){}return {v:1,r:{},log:[]}}
