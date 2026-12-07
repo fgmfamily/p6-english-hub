@@ -1039,15 +1039,16 @@ const wrJ=k=>{try{return JSON.parse(lsGet(k)||'null')}catch(e){return null}};
 function wrHead(title,back,txt,extra){return '<div id="bar"><a class="wbl" href="'+back+'">'+txt+'</a><b>'+esc(title)+'</b>'+(extra||chipHtml())+'</div>'}
 function wrMax(t){return t.kind==='sw'?14:36}
 /* ---- prompt shown to the child ---- */
+const WR_ONE=['c1','c6','c9','c13','c15','c18','c21','c26','c40']; /* tasks whose 3 pictures are ONE file: pics/<id>.jpg */
 function wrPrompt(T){
  if(T.kind==='sw')return '<div class="wbt">Situational Writing · write an '+(T.fmt==='letter'?'letter':'email')+' to '+esc(T.to)+'</div><p>'+esc(T.ctx)+'</p>'+T.stim+'<p class="mut">Use the information in the notice. Include <b>one more point of your own</b>. Aim for about 80–120 words.</p>';
  let h='<div class="wbt">Composition · '+WRCAT[T.cat]+'</div>';
  if(T.type==='t')h+='<p>Write a composition of <b>at least 150 words</b> on this title:</p><h2 class="wrtt">“'+esc(T.title)+'”</h2>';
  else if(T.type==='h')h+='<h2 class="wrtt">“'+esc(T.title)+'”</h2><p>'+esc(T.hook)+'</p><p>Write at least <b>150 words</b>.</p>';
- else h+='<p>Write a composition of <b>at least 150 words</b> with the title:</p><h2 class="wrtt">“'+esc(T.title)+'”</h2><p>The pictures help you with ideas. You can use all of them, some of them, or your own ideas, but your story must suit the title.</p><div class="wrpics">'+T.pics.map((d,i)=>'<figure><img class="wbimg" src="pics/'+T.id+'-'+(i+1)+'.jpg" alt="Picture '+(i+1)+'" data-d="'+esc(d)+'"><figcaption>'+(i+1)+'</figcaption></figure>').join('')+'</div>';
+ else h+='<p>Write a composition of <b>at least 150 words</b> with the title:</p><h2 class="wrtt">“'+esc(T.title)+'”</h2><p>The pictures help you with ideas. You can use all of them, some of them, or your own ideas, but your story must suit the title.</p><div class="wrpics">'+(WR_ONE.indexOf(T.id)>=0?'<figure style="grid-column:1/-1;width:100%"><img class="wbimg" src="pics/'+T.id+'.jpg" alt="The 3 pictures" data-d="'+esc(T.pics.map((d,i)=>(i+1)+') '+d).join('  '))+'"></figure>':T.pics.map((d,i)=>'<figure><img class="wbimg" src="pics/'+T.id+'-'+(i+1)+'.jpg" alt="Picture '+(i+1)+'" data-d="'+esc(d)+'"><figcaption>'+(i+1)+'</figcaption></figure>').join(''))+'</div>';
  return h}
 /* the error fallback above needs the description, so rewrite it after insertion */
-function wrFixPics(){document.querySelectorAll('.wrpics img[data-d]').forEach(im=>{im.onerror=()=>{const f=im.parentNode;f.innerHTML='<div class="wrpd"><b>🖼 Picture '+im.alt.replace(/\D/g,'')+'</b><br>'+esc(im.dataset.d)+'</div>'}})}
+function wrFixPics(){document.querySelectorAll('.wrpics img[data-d]').forEach(im=>{im.onerror=()=>{const f=im.parentNode;f.innerHTML='<div class="wrpd"><b>🖼 '+esc(im.alt)+'</b><br>'+esc(im.dataset.d)+'</div>'}})}
 /* ---- list and picker ---- */
 async function wrListView(){
  document.body.classList.remove('inapp');
