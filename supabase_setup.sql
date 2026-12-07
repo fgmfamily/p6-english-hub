@@ -11,7 +11,7 @@ create table if not exists public.progress (
   -- only the 9 known apps (plus the workbook progress) may be stored, and no row may be huge
   constraint app_key_allowed check (app_key in (
     'p6_vocab_daily_v2','p6vc_v2','p6_grammar_daily_v2','gc6_v2','p6edit_v1',
-    'p6_comprehension_cloze_v2','p6_comp_oe_v1','p6_synth_transform_v1','vt_p6_visual_v1','p6_hub_wb_v1','p6_hub_papers_v1')),
+    'p6_comprehension_cloze_v2','p6_comp_oe_v1','p6_synth_transform_v1','vt_p6_visual_v1','p6_hub_wb_v1','p6_hub_papers_v1','p6_hub_writing_v1')),
   constraint data_size check (length(data) < 1500000)
 );
 

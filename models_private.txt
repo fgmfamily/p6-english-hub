@@ -1,0 +1,124 @@
+Private model compositions. This file is read by the hub only if it exists. Keep your GitHub repository PRIVATE.
+Under each heading, delete the line (paste the text here) and type or paste the composition text from your book. Do not change the lines that start with ===.
+A composition with no text is simply skipped.
+
+=== c1 · Stopping a Fight ===
+(paste the text here)
+
+=== c2 · Smugglers ===
+(paste the text here)
+
+=== c3 · A Close Encounter ===
+(paste the text here)
+
+=== c4 · A Squabble ===
+(paste the text here)
+
+=== c5 · A Dangerous Act ===
+(paste the text here)
+
+=== c6 · In the Nick of Time ===
+(paste the text here)
+
+=== c7 · Trouble on Board an Aeroplane ===
+(paste the text here)
+
+=== c8 · A Favourite Book ===
+(paste the text here)
+
+=== c9 · A Dangerous Job ===
+(paste the text here)
+
+=== c10 · Helping a Friend in Need ===
+(paste the text here)
+
+=== c11 · A Flood ===
+(paste the text here)
+
+=== c12 · My Mischievous Brother ===
+(paste the text here)
+
+=== c13 · A Rescue ===
+(paste the text here)
+
+=== c14 · Helping the Police ===
+(paste the text here)
+
+=== c15 · My Birthday Celebration ===
+(paste the text here)
+
+=== c16 · A House-warming Party ===
+(paste the text here)
+
+=== c17 · A Welcome Party ===
+(paste the text here)
+
+=== c18 · A Special Chinese New Year ===
+(paste the text here)
+
+=== c19 · An Impromptu Birthday Celebration ===
+(paste the text here)
+
+=== c20 · Honesty ===
+(paste the text here)
+
+=== c21 · Friendship ===
+(paste the text here)
+
+=== c22 · The Bully ===
+(paste the text here)
+
+=== c23 · The Hunter ===
+(paste the text here)
+
+=== c24 · The Elderly Lady ===
+(paste the text here)
+
+=== c25 · A New Lease of Life ===
+(paste the text here)
+
+=== c26 · A Loyal Dog ===
+(paste the text here)
+
+=== c27 · Earning a Living ===
+(paste the text here)
+
+=== c28 · The Latchkey Child ===
+(paste the text here)
+
+=== c29 · The Inconsiderate Man ===
+(paste the text here)
+
+=== c30 · The Unappreciative Girl ===
+(paste the text here)
+
+=== c31 · The Runaway ===
+(paste the text here)
+
+=== c32 · Making Sacrifices ===
+(paste the text here)
+
+=== c33 · A Hidden Talent ===
+(paste the text here)
+
+=== c34 · Unprepared for a Test ===
+(paste the text here)
+
+=== c35 · A Wish Come True ===
+(paste the text here)
+
+=== c36 · Losing Everything ===
+(paste the text here)
+
+=== c37 · At the Makeshift Hospital ===
+(paste the text here)
+
+=== c38 · A Thief ===
+(paste the text here)
+
+=== c39 · A Robbery ===
+(paste the text here)
+
+=== c40 · Foiling a Burglary ===
+(paste the text here)
+
