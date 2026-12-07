@@ -1127,7 +1127,7 @@ function wrRenderPlan(m,T){const P=WR.plan[T.id]=WR.plan[T.id]||{};WR.unlocked=W
  else{h+='<label>Beginning: where, who, what is happening?<textarea class="wbta" id="wp0" rows="2">'+esc(P.a||'')+'</textarea></label><label>Middle: what problem happens? What do the characters do and feel?<textarea class="wbta" id="wp1" rows="3">'+esc(P.b||'')+'</textarea></label><label>Ending: how is it solved? What do they learn or feel?<textarea class="wbta" id="wp2" rows="2">'+esc(P.d||'')+'</textarea></label>'
   +'<div class="row2"><button class="btn alt" id="wph1">💡 Useful phrases</button><button class="btn alt" id="wph2">💡 A possible outline</button></div><div id="wphint"></div>'}
  h+=(WR.unlocked?'<button class="btn go" id="wpgo" disabled>Start writing</button>':wrLockH('⏳ Take time to plan. Writing opens in')+'<button class="btn" disabled>Locked</button>')+'</div>';
- m.innerHTML=h;
+ m.innerHTML='<div class="card"><details open><summary><b>The task</b> (stays here while you plan)</summary>'+wrPrompt(T)+'</details></div>'+h;wrFixPics();
  const ids=['wp0','wp1','wp2'],ok=()=>{const g=document.getElementById('wpgo');if(g)g.disabled=!(ids.every(i=>document.getElementById(i).value.trim().length>2)&&(T.kind!=='sw'||document.querySelectorAll('.wpc:checked').length>=5))};
  ids.forEach(i=>{const e=document.getElementById(i);e.addEventListener('input',()=>{P[{wp0:'a',wp1:'b',wp2:'d'}[i]]=e.value;ok()});wbNoPaste(e)});
  document.querySelectorAll('.wpc').forEach(c=>c.onchange=()=>{P.c=[...document.querySelectorAll('.wpc')].map(x=>x.checked);ok()});
@@ -1135,17 +1135,24 @@ function wrRenderPlan(m,T){const P=WR.plan[T.id]=WR.plan[T.id]||{};WR.unlocked=W
  if(h1)h1.onclick=()=>{document.getElementById('wphint').innerHTML='<div class="wbins"><b>Useful words and phrases</b><ul>'+T.w.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul></div>'};
  if(h2)h2.onclick=()=>{document.getElementById('wphint').innerHTML='<div class="wbins"><b>One way the story could go</b><ul><li><b>Beginning:</b> '+esc(T.o[0])+'</li><li><b>Middle:</b> '+esc(T.o[1])+'</li><li><b>Ending:</b> '+esc(T.o[2])+'</li></ul>Use your own ideas. Do not copy this.</div>'};
  const g=document.getElementById('wpgo');if(g){g.onclick=()=>{WR.phase='write';WR.t0=Date.now();wrDraft();wrRender()};ok()}}
+function wrPlanCard(T){const P=WR.plan[T.id]=WR.plan[T.id]||{};
+ if(WR.mode==='guided'&&(P.a||P.b||P.d)){
+  const L=T.kind==='sw'?[['Writing to',P.a],['Why I am writing',P.b],['The 5 points',(T.pts.filter((p,i)=>(P.c||[])[i]).map(p=>p[0]).join('; '))],['My own extra point',P.d]]:[['Beginning',P.a],['Middle',P.b],['Ending',P.d]];
+  return '<div class="card"><details open><summary><b>🧭 My plan</b> (your plan stays here while you write)</summary><ul>'+L.map(x=>'<li><b>'+x[0]+':</b> '+esc(x[1]||'')+'</li>').join('')+'</ul></details></div>'}
+ if(WR.mode==='guided')return '';
+ return '<div class="card"><details open><summary><b>📝 Planning space</b> (not marked, not counted in your words)</summary><textarea class="wbta" id="wrpl" rows="4" placeholder="'+(T.kind==='sw'?'Who am I writing to? Why? Tick off the 5 points and think of my own point.':'Beginning, middle (the problem), ending. Key words and good phrases.')+'" autocomplete="off">'+esc(P.n||'')+'</textarea></details></div>'}
 function wrRenderWrite(m,T){
  const min=WR_MIN[T.kind],cur=WR.txt[T.id]||'',mock=WR.id==='mock';
  let h='';
  if(mock)h+='<div class="row2"><button class="btn '+(WR.i===0?'':'alt')+'" data-i="0" style="width:auto">Situational Writing</button><button class="btn '+(WR.i===1?'':'alt')+'" data-i="1" style="width:auto">Composition</button></div>';
- h+='<div class="card"><details'+(WR.mode==='exam'||WR.mode==='standard'?' open':'')+'><summary><b>The task</b> (tap to show or hide)</summary>'+wrPrompt(T)+'</details></div>';
+ h+='<div class="card"><details open><summary><b>The task</b> (tap to show or hide)</summary>'+wrPrompt(T)+'</details></div>'+wrPlanCard(T);
  h+='<div class="card"><textarea class="wbta" id="wrta" rows="'+(T.kind==='sw'?10:16)+'" placeholder="Type your '+(T.kind==='sw'?'email or letter':'composition')+' here. Leave a blank line between paragraphs." autocomplete="off" spellcheck="true">'+esc(cur)+'</textarea><p id="wrwc" class="mut"></p>';
  if(WR.mode==='guided'){h+='<div class="wbins" id="wrck"></div>'}
  h+='<button class="btn go" id="wrsub" disabled>'+(WR.mode==='exam'?'Hand in':'I have finished writing')+'</button></div>';
  m.innerHTML=h;if(WR.mode==='exam'){wrTick()}
  wrFixPics();
  const ta=document.getElementById('wrta'),sub=document.getElementById('wrsub');wbNoPaste(ta);
+ const pl=document.getElementById('wrpl');if(pl){wbNoPaste(pl);pl.addEventListener('input',()=>{(WR.plan[T.id]=WR.plan[T.id]||{}).n=pl.value;clearTimeout(WR.dt);WR.dt=setTimeout(wrDraft,1500)})}
  const upd=()=>{const t=ta.value;WR.txt[T.id]=t;const w=wrWords(t);document.getElementById('wrwc').innerHTML='Words: <b>'+w+'</b>'+(T.kind==='cw'?' / at least 150':' (aim for 80–120)')+(w>=min?' ✅':'');
   if(WR.mode==='guided'){const ck=document.getElementById('wrck');
    ck.innerHTML=T.kind==='sw'?'<b>Checklist</b> (updates as you type)<ul>'+T.pts.map((p,i)=>'<li>'+(wrCover(T,t)[i]?'✅':'⬜')+' '+esc(p[0])+'</li>').join('')+'<li>⬜ My own extra point</li></ul>':'<b>Checklist</b><ul><li>'+(w>=150?'✅':'⬜')+' At least 150 words</li><li>'+(/\n\s*\n/.test(t)?'✅':'⬜')+' Paragraphs (blank line between)</li><li>'+(/["“”]/.test(t)?'✅':'⬜')+' Some speech between characters</li><li>'+(T.w.some(x=>t.toLowerCase().indexOf(x.toLowerCase())>=0)?'✅':'⬜')+' Used a good word or phrase from the hint list</li></ul>'}
