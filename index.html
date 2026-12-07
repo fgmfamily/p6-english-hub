@@ -152,6 +152,8 @@ html body .sec{color:#162038}
 .wbo{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;margin:6px 0;border:1.5px solid #d9e1f2;border-radius:12px;background:#fff;cursor:pointer}
 .wbo input{margin-top:4px}.wbo.right{border-color:#2fa866;background:#e4f7ec}.wbo.wrong{border-color:#e0554e;background:#fdebea}
 .wbtf{display:flex;gap:10px}.wbtf .wbo{flex:1}
+.wrsplit{display:block}.wrside .card{margin-bottom:12px}.wrind{font-family:ui-monospace,Menlo,Consolas,monospace;white-space:pre-wrap}
+@media(min-width:900px){.wrsplit{display:grid;grid-template-columns:minmax(380px,1.05fr) minmax(380px,1fr);gap:18px;align-items:start}.wrside{position:sticky;top:70px;max-height:calc(100vh - 84px);overflow:auto}}
 .wbta{width:100%;box-sizing:border-box;font:inherit;border:1.5px solid #cfd9ef;border-radius:12px;padding:10px;resize:vertical}
 .wbst{margin:4px 0 6px;font-size:14px;color:#44527a}
 .wbf{margin-top:8px;font-size:15px}.wbmodel{background:#eefaf2;border:1px solid #bfe6cd;border-radius:10px;padding:10px;margin-top:6px}
@@ -193,7 +195,7 @@ const APPS=[
 ];
 const SYNC=APPS.concat([{id:'wb',name:'Workbook practice',key:'p6_hub_wb_v1',what:''},{id:'papers',name:'Past-year papers',key:'p6_hub_papers_v1',what:''},{id:'writing',name:'Writing practice',key:'p6_hub_writing_v1',what:''}]);
 const HUBKEY='p6_hub_v1',SESSKEY='p6_hub_session_v1',METAKEY='p6_hub_sync_v1';
-const HUBVER='2.9',BACKUP_DAYS=7,POLL_MS=5000,PULL_MS=60000;
+const HUBVER='3.0',BACKUP_DAYS=7,POLL_MS=5000,PULL_MS=60000;
 /* ==================================================================== */
 
 const CLOUD=SB_URL.indexOf('https://')===0&&SB_KEY.length>20;
@@ -1027,7 +1029,7 @@ const WRRUB={
  cw:[{k:'ct',n:'Content',max:18,b:[[15,18,'Fully relevant to the title or pictures. Ideas are well developed with vivid details, feelings and a believable plot. It is interesting from start to end, and the ending is satisfying.'],[12,14,'Relevant. Ideas are developed with some detail. The plot is clear and there is some interest.'],[9,11,'Mostly relevant. Ideas are simple or not well developed. The plot may be predictable or rushed.'],[5,8,'Partly relevant. Ideas are thin, repeated or hard to follow.'],[1,4,'Hardly relevant. Very little content.'],[0,0,'No content.']],
   q:['My story matches the title or pictures','It has a clear beginning, middle and ending','It has a real problem and a solution','I showed feelings, actions and what people said','My ending ties up the story or shows what was learnt']},
   {k:'lo',n:'Language and Organisation',max:18,b:[[15,18,'Grammar, spelling and punctuation are accurate. Vocabulary is wide and suitable. Sentences are varied. Paragraphs and linking words give a clear flow.'],[12,14,'Mostly accurate. Some variety in words and sentences. Paragraphs are mostly clear.'],[9,11,'Simple language that is generally understood. Errors are noticeable. Vocabulary is basic.'],[5,8,'Frequent errors. Limited vocabulary. Hard to follow at times.'],[1,4,'Errors make it very hard to understand.'],[0,0,'Nothing can be understood.']],
-  q:['I used paragraphs and linking words','I started sentences in different ways','I used good words, not only simple ones','I checked tenses and punctuation, including speech marks','I checked spelling']}]};
+  q:['I used paragraphs (each one indented) and linking words','I started sentences in different ways','I used good words, not only simple ones','I checked tenses and punctuation, including speech marks','I checked spelling']}]};
 async function wrModelsCloud(){ /* private model texts from Supabase table model_texts (signed-in users only) */
  try{if(!CLOUD||!sess||offlineOnly)return;const r=await sb('/rest/v1/model_texts?select=id,body');if(!r.ok)return;const a=await r.json();
   window.CWM=window.CWM||{};(Array.isArray(a)?a:[]).forEach(x=>{if(x&&/^c\d+$/.test(x.id)&&x.body&&String(x.body).trim())window.CWM[x.id]=String(x.body).trim()})}catch(e){}}
@@ -1115,7 +1117,7 @@ const wrLockH=(t)=>'<div class="msg b">'+t+' <b id="wrcd">'+Math.max(0,Math.ceil
 function wrCover(T,txt){ // which of the 5 notice points appear in the text (keyword check)
  const s=String(txt).toLowerCase();return T.pts.map(p=>p[1].some(k=>s.indexOf(k.toLowerCase())>=0))}
 function wrRender(){
- const m=document.getElementById('wrmain');const T=WR.tasks[WR.i];
+ const m=document.getElementById('wrmain');const T=WR.tasks[WR.i];if(m&&m.parentNode){const wd=(WR.phase==='plan'||WR.phase==='write')?'1240px':'';m.parentNode.style.maxWidth=wd;const ap=document.getElementById('app');if(ap)ap.style.maxWidth=wd}
  if(!m){$('#app').innerHTML=wrHead((WR.id==='mock'?'Mock Paper 1':T.title)+' · '+WRM[WR.mode].n,WR.id==='mock'?'#/writing':'#/write/'+WR.id,'← Back (saved)',WR.mode==='exam'&&WR.phase==='write'?'<span class="chip wait" id="wrtimer">--:--</span>':null)+'<div class="wbw wbplay"><div id="wrmsg" class="msg y" style="display:none"></div><div id="wrmain"></div></div>';return wrRender()}
  if(WR.phase==='read'){WR.unlocked=WR.lockEnd-Date.now()<=0;
   m.innerHTML='<div class="card">'+wrPrompt(T)+'</div><div class="card">'+(WR.unlocked?'<button class="btn go" id="wrnx">I have read it. '+(WR.mode==='guided'?'Plan my writing':'Start writing')+'</button>':wrLockH('👀 Read the task carefully. Writing opens in')+'<button class="btn" disabled>Locked</button>')+'</div>';wrFixPics();
@@ -1130,7 +1132,7 @@ function wrRenderPlan(m,T){const P=WR.plan[T.id]=WR.plan[T.id]||{};WR.unlocked=W
  else{h+='<label>Beginning: where, who, what is happening?<textarea class="wbta" id="wp0" rows="2">'+esc(P.a||'')+'</textarea></label><label>Middle: what problem happens? What do the characters do and feel?<textarea class="wbta" id="wp1" rows="3">'+esc(P.b||'')+'</textarea></label><label>Ending: how is it solved? What do they learn or feel?<textarea class="wbta" id="wp2" rows="2">'+esc(P.d||'')+'</textarea></label>'
   +'<div class="row2"><button class="btn alt" id="wph1">💡 Useful phrases</button><button class="btn alt" id="wph2">💡 A possible outline</button></div><div id="wphint"></div>'}
  h+=(WR.unlocked?'<button class="btn go" id="wpgo" disabled>Start writing</button>':wrLockH('⏳ Take time to plan. Writing opens in')+'<button class="btn" disabled>Locked</button>')+'</div>';
- m.innerHTML='<div class="card"><details open><summary><b>The task</b> (stays here while you plan)</summary>'+wrPrompt(T)+'</details></div>'+h;wrFixPics();
+ m.innerHTML='<div class="wrsplit"><div class="wrside"><div class="card"><details open><summary><b>The task</b> (stays beside your plan)</summary>'+wrPrompt(T)+'</details></div></div><div>'+h+'</div></div>';wrFixPics();
  const ids=['wp0','wp1','wp2'],ok=()=>{const g=document.getElementById('wpgo');if(g)g.disabled=!(ids.every(i=>document.getElementById(i).value.trim().length>2)&&(T.kind!=='sw'||document.querySelectorAll('.wpc:checked').length>=5))};
  ids.forEach(i=>{const e=document.getElementById(i);e.addEventListener('input',()=>{P[{wp0:'a',wp1:'b',wp2:'d'}[i]]=e.value;ok()});wbNoPaste(e)});
  document.querySelectorAll('.wpc').forEach(c=>c.onchange=()=>{P.c=[...document.querySelectorAll('.wpc')].map(x=>x.checked);ok()});
@@ -1175,6 +1177,14 @@ function wrReplay(id,mode){const rec=wrRecGet(id,mode);if(!rec){alert('No typing
  const step=()=>{if(!play)return;if(i>=n){stop();return}const d=Math.min(r.e[i][0],2500)/+V.value;tm=setTimeout(()=>{show(i+1);step()},Math.max(20,d))};
  P.onclick=()=>{if(play){stop();return}if(i>=n)show(0);play=true;P.textContent='⏸ Pause';step()};
  R.oninput=()=>{stop();show(+R.value)};ov.querySelector('#wrrc').onclick=()=>{stop();ov.remove()};show(0)}
+const WR_IND='    ';
+function wrParas(t){const L=String(t||'').split(/\n/).filter(x=>x.trim());let un=0;L.forEach(x=>{if(!/^(\t| {3,}|\u2003|\u3000)/.test(x))un++});return {n:L.length,un,ind:L.length-un}}
+function wrIndentBind(ta,T){if(T.kind!=='cw')return;
+ const ins=()=>{const a=ta.selectionStart,b=ta.selectionEnd;ta.value=ta.value.slice(0,a)+WR_IND+ta.value.slice(b);ta.selectionStart=ta.selectionEnd=a+WR_IND.length;ta.dispatchEvent(new Event('input'))};
+ ta.addEventListener('keydown',e=>{if(e.key==='Tab'&&!e.shiftKey){e.preventDefault();ins()}
+  else if(e.key==='Enter'&&WR.mode==='guided'){e.preventDefault();const a=ta.selectionStart,b=ta.selectionEnd;ta.value=ta.value.slice(0,a)+'\n'+WR_IND+ta.value.slice(b);ta.selectionStart=ta.selectionEnd=a+1+WR_IND.length;ta.dispatchEvent(new Event('input'))}});
+ if(WR.mode==='guided')ta.addEventListener('focus',()=>{if(!ta.value.trim()){ta.value=WR_IND;ta.selectionStart=ta.selectionEnd=WR_IND.length;ta.dispatchEvent(new Event('input'))}});
+ const bt=document.getElementById('wrind');if(bt)bt.onclick=()=>{ta.focus();ins()}}
 function wrPlanCard(T){const P=WR.plan[T.id]=WR.plan[T.id]||{};
  if(WR.mode==='guided'&&(P.a||P.b||P.d)){
   const L=T.kind==='sw'?[['Writing to',P.a],['Why I am writing',P.b],['The 5 points',(T.pts.filter((p,i)=>(P.c||[])[i]).map(p=>p[0]).join('; '))],['My own extra point',P.d]]:[['Beginning',P.a],['Middle',P.b],['Ending',P.d]];
@@ -1185,17 +1195,17 @@ function wrRenderWrite(m,T){
  const min=WR_MIN[T.kind],cur=WR.txt[T.id]||'',mock=WR.id==='mock';
  let h='';
  if(mock)h+='<div class="row2"><button class="btn '+(WR.i===0?'':'alt')+'" data-i="0" style="width:auto">Situational Writing</button><button class="btn '+(WR.i===1?'':'alt')+'" data-i="1" style="width:auto">Composition</button></div>';
- h+='<div class="card"><details open><summary><b>The task</b> (tap to show or hide)</summary>'+wrPrompt(T)+'</details></div>'+wrPlanCard(T);
- h+='<div class="card"><textarea class="wbta" id="wrta" rows="'+(T.kind==='sw'?10:16)+'" placeholder="Type your '+(T.kind==='sw'?'email or letter':'composition')+' here. Leave a blank line between paragraphs." autocomplete="off" spellcheck="true">'+esc(cur)+'</textarea><p id="wrwc" class="mut"></p><p class="mut">🔴 Your typing is recorded on this device so a parent can replay how you wrote. It is not sent anywhere else.</p>';
+ const side='<div class="card"><details open><summary><b>The task</b> (stays beside your writing)</summary>'+wrPrompt(T)+'</details></div>';h+=wrPlanCard(T);
+ h+='<div class="card"><textarea class="wbta" id="wrta" rows="'+(T.kind==='sw'?10:16)+'" placeholder="Type your '+(T.kind==='sw'?'email or letter':'composition')+' here. '+(T.kind==='cw'?'Press Enter for a new paragraph and indent it (2 finger spaces: press Tab or the Indent button).':'Press Enter for a new paragraph.')+'" autocomplete="off" spellcheck="true">'+esc(cur)+'</textarea><p id="wrwc" class="mut"></p>'+(T.kind==='cw'?'<button class="btn alt" id="wrind" style="width:auto">⇥ Indent (2 finger spaces)</button> <span class="mut">Start every new paragraph with an indent, as in your exam paper.</span>':'')+'<p class="mut">🔴 Your typing is recorded on this device so a parent can replay how you wrote. It is not sent anywhere else.</p>';
  if(WR.mode==='guided'){h+='<div class="wbins" id="wrck"></div>'}
  h+='<button class="btn go" id="wrsub" disabled>'+(WR.mode==='exam'?'Hand in':'I have finished writing')+'</button></div>';
- m.innerHTML=h;if(WR.mode==='exam'){wrTick()}
+ m.innerHTML='<div class="wrsplit"><div class="wrside">'+side+'</div><div>'+h+'</div></div>';if(WR.mode==='exam'){wrTick()}
  wrFixPics();
  const ta=document.getElementById('wrta'),sub=document.getElementById('wrsub');wbNoPaste(ta);
- wrRecBind(ta,T);const pl=document.getElementById('wrpl');if(pl){wbNoPaste(pl);pl.addEventListener('input',()=>{(WR.plan[T.id]=WR.plan[T.id]||{}).n=pl.value;clearTimeout(WR.dt);WR.dt=setTimeout(wrDraft,1500)})}
+ wrRecBind(ta,T);wrIndentBind(ta,T);const pl=document.getElementById('wrpl');if(pl){wbNoPaste(pl);pl.addEventListener('input',()=>{(WR.plan[T.id]=WR.plan[T.id]||{}).n=pl.value;clearTimeout(WR.dt);WR.dt=setTimeout(wrDraft,1500)})}
  const upd=()=>{const t=ta.value;WR.txt[T.id]=t;const w=wrWords(t);document.getElementById('wrwc').innerHTML='Words: <b>'+w+'</b>'+(T.kind==='cw'?' / at least 150':' (aim for 80–120)')+(w>=min?' ✅':'');
   if(WR.mode==='guided'){const ck=document.getElementById('wrck');
-   ck.innerHTML=T.kind==='sw'?'<b>Checklist</b> (updates as you type)<ul>'+T.pts.map((p,i)=>'<li>'+(wrCover(T,t)[i]?'✅':'⬜')+' '+esc(p[0])+'</li>').join('')+'<li>⬜ My own extra point</li></ul>':'<b>Checklist</b><ul><li>'+(w>=150?'✅':'⬜')+' At least 150 words</li><li>'+(/\n\s*\n/.test(t)?'✅':'⬜')+' Paragraphs (blank line between)</li><li>'+(/["“”]/.test(t)?'✅':'⬜')+' Some speech between characters</li><li>'+(T.w.some(x=>t.toLowerCase().indexOf(x.toLowerCase())>=0)?'✅':'⬜')+' Used a good word or phrase from the hint list</li></ul>'}
+   ck.innerHTML=T.kind==='sw'?'<b>Checklist</b> (updates as you type)<ul>'+T.pts.map((p,i)=>'<li>'+(wrCover(T,t)[i]?'✅':'⬜')+' '+esc(p[0])+'</li>').join('')+'<li>⬜ My own extra point</li></ul>':'<b>Checklist</b><ul><li>'+(w>=150?'✅':'⬜')+' At least 150 words</li><li>'+(wrParas(t).n>=3?'✅':'⬜')+' At least 3 paragraphs (Enter for each new one)</li><li>'+(wrParas(t).n>0&&wrParas(t).un===0?'✅':'⬜')+' Every paragraph starts with an indent (2 finger spaces)</li><li>'+(/["“”]/.test(t)?'✅':'⬜')+' Some speech between characters</li><li>'+(T.w.some(x=>t.toLowerCase().indexOf(x.toLowerCase())>=0)?'✅':'⬜')+' Used a good word or phrase from the hint list</li></ul>'}
   sub.disabled=WR.mode==='exam'?w<1:w<(T.kind==='cw'?150:60);
   clearTimeout(WR.dt);WR.dt=setTimeout(wrDraft,1500)};
  ta.addEventListener('input',upd);upd();
@@ -1235,7 +1245,7 @@ function wrRenderManual(m,T){
 /* ====== AUTOMATIC MARKING (AI via Edge Function, offline estimate as backup) ====== */
 let WRD=null;
 function wrWordset(){return new Promise(ok=>{if(WRD)return ok(WRD);const s=document.createElement('script');s.src='wordlist.js?v='+WRV;s.onload=()=>{WRD=new Set(String(window.WRDS||'').split(' '));ok(WRD)};s.onerror=()=>{WRD=new Set();ok(WRD)};document.head.appendChild(s)})}
-function wrAiTask(T){return T.kind==='sw'?{type:'Situational Writing',context:T.ctx,write_to:T.to,format:T.fmt,notice:T.stim.replace(/<br\s*\/?>/g,'\n').replace(/<[^>]+>/g,' ').replace(/[ \t]+/g,' ').trim(),key_points:T.pts.map(p=>p[0])}:{type:'Composition',title:T.title,theme:T.hook||'',pictures:T.pics||[],min_words:150}}
+function wrAiTask(T){return T.kind==='sw'?{type:'Situational Writing',context:T.ctx,write_to:T.to,format:T.fmt,notice:T.stim.replace(/<br\s*\/?>/g,'\n').replace(/<[^>]+>/g,' ').replace(/[ \t]+/g,' ').trim(),key_points:T.pts.map(p=>p[0])}:{type:'Composition',title:T.title,theme:T.hook||'',pictures:T.pics||[],min_words:150,paragraph_check:(()=>{const q=wrParas(WR.txt[T.id]||'');return {paragraphs:q.n,indented:q.ind,not_indented:q.un}})()}}
 async function wrAiMark(T,txt){
  if(!CLOUD||!sess||offlineOnly)throw new Error('no-cloud');
  await ensureToken();
@@ -1270,7 +1280,7 @@ async function wrEstimate(T,txt){
  const starts={};sents.forEach(s=>{const f=(s.match(/[A-Za-z']+/)||[''])[0].toLowerCase();starts[f]=(starts[f]||0)+1});const topS=Math.max(0,...Object.values(starts))/ns;
  const ttr=n?new Set(words.map(w=>w.toLowerCase())).size/n:0;
  const narr=clean.replace(/["“][^"”]*["”]/g,' ');const past=(narr.match(/\b(was|were|had|did|\w+ed)\b/gi)||[]).length,pres=(narr.match(/\b(is|are|am|has|does)\b/gi)||[]).length;const mixed=T.kind==='cw'&&past+pres>8&&Math.min(past,pres)/(past+pres)>.28;
- const pars=clean.split(/\n\s*\n/).filter(x=>x.trim()).length,link=(clean.match(WR_LINK)||[]).length;
+ const PQ=wrParas(txt),pars=PQ.n,link=(clean.match(WR_LINK)||[]).length;
  const strengths=[],fixes=[];let M={};
  if(T.kind==='sw'){
   const cv=wrCover(T,clean),c=cv.filter(Boolean).length;
@@ -1288,9 +1298,9 @@ async function wrEstimate(T,txt){
   const dlg=(clean.match(/["“][^"”]{2,}["”]/g)||[]).length,emo=(clean.match(WR_EMO)||[]).length,sen=(clean.match(WR_SENS)||[]).length,ph=T.w.filter(x=>clean.toLowerCase().indexOf(x.toLowerCase())>=0).length;
   const prob=/\b(suddenly|but|however|unfortunately|trouble|problem|danger|trapped|lost|accident|scream|crash)\b/i.test(clean),endm=/\b(finally|in the end|from that day|learnt|learned|lesson|never again|relieved|realised|realized|safe)\b/i.test(clean.slice(-400));
   let ct=7+(n>=150?2:0)+(n>=250?1:0)+(dlg>=3?1:0)+(emo>=3?1:0)+(sen>=2?1:0)+(prob?1:0)+(endm?1:0)+(pars>=4?1:0)+(ph>=2?1:0);if(rel<.15)ct=Math.min(ct,5);else if(rel<.3)ct=Math.min(ct,9);if(n<150)ct=Math.min(ct,n<100?7:10);if(n<50)ct=Math.min(ct,3);ct=Math.max(n>10?1:0,Math.min(15,ct));
-  let lo=15-Math.min(4,Math.floor(spRate/1.2))-Math.min(4,pat)-(mixed?2:0)-(topS>.4?2:0)-(avg<8?2:0)-(pars<2?3:pars<3?1.5:0)-(ttr<.4&&n>100?1:0)-(link<2?1:0);lo=Math.round(lo);if(n<150)lo=Math.min(lo,n<100?8:11);if(n<50)lo=Math.min(lo,3);lo=Math.max(n>10?1:0,Math.min(15,lo));
+  let lo=15-Math.min(4,Math.floor(spRate/1.2))-Math.min(4,pat)-(mixed?2:0)-(topS>.4?2:0)-(avg<8?2:0)-(pars<2?3:pars<3?1.5:0)-(ttr<.4&&n>100?1:0)-(link<2?1:0)-(PQ.un===0?0:PQ.ind===0?3:PQ.un>pars/2?2:1);lo=Math.round(lo);if(n<150)lo=Math.min(lo,n<100?8:11);if(n<50)lo=Math.min(lo,3);lo=Math.max(n>10?1:0,Math.min(15,lo));
   M={ct:{mark:ct,comment:(rel<.3?'The story does not seem to match the title or pictures closely. ':'It stays on the title. ')+(dlg<3?'Add more speech between characters. ':'')+(emo+sen<4?'Show feelings and use your senses (what you see, hear, smell). ':'')},lo:{mark:lo,comment:(uniq.length?'Check these spellings: '+uniq.slice(0,6).join(', ')+'. ':'')+(pat?pat+' possible grammar or punctuation slip(s). ':'')+(mixed?'Your tenses switch between past and present. ':'')+(topS>.4?'Too many sentences start the same way. ':'')}};
-  if(n<150)fixes.push('Write at least 150 words (you wrote '+n+').');if(pars<4)fixes.push('Use 4–5 paragraphs: beginning, build-up, problem, solution, ending.');if(dlg<3)fixes.push('Add 3 or more lines of speech with correct speech marks.');if(emo+sen<4)fixes.push('Show feelings and senses instead of just saying what happened.');if(mixed)fixes.push('Keep to one tense (past tense) when you tell the story.');if(topS>.4)fixes.push('Start your sentences in different ways (not always “He/She/Then”).');
+  if(n<150)fixes.push('Write at least 150 words (you wrote '+n+').');if(pars<4)fixes.push('Use 4–5 paragraphs (new line and indent each time): beginning, build-up, problem, solution, ending.');if(dlg<3)fixes.push('Add 3 or more lines of speech with correct speech marks.');if(emo+sen<4)fixes.push('Show feelings and senses instead of just saying what happened.');if(PQ.un>0)fixes.push('Indent the first line of every paragraph (about 2 finger spaces). '+PQ.un+' of your '+pars+' paragraphs have no indent.');if(mixed)fixes.push('Keep to one tense (past tense) when you tell the story.');if(topS>.4)fixes.push('Start your sentences in different ways (not always “He/She/Then”).');
   if(dlg>=3)strengths.push('You used speech to make the story lively.');if(pars>=4)strengths.push('Your paragraphs are well organised.');if(n>=150)strengths.push('You reached the length needed.')}
  if(uniq.length)fixes.push('Check the spelling of: '+uniq.slice(0,8).join(', ')+'. (Some may be correct words that the checker does not know.)');
  pat&&fixes.push('Look at the grammar and punctuation slips listed below.');
@@ -1336,7 +1346,7 @@ function wrStore(T){
  wrSave(st)}
 function wrCopyPrompt(T){const crit=WRRUB[T.kind];
  const task=T.kind==='sw'?T.ctx+'\n\nNotice text:\n'+T.stim.replace(/<br>/g,'\n').replace(/<[^>]+>/g,' ').replace(/[ \t]+/g,' ').trim():(T.type==='h'?T.title+'. '+T.hook:T.title+(T.type==='p'?' (with 3 pictures: '+T.pics.join(' / ')+')':''));
- return 'You are an experienced Singapore PSLE English marker. Mark the pupil\'s '+(T.kind==='sw'?'Situational Writing (14 marks: Task Fulfilment 6, Language and Organisation 8)':'Continuous Writing (36 marks: Content 18, Language and Organisation 18)')+' using the SEAB structure.\n\nTASK:\n'+task+'\n\nPUPIL\'S WRITING:\n'+(WR.txt[T.id]||'')+'\n\nGive: (1) a mark and band for each criterion ('+crit.map(c=>c.n+' /'+c.max).join(', ')+'), (2) three strengths, (3) the five most important things to fix with corrected examples, (4) a short improved paragraph. Be strict and honest.'}
+ return 'You are an experienced Singapore PSLE English marker. Mark the pupil\'s '+(T.kind==='sw'?'Situational Writing (14 marks: Task Fulfilment 6, Language and Organisation 8)':'Continuous Writing (36 marks: Content 18, Language and Organisation 18)')+' using the SEAB structure.\n\nTASK:\n'+task+'\n\nPUPIL\'S WRITING:\n'+(WR.txt[T.id]||'')+'\n\nGive: (1) a mark and band for each criterion ('+crit.map(c=>c.n+' /'+c.max).join(', ')+'), (2) three strengths, (3) the five most important things to fix with corrected examples, (4) a short improved paragraph. In Singapore a new paragraph starts on a new line with an indent of about two finger spaces. Leading spaces in the text show the indent. Point out any paragraph with no indent. Be strict and honest.'}
 function wrRenderDone(m){
  let h='';WR.tasks.forEach(T=>{const s=WR.saved[T.id],mx=wrMax(T);
   h+='<div class="card"><h2>'+(WR.tasks.length>1?(T.kind==='sw'?'Situational Writing':'Composition')+': ':'')+'Score: '+s.tot+' / '+mx+' ('+Math.round(s.tot*100/mx)+'%) '+'⭐'.repeat(wbStars(Math.round(s.tot*100/mx)))+'</h2>'+(s.parent?'<div class="msg b">👪 Marks changed by a parent.</div>':wrFbHtml(T,(WR.ai||{})[T.id]))+((WR.rushed||{})[T.id]?'<div class="msg r">⚠ This was finished too quickly to count in your record. Please write slowly and carefully next time.</div>':'')+'<ul>'+WRRUB[T.kind].map(c=>'<li>'+c.n+': <b>'+(s.M[c.k]||0)+' / '+c.max+'</b></li>').join('')+'<li>Time: '+Math.floor((WR.secs||0)/60)+' min · Words: '+wrWords(WR.txt[T.id])+'</li></ul>'
@@ -1362,6 +1372,7 @@ function wbHomeCard(){
  return o+(n?'<p class="mut">Workbook sets completed so far: <b>'+n+'</b></p>':'')+'</div>'}
 
 function route(){
+ {const ap=document.getElementById('app');if(ap&&!/^#\/write\/[^/]+(\/\w+)?$/.test(location.hash))ap.style.maxWidth=''}
  const m=location.hash.match(/^#\/app\/(\w+)$/),a=m&&APPS.find(x=>x.id===m[1]),rm=location.hash.match(/^#\/report\/(\w+)$/),pm=location.hash==='#/print',wm=location.hash.match(/^#\/wb\/(\w+)$/),wsm=location.hash.match(/^#\/wbset\/([\w-]+)$/),wpm=location.hash.match(/^#\/wbprint\/([\w-]+)$/),ppl=location.hash==='#/papers',wrl=location.hash==='#/writing',wrr=location.hash.match(/^#\/write\/(\w+)(?:\/(guided|standard|exam))?$/),ppk=location.hash.match(/^#\/paper\/(\w+)$/),ppr=location.hash.match(/^#\/paper\/(\w+)\/(guided|standard|exam)$/),pd=location.hash.match(/^#\/printdoc\/(\w+)\/(\d+)\/(\d+)\/(ws|key)$/);
  if(CLOUD&&!offlineOnly&&!sess){view='login';loginView();return}
  if(!booted){startSession();return}
@@ -1380,6 +1391,7 @@ function route(){
  const was=view;view='home';openId=null;
  if(was==='app'){render();syncNow(true)}else render()}
 function render(){
+ {const ap=document.getElementById('app');if(ap&&view!=='wrrun')ap.style.maxWidth=''}
  if(CLOUD&&!offlineOnly&&!sess){view='login';loginView();return}
  if(view==='app'||view==='wbset'||view==='wbprint'||view==='pprun'||view==='wrrun')return;
  if(view==='wrlist'){wrListView();return}
