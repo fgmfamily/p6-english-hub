@@ -20,6 +20,12 @@
 <meta name="apple-mobile-web-app-title" content="P6 English">
 <meta name="robots" content="noindex,nofollow">
 <title>P6 English Practice Hub</title>
+<!-- p6x config: design-system add-on (own names, own storage keys; no secrets here) -->
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#1e1b4b"><link rel="apple-touch-icon" href="icon-192.png">
+<script>window.P6X_CONFIG={ver:'1.0',goal:2,xpPerCorrect:10,xpPerLevel:200,pauseDays:7};</script>
+
 <style id="p6theme">
 /* P6 shared theme: one look for the hub and all 9 apps. Injected into each app when it opens. */
 html:root{--p6f:"Inter","SF Pro Text",system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;--p6pri:#4361ee;--p6ink:#162038;--p6mut:#5b6784;--p6line:#e2e7f3;
@@ -1573,5 +1579,189 @@ if(!location.hash||/^#\/app\//.test(location.hash)){/* nothing to do: route() de
 if(CLOUD&&sess){try{checkAccount()}catch(e){}}
 route();
 </script>
+<style id="p6x-style">
+/* p6x design system: Lexend headings/buttons, Plus Jakarta body, navy header, section colours, chunky buttons */
+:root{--x-home1:#4f46e5;--x-home2:#9333ea;--x-learn:#2563eb;--x-prac:#16a34a;--x-test:#ea580c;--x-rev:#9333ea;--x-rec:#0d9488;--x-par:#475569;--x-navy:#1e1b4b}
+body.p6x,body.p6x #app{font-family:'Plus Jakarta Sans',system-ui,sans-serif}
+body.p6x h1,body.p6x h2,body.p6x h3,body.p6x .btn,body.p6x button,body.p6x .tabs,body.p6x #bar{font-family:'Lexend',system-ui,sans-serif}
+body.p6x #app{max-width:1180px;padding-top:78px;padding-bottom:96px}
+body.p6x.inapp #app{padding:0;max-width:none}
+body.p6x .card{border-radius:22px;border:2px solid #e3e7f5;box-shadow:0 6px 18px rgba(30,27,75,.08)}
+body.p6x .btn{border-radius:16px;font-weight:700;box-shadow:0 3px 0 rgba(0,0,0,.18);transition:transform .08s,box-shadow .08s}
+body.p6x .btn:active{transform:translateY(3px);box-shadow:none}
+/* fixed navy header */
+#p6x-hd{position:fixed;top:0;left:0;right:0;height:60px;background:var(--x-navy);color:#fff;display:flex;align-items:center;gap:10px;padding:0 14px;z-index:50;font-family:'Lexend',sans-serif;box-shadow:0 2px 10px rgba(0,0,0,.25)}
+#p6x-hd .lg{display:flex;align-items:center;gap:8px;font-weight:800;font-size:1.02rem;white-space:nowrap}
+#p6x-hd .lg i{font-style:normal;font-size:1.5rem}
+#p6x-hd .sp{flex:1}
+.p6x-pill{background:rgba(255,255,255,.14);border-radius:999px;padding:5px 11px;font-weight:700;font-size:.82rem;white-space:nowrap}
+#p6x-hd .chip{font-size:.72rem;border-radius:999px;padding:5px 9px;max-width:130px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#p6x-hd .chip.wait,#p6x-hd .chip.bad{background:#facc15;color:#422006}
+#p6x-gear{background:rgba(255,255,255,.14);border:0;color:#fff;border-radius:12px;width:40px;height:40px;font-size:1.2rem;cursor:pointer}
+#p6x-menu{position:fixed;top:64px;right:12px;background:#fff;color:#1e1b4b;border:2px solid #e3e7f5;border-radius:18px;box-shadow:0 14px 34px rgba(0,0,0,.25);padding:14px;z-index:60;min-width:230px;display:none}
+#p6x-menu.on{display:block}#p6x-menu h4{margin:0 0 8px;font-family:'Lexend',system-ui,sans-serif;font-size:.9rem}
+#p6x-menu button,#p6x-menu a{display:block;width:100%;text-align:left;margin:6px 0 0;padding:10px 12px;border-radius:12px;border:2px solid #e3e7f5;background:#f6f7fd;font:600 .9rem 'Lexend',system-ui,sans-serif;color:#1e1b4b;text-decoration:none;cursor:pointer}
+#p6x-menu .fs{display:flex;gap:8px;align-items:center}#p6x-menu .fs button{text-align:center;margin:0}
+/* sub-screens: restyle the original bar to navy */
+body.p6x #bar{background:var(--x-navy);color:#fff;height:60px;border:0;box-shadow:0 2px 10px rgba(0,0,0,.25);backdrop-filter:none}
+body.p6x #bar b,body.p6x #bar button,body.p6x #bar a{color:#fff}
+body.p6x #bar button,body.p6x #bar .wbl{background:rgba(255,255,255,.16);border:0;border-radius:12px;padding:8px 12px;font-weight:700}
+body.p6x #fr{top:60px}
+/* page title with thick left bar */
+.p6x-title{border-left:10px solid var(--c);padding:4px 0 4px 14px;margin:6px 0 18px}
+.p6x-title h1{margin:0;font-size:clamp(1.7rem,4vw,2.4rem);color:var(--c);font-weight:800}
+.p6x-title small{display:block;color:#5b6784;font-weight:600;margin-top:2px}
+.p6x-back{display:inline-block;margin:0 0 8px;background:#fff;border:2px solid #e3e7f5;border-radius:14px;padding:8px 14px;font:700 .9rem 'Lexend',system-ui,sans-serif;color:#1e1b4b;text-decoration:none;box-shadow:0 3px 0 #e3e7f5}
+/* home hero */
+.p6x-hero{background:linear-gradient(135deg,#4f46e5,#9333ea 55%,#ec4899);color:#fff;border-radius:26px;padding:22px;display:grid;grid-template-columns:auto 1fr auto;gap:18px;align-items:center;box-shadow:0 12px 28px rgba(79,70,229,.35)}
+.p6x-hero .mas{font-size:4.2rem;line-height:1}
+.p6x-hero h1{color:#fff;margin:0 0 6px;font-size:clamp(1.5rem,3.4vw,2.2rem)}
+.p6x-hero p{margin:0 0 12px;opacity:.95}
+.p6x-go{display:inline-block;background:#facc15;color:#422006;border-radius:18px;padding:14px 22px;font:800 1.1rem 'Lexend',system-ui,sans-serif;text-decoration:none;box-shadow:0 5px 0 #ca8a04}
+.p6x-go:active{transform:translateY(4px);box-shadow:none}
+.p6x-lv{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}.p6x-lv .p6x-pill{background:rgba(255,255,255,.2)}
+.p6x-ring{position:relative;width:110px;height:110px}.p6x-ring b{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:800 1.25rem 'Lexend',system-ui,sans-serif}
+.p6x-ring small{color:#fff;position:absolute;left:0;right:0;bottom:-20px;text-align:center;font-weight:700;font-size:.72rem}
+@media(max-width:640px){.p6x-hero{grid-template-columns:1fr;text-align:center}.p6x-hero .mas{font-size:3.4rem}.p6x-ring{margin:0 auto 14px}}
+/* 4 step tiles */
+.p6x-steps{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:22px 0}
+@media(max-width:900px){.p6x-steps{grid-template-columns:repeat(2,1fr)}}@media(max-width:480px){.p6x-steps{grid-template-columns:1fr}}
+.p6x-step{position:relative;display:block;text-decoration:none;color:#1e1b4b;background:#fff;border:2px solid #e3e7f5;border-top:8px solid var(--c);border-radius:22px;padding:18px 14px 14px;box-shadow:0 6px 18px rgba(30,27,75,.08)}
+.p6x-step.rec{border-color:var(--c);box-shadow:0 0 0 4px color-mix(in srgb,var(--c) 25%,transparent),0 6px 18px rgba(30,27,75,.1)}
+.p6x-step .n{position:absolute;top:-18px;left:12px;background:var(--c);color:#fff;border-radius:50%;width:32px;height:32px;display:flex;align-items:center;justify-content:center;font:800 1rem 'Lexend',system-ui,sans-serif}
+.p6x-step .ic{font-size:2rem}.p6x-step h3{margin:4px 0;font-size:1.1rem;color:var(--c)}.p6x-step p{margin:0 0 10px;font-size:.88rem;color:#5b6784}
+.p6x-chip{display:inline-block;border-radius:999px;padding:4px 10px;font:700 .75rem 'Lexend',system-ui,sans-serif;background:#eef0fb;color:#3b3f6b}
+.p6x-tag{position:absolute;top:-12px;right:10px;background:#facc15;color:#422006;border-radius:999px;padding:3px 10px;font:800 .7rem 'Lexend',system-ui,sans-serif}
+/* badges */
+.p6x-badges{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:12px}
+.p6x-badge{background:#fff;border:2px solid #e3e7f5;border-radius:18px;padding:12px;text-align:center;font-size:.8rem;font-weight:600}
+.p6x-badge i{display:block;font-style:normal;font-size:2rem}.p6x-badge.off{opacity:.4;filter:grayscale(1)}
+details.p6x-d{background:#fff;border:2px solid #e3e7f5;border-radius:18px;margin:12px 0;padding:4px 14px}
+details.p6x-d summary{font:700 1rem 'Lexend',system-ui,sans-serif;padding:12px 0;cursor:pointer}
+/* bottom nav */
+#p6x-nav{position:fixed;left:0;right:0;bottom:0;height:72px;background:#fff;border-top:2px solid #e3e7f5;display:flex;justify-content:space-around;z-index:50;padding-bottom:env(safe-area-inset-bottom,0)}
+#p6x-nav a{flex:1;max-width:160px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;text-decoration:none;color:#6b7280;font:700 .72rem 'Lexend',system-ui,sans-serif;border-radius:14px;margin:6px 3px}
+#p6x-nav a i{font-style:normal;font-size:1.6rem;line-height:1}
+#p6x-nav a.on{color:var(--c);background:color-mix(in srgb,var(--c) 14%,#fff)}
+body.p6x.inapp #p6x-nav,body.p6x.inapp #p6x-hd{display:none}
+/* section screens */
+.p6x-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px}
+.p6x-item{display:block;text-decoration:none;color:#1e1b4b;background:#fff;border:2px solid #e3e7f5;border-left:8px solid var(--c);border-radius:20px;padding:14px;box-shadow:0 4px 12px rgba(30,27,75,.07)}
+.p6x-item b{font-family:'Lexend',system-ui,sans-serif}.p6x-item small{display:block;color:#5b6784;margin-top:4px}
+.p6x-note{background:#fff7d6;border:2px solid #facc15;border-radius:16px;padding:10px 14px;font-weight:600;margin:12px 0}
+.p6x-tb{width:100%;border-collapse:collapse;font-size:.88rem}.p6x-tb th,.p6x-tb td{padding:8px;border-bottom:1px solid #e3e7f5;text-align:left}
+.p6x-al{display:inline-block;border-radius:10px;padding:2px 8px;font:800 .8rem 'Lexend',system-ui,sans-serif;background:#ccfbf1;color:#115e59}
+.p6x-bars{display:flex;gap:10px;align-items:center;margin:6px 0}.p6x-bars span{flex:0 0 38%;font-size:.85rem;font-weight:600}.p6x-bars div{flex:1;background:#e6e9f6;border-radius:99px;height:12px;overflow:hidden}.p6x-bars div i{display:block;height:100%;background:var(--c);border-radius:99px}
+@media(max-width:560px){#p6x-hd .lg span{display:none}#p6x-hd{gap:6px;padding:0 8px}.p6x-pill{padding:4px 8px;font-size:.74rem}#p6x-hd .chip{max-width:78px}}
+</style>
+
+<script id="p6x-addon">
+/* p6x add-on: new shell (header, Home, Learn, Practise, Test, Review, Records, Parent, bottom nav) laid over the original hub.
+   It only adds; original functions are kept and reused (summarise, tileHtml, tips, parView, swView...). Own storage keys: p6x_* */
+(function(){
+const CFG=window.P6X_CONFIG||{},K={fs:'p6x_fs',name:'p6x_name'};
+const SEC={home:['#4f46e5','🏠','Home'],learn:['#2563eb','📘','Learn'],practise:['#16a34a','✏️','Practise'],test:['#ea580c','⏱️','Test'],review:['#9333ea','🔁','Review'],records:['#0d9488','📈','Records'],parent:['#475569','👪','Parent']};
+const NAV=['home','learn','practise','test','review','records'];
+const g=k=>{try{return localStorage.getItem(k)}catch(e){return null}},s=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+document.body.classList.add('p6x');
+let fs=parseInt(g(K.fs)||'100',10);function setFs(v){fs=Math.max(80,Math.min(220,v));s(K.fs,fs);document.documentElement.style.fontSize=fs+'%'}setFs(fs);
+/* ---------- data ---------- */
+const sumsAll=()=>APPS.map(summarise);
+const xpOf=sm=>CFG.xpPerCorrect*sm.reduce((a,x)=>a+x.skills.reduce((b,k)=>b+(k.ok||0),0),0);
+const lvOf=x=>Math.floor(x/CFG.xpPerLevel)+1;
+function firstName(){const n=g(K.name);if(n)return n;const e=(typeof sess!=='undefined'&&sess&&sess.email)||'';const p=e.split('@')[0].replace(/[._\d-]+/g,' ').trim().split(' ')[0];return p?p[0].toUpperCase()+p.slice(1):'there'}
+/* indicative AL, NOT an official grade */
+const AL=p=>p>=90?1:p>=85?2:p>=80?3:p>=75?4:p>=65?5:p>=45?6:p>=20?7:8;
+const alTag=p=>'<span class="p6x-al" title="Indicative only, not an official grade">AL'+AL(p)+'</span>';
+const secOf=()=>{const m=location.hash.match(/^#\/(learn|practise|test|review|records|parent)$/);return m?m[1]:'home'};
+const todayCount=sm=>{const t=todayStr();return sm.reduce((a,x)=>a+(x.perDay[t]||(x.dates.has(t)?1:0)),0)};
+function badges(sm){const st=hubStreak(sm),tried=sm.reduce((a,x)=>a+x.tried,0),stars=sm.reduce((a,x)=>a+x.stars,0),q=sm.reduce((a,x)=>a+x.skills.reduce((b,k)=>b+(k.n||0),0),0);
+ const av=sm.filter(x=>x.avg!==null).map(x=>x.avg),m=av.length?av.reduce((a,b)=>a+b,0)/av.length:0;
+ return [['🌱','First exercise',tried>=1],['🔥','3-day streak',st>=3],['🔥','7-day streak',st>=7],['💯','100 questions',q>=100],['⭐','10 stars',stars>=10],['🏆','All 9 apps tried',sm.every(x=>x.tried>0)],['🎯','Average 75%+',m>=75],['🚀','Level 5',lvOf(xpOf(sm))>=5]]}
+/* ---------- shell ---------- */
+function header(sm){const x=xpOf(sm);
+ return '<div id="p6x-hd"><div class="lg"><i>🦉</i><span>P6 English</span></div><div class="sp"></div><span class="p6x-pill">🔥 '+hubStreak(sm)+'</span><span class="p6x-pill">⭐ '+x+' XP · Lv '+lvOf(x)+'</span>'+chipHtml()+'<button id="p6x-gear" aria-label="Menu" onclick="p6xMenu()">⚙️</button></div>'+
+ '<div id="p6x-menu"><h4>Text size</h4><div class="fs"><button onclick="p6xFs(-10)">A−</button><b>'+fs+'%</b><button onclick="p6xFs(10)">A+</button></div><h4 style="margin-top:12px">Name shown</h4><button onclick="p6xName()">✏️ '+esc(firstName())+' (first name or nickname only)</button><a href="#/parent">👪 Parent area</a><button onclick="signOut()">🚪 Log out</button></div>'}
+function nav(cur){return '<div id="p6x-nav">'+NAV.map(k=>'<a href="'+(k==='home'?'#/':'#/'+k)+'" class="'+(k===cur?'on':'')+'" style="--c:'+SEC[k][0]+'"><i>'+SEC[k][1]+'</i>'+SEC[k][2]+'</a>').join('')+'</div>'}
+function title(k,sub,sm){return (k!=='home'?'<a class="p6x-back" href="#/">← Home</a>':'')+'<div class="p6x-title" style="--c:'+SEC[k][0]+'"><h1>'+SEC[k][1]+' '+({learn:'Learn',practise:'Practise',test:'Test Yourself',review:'Review & Fix',records:'Records',parent:'Parent',home:'Home'})[k]+'</h1><small>'+esc(firstName())+' · Level '+lvOf(xpOf(sm))+' · '+esc(sub||'')+'</small></div>'}
+function items(list,c){return '<div class="p6x-grid">'+list.map(i=>'<a class="p6x-item" style="--c:'+c+'" href="'+i[0]+'"><b>'+i[1]+'</b><small>'+i[2]+'</small></a>').join('')+'</div>'}
+/* ---------- screens ---------- */
+function sHome(sm){const n=nextStep(sm),N=sm.reduce((a,x)=>a+x.tried,0),due=sm.reduce((a,x)=>a+x.due,0),tc=todayCount(sm),goal=CFG.goal,pc=Math.min(1,tc/goal),x=xpOf(sm),lv=lvOf(x),R=2*Math.PI*46;
+ const used=sm.some(v=>v.state==='used'),rec=!used?1:(due?4:2);
+ const steps=[[1,'learn','📘','Learn','Read the workbook notes and strengths first.',N?'Notes ready':'Start here'],[2,'practise','✏️','Practise','Do daily exercises in all 9 apps.',N+' / '+(MAXEX*APPS.length)+' done'],[3,'test','⏱️','Test Yourself','Timed papers and writing mock.','Timed mock'],[4,'review','🔁','Review & Fix','Redo mistakes, then check Records.',due?due+' due':'All clear']];
+ let o='<div class="p6x-hero"><div class="mas">🦉</div><div><h1>Hi, '+esc(firstName())+'! 👋</h1><div class="p6x-lv"><span class="p6x-pill">Level '+lv+'</span><span class="p6x-pill">⭐ '+x+' XP</span><span class="p6x-pill">🔥 '+hubStreak(sm)+' day streak</span></div><p>'+esc(n.why)+'</p><a class="p6x-go" href="#/app/'+n.a.id+'">▶ '+(used?'Continue':'Start')+': '+esc(n.a.name)+'</a></div>'+
+  '<div class="p6x-ring"><svg viewBox="0 0 110 110" width="110" height="110"><circle cx="55" cy="55" r="46" fill="none" stroke="rgba(255,255,255,.25)" stroke-width="10"/><circle cx="55" cy="55" r="46" fill="none" stroke="#facc15" stroke-width="10" stroke-linecap="round" stroke-dasharray="'+(R*pc)+' '+R+'" transform="rotate(-90 55 55)"/></svg><b>'+tc+'/'+goal+'</b><small>daily goal</small></div></div>';
+ o+='<div class="p6x-steps">'+steps.map(t=>'<a class="p6x-step'+(t[0]===rec?' rec':'')+'" style="--c:'+SEC[t[1]][0]+'" href="#/'+t[1]+'">'+(t[0]===rec?'<span class="p6x-tag">⭐ Recommended today</span>':'')+'<span class="n">'+t[0]+'</span><div class="ic">'+t[2]+'</div><h3>'+t[3]+'</h3><p>'+t[4]+'</p><span class="p6x-chip">'+t[5]+'</span></a>').join('')+'</div>';
+ o+='<h2 style="font-family:Lexend,system-ui,sans-serif">🏅 Badges</h2><div class="p6x-badges">'+badges(sm).map(b=>'<div class="p6x-badge'+(b[2]?'':' off')+'"><i>'+b[0]+'</i>'+b[1]+'</div>').join('')+'</div>';
+ o+='<details class="p6x-d"><summary>💡 Tips</summary><ul>'+tips(sm).map(r=>'<li>'+r.i+' '+esc(r.t)+'</li>').join('')+'</ul></details>'+
+  '<details class="p6x-d"><summary>👤 Account</summary><p>'+(typeof sess!=='undefined'&&sess?'Signed in as <b>'+esc(sess.email)+'</b>':'This device only')+'</p><p class="mut">Use a first name or nickname only. Do not type full names or school details (PDPA).</p><p><a class="btn" href="#/parent">👪 Parent area</a></p></details>';
+ return o}
+function sLearn(sm){return title('learn','Read first, then practise',sm)+'<div class="p6x-note">• Open a workbook set to learn the pattern<br>• Then do the same skill in Practise</div>'+items(APPS.map(a=>['#/wb/'+a.id,a.name+' workbook',esc(a.what||'Extra practice and notes')]),SEC.learn[0])+'<h2 style="font-family:Lexend,system-ui,sans-serif;margin-top:22px">💪 Your strengths</h2>'+swView(sm)}
+function sPractise(sm){return title('practise','9 daily apps',sm)+'<div class="tiles">'+APPS.map((a,i)=>tileHtml(a,sm[i])).join('')+'</div><h2 style="font-family:Lexend,system-ui,sans-serif;margin-top:22px">✍️ Writing & printing</h2>'+items([['#/writing','Writing practice','Compositions and situational writing, auto-marked'],['#/print','Print worksheets','For paper practice']],SEC.practise[0])}
+function sTest(sm){return title('test','Timed, like the real paper',sm)+'<div class="p6x-note">• Work without help<br>• Watch the clock<br>• Your result is saved as an attempt</div>'+items([['#/papers','Mock papers','Timed full papers'],['#/write/mock/exam','Writing mock','Timed composition, exam conditions']],SEC.test[0])}
+function sReview(sm){const weak=allSkills(sm).sort((a,b)=>a.pct-b.pct).slice(0,6),due=sm.map((v,i)=>[v,APPS[i]]).filter(x=>x[0].due);
+ let o=title('review','Redo mistakes, fix weak topics',sm);
+ o+='<h2 style="font-family:Lexend,system-ui,sans-serif">🔁 Due for revision</h2>'+(due.length?items(due.map(x=>['#/app/'+x[1].id,x[1].name,x[0].due+' exercise(s) due']),SEC.review[0]):'<div class="p6x-note">✅ Nothing is due. Great work!</div>');
+ o+='<h2 style="font-family:Lexend,system-ui,sans-serif;margin-top:22px">🧩 Weakest topics</h2>'+(weak.length?weak.map(w=>'<div class="p6x-bars" style="--c:'+SEC.review[0]+'"><span>'+esc(w.name)+'<br><small>'+esc(w.app)+'</small></span><div><i style="width:'+w.pct+'%"></i></div><b>'+w.pct+'%</b></div>').join(''):'<p class="mut">Weak topics show after a few questions.</p>');
+ const low=sm.map((v,i)=>[v,APPS[i]]).filter(x=>Object.keys(x[0].ex).some(k=>x[0].ex[k]<60));
+ o+='<h2 style="font-family:Lexend,system-ui,sans-serif;margin-top:22px">♻️ Retry exercises under 60%</h2>'+(low.length?items(low.map(x=>['#/report/'+x[1].id,x[1].name,'Exercises: '+Object.keys(x[0].ex).filter(k=>x[0].ex[k]<60).join(', ')]),SEC.review[0]):'<p class="mut">None. Retrying keeps your original best score.</p>');
+ return o}
+function attempts(sm){const L=[];sm.forEach((v,i)=>v.sess.forEach(e=>{if(e&&e.d!=null&&e.pct!=null)L.push({d:String(e.d).slice(0,10),app:APPS[i].name,pct:Math.round(e.pct)})}));return L.sort((a,b)=>a.d<b.d?-1:1)}
+function sRecords(sm){const L=attempts(sm);let o=title('records','AL trend (indicative, not an official grade)',sm);
+ if(!L.length)return o+'<div class="p6x-note">No attempts yet. Finish an exercise to see your trend.</div>';
+ const by={};L.forEach(e=>(by[e.d]=by[e.d]||[]).push(e.pct));const D=Object.keys(by).sort().slice(-20),P=D.map(d=>by[d].reduce((a,b)=>a+b,0)/by[d].length);
+ const W=640,H=200,px=i=>30+(D.length<2?300:i*(W-50)/(D.length-1)),py=a=>20+(a-1)*(H-40)/7;
+ const pts=P.map((p,i)=>px(i)+','+py(AL(p))).join(' ');
+ o+='<div class="card"><h2 style="font-family:Lexend,system-ui,sans-serif">AL trend</h2><svg viewBox="0 0 '+W+' '+(H+10)+'" style="width:100%">'+[1,2,3,4,5,6,7,8].map(a=>'<line x1="30" x2="'+(W-10)+'" y1="'+py(a)+'" y2="'+py(a)+'" stroke="#e3e7f5"/><text x="4" y="'+(py(a)+4)+'" font-size="11" fill="#5b6784">AL'+a+'</text>').join('')+'<polyline points="'+pts+'" fill="none" stroke="'+SEC.records[0]+'" stroke-width="3"/>'+P.map((p,i)=>'<circle cx="'+px(i)+'" cy="'+py(AL(p))+'" r="5" fill="'+SEC.records[0]+'"><title>'+D[i]+': '+Math.round(p)+'% = AL'+AL(p)+'</title></circle>').join('')+'</svg><p class="mut">Indicative AL from your % (AL1 90+, AL2 85–89, AL3 80–84, AL4 75–79, AL5 65–74, AL6 45–64, AL7 20–44, AL8 below 20). Not an official grade.</p></div>';
+ const weak=allSkills(sm).sort((a,b)=>a.pct-b.pct).slice(0,5);
+ o+='<div class="card"><h2 style="font-family:Lexend,system-ui,sans-serif">Weak topics</h2>'+weak.map(w=>'<div class="p6x-bars" style="--c:#0d9488"><span>'+esc(w.name)+'<br><small>'+esc(w.app)+'</small></span><div><i style="width:'+w.pct+'%"></i></div><b>'+w.pct+'%</b></div>').join('')+'</div>';
+ o+='<div class="card"><h2 style="font-family:Lexend,system-ui,sans-serif">All attempts</h2><div style="overflow-x:auto;max-height:420px"><table class="p6x-tb"><tr><th>Date</th><th>App</th><th>Score</th><th>Indicative AL</th></tr>'+L.slice().reverse().map(e=>'<tr><td>'+e.d+'</td><td>'+esc(e.app)+'</td><td>'+e.pct+'%</td><td>'+alTag(e.pct)+'</td></tr>').join('')+'</table></div></div>';return o}
+let p6xOk=false;
+window.p6xUnlock=function(){const h=hub();if(!h.pin){const a=prompt('Create a 4-digit parent PIN (parents only):');if(a&&/^\d{4}$/.test(a)){h.pin=pinHash(a);hubSave(h);p6xOk=true;homeView()}else if(a!==null)alert('Use exactly 4 digits.');return}
+ const a=prompt('Parent PIN:');if(a===null)return;if(h.pin!==pinHash(a)){alert('Wrong PIN.');return}p6xOk=true;homeView()};
+function sParent(sm){const days=daysSince(hub().lastBackup);
+ if(!p6xOk)return title('parent','PIN-locked area',sm)+'<div class="card" style="text-align:center"><div style="font-size:3rem">🔒</div><p>'+(hub().pin?'Enter the parent PIN to open this area.':'No parent PIN yet. Create one now.')+'</p><button class="btn" onclick="p6xUnlock()">'+(hub().pin?'Unlock':'Create PIN')+'</button></div>'
+ return title('parent','PIN-locked area',sm)+'<div class="p6x-note">• Free Supabase projects pause after about '+CFG.pauseDays+' days with no use<br>• Open the hub at least once a week, and keep a backup file</div>'+
+ '<div class="card"><h2 style="font-family:Lexend,system-ui,sans-serif">Export</h2><p><button class="btn" onclick="p6xCsv()">⬇️ Export attempts (CSV)</button></p><p class="mut">JSON backup and restore are in the Parent report below.</p></div>'+parView(sm)}
+window.p6xCsv=function(){const sm=sumsAll(),rows=[['date','app','score_percent','indicative_AL_not_official']].concat(attempts(sm).map(e=>[e.d,e.app,e.pct,'AL'+AL(e.pct)]));
+ const csv=rows.map(r=>r.map(c=>'"'+String(c).replace(/"/g,'""')+'"').join(',')).join('\n'),a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='p6_attempts.csv';a.click()};
+window.p6xMenu=function(){const m=document.getElementById('p6x-menu');m&&m.classList.toggle('on')};
+window.p6xFs=function(d){setFs(fs+d);homeView()};
+window.p6xName=function(){const n=prompt('First name or nickname only:',firstName());if(n&&n.trim()){s(K.name,n.trim().slice(0,20));homeView()}};
+/* ---------- override the original home view (originals stay in the file, unchanged) ---------- */
+const origHome=window.homeView;window.addEventListener('hashchange',()=>{if(secOf()!=='parent')p6xOk=false});
+window.homeView=function(){
+ try{const sm=sumsAll(),k=secOf();let body={home:sHome,learn:sLearn,practise:sPractise,test:sTest,review:sReview,records:sRecords,parent:sParent}[k](sm);
+  if(typeof storageOK!=='undefined'&&!storageOK)body='<div class="msg r">⚠️ This browser is blocking saving (private mode?). Progress will NOT be kept.</div>'+body;
+  document.body.classList.remove('inapp');document.getElementById('app').innerHTML=header(sm)+body+nav(k);document.getElementById('app').style.setProperty('--c',SEC[k][0]);window.scrollTo(0,0)
+ }catch(e){console.error('p6x',e);origHome()}};
+document.addEventListener('click',e=>{const m=document.getElementById('p6x-menu');if(m&&m.classList.contains('on')&&!e.target.closest('#p6x-menu,#p6x-gear'))m.classList.remove('on')});
+/* ---------- app-inside look (each app iframe) ---------- */
+const APPCSS="@import url('https://fonts.googleapis.com/css2?family=Lexend:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap');"+
+"html body{font-family:'Plus Jakarta Sans',system-ui,sans-serif}html body h1,html body h2,html body h3,html body .btn,html body button{font-family:'Lexend',system-ui,sans-serif}"+
+"html body .card{border-radius:22px;border:2px solid #e3e7f5;box-shadow:0 6px 18px rgba(30,27,75,.08)}"+
+"html body .stem,html body .passage,html body .sentence,html body .qtext{background:linear-gradient(135deg,#16a34a,#15803d);color:#fff;border-radius:22px;padding:18px;font-size:1.15rem;font-weight:600;border:0}"+
+"html body .opt{display:block;border:2px solid #cbd5e1;border-radius:18px;padding:16px 18px;font-size:1.05rem;font-weight:600;background:#fff;color:#1e1b4b;box-shadow:0 3px 0 #cbd5e1;cursor:pointer;margin:8px 0;text-align:left}"+
+"html body .opt:hover{border-color:#16a34a}html body .opt.sel{border-color:#16a34a;background:#dcfce7}"+
+"html body .opt.ok,html body .opt.good,html body .opt.right,html body .opt.correct{background:#bbf7d0;border-color:#16a34a;animation:p6xpop .35s}"+
+"html body .opt.bad,html body .opt.wrong,html body .opt.no{background:#fee2e2;border-color:#dc2626;animation:p6xshake .4s}"+
+"@keyframes p6xpop{50%{transform:scale(1.04)}}@keyframes p6xshake{25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}"+
+"html body .btn{border-radius:16px;font-weight:700;box-shadow:0 3px 0 rgba(0,0,0,.18)}html body .btn:active{transform:translateY(3px);box-shadow:none}"+
+"html body .bar{height:14px;border-radius:99px}html body .msg{border-radius:18px;border-width:2px}"+
+"html body .stem .blank,html body .stem .hl{border-color:#fde047;color:#fde047}"+
+"@media(min-width:900px){html body .opts{display:grid;grid-template-columns:1fr 1fr;gap:10px}}";
+const origTheme=window.themeFrame;
+window.themeFrame=function(a){origTheme(a);const fr=document.getElementById('fr');if(!fr)return;let n=0;
+ const put=()=>{try{const d=fr.contentDocument;if(!d||!d.head||String(d.location.href).indexOf('apps/')<0)return false;
+  if(!d.getElementById('p6x-app')){const st=d.createElement('style');st.id='p6x-app';st.textContent=APPCSS;d.head.appendChild(st)}return true}catch(e){return true}};
+ const chk=()=>{try{const d=fr.contentDocument;if(d&&d.head&&!d.getElementById('p6x-app')&&String(d.location.href).indexOf('apps/')>=0)put()}catch(e){}};
+ put();const iv=setInterval(()=>{if(!document.body.contains(fr)||++n>600)clearInterval(iv);else chk()},250);fr.addEventListener('load',chk)};
+/* ---------- PWA ---------- */
+if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0)navigator.serviceWorker.register('sw.js').catch(()=>{});
+/* the original script already rendered once, so draw the new Home now */
+try{if(view==='home')render();else if(view==='app'){const a=APPS.find(x=>x.id===openId);if(a)window.themeFrame(a)}}catch(e){}
+})();
+</script>
+
 </body>
 </html>
