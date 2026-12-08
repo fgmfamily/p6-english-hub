@@ -1749,11 +1749,35 @@ const APPCSS="@import url('https://fonts.googleapis.com/css2?family=Lexend:wght@
 "html body .btn{border-radius:16px;font-weight:700;box-shadow:0 3px 0 rgba(0,0,0,.18)}html body .btn:active{transform:translateY(3px);box-shadow:none}"+
 "html body .bar{height:14px;border-radius:99px}html body .msg{border-radius:18px;border-width:2px}"+
 "html body .stem .blank,html body .stem .hl{border-color:#fde047;color:#fde047}"+
+"html body .p6x-res{background:linear-gradient(135deg,#16a34a,#0d9488);color:#fff;border-radius:24px;padding:20px;text-align:center;margin:0 0 14px;box-shadow:0 8px 22px rgba(13,148,136,.3)}html body .p6x-res .st{font-size:2.6rem;letter-spacing:6px}html body .p6x-res b{font-family:'Lexend',sans-serif;font-size:1.6rem}html body .p6x-res small{display:block;opacity:.9;margin-top:6px}html body .p6x-hl{outline:4px solid #facc15!important;outline-offset:2px}"+
+"html body h1{font-family:'Lexend',system-ui,sans-serif;font-weight:800;color:#15803d;border-left:10px solid #16a34a;padding:2px 0 2px 12px;margin:8px 0 14px;font-size:clamp(1.4rem,3.2vw,2rem)}"+
+"html body h2{font-family:'Lexend',system-ui,sans-serif;font-weight:700;color:#1e1b4b}"+
+"html body .stat{border:2px solid #e3e7f5;border-radius:18px;background:linear-gradient(180deg,#fff,#f1f5ff);box-shadow:0 3px 0 #e3e7f5}html body .stat b{font-family:'Lexend',sans-serif;color:#1e1b4b}"+
+"html body .tile{border:2px solid #e3e7f5;border-radius:16px;background:#fff;box-shadow:0 3px 0 #e3e7f5;font-family:'Lexend',sans-serif;transition:transform .08s}html body .tile:hover{transform:translateY(-2px)}"+
+"html body .tile.pass,html body .tile.done,html body .tile.good{background:#dcfce7;border-color:#16a34a;box-shadow:0 3px 0 #86efac}html body .tile.try{background:#fef3c7;border-color:#f59e0b;box-shadow:0 3px 0 #fcd34d}html body .tile.today{outline:4px solid #facc15;outline-offset:1px}"+
+"html body .tag,html body .pill{border-radius:999px;font-family:'Lexend',sans-serif}"+
+"html body header{background:linear-gradient(135deg,#16a34a,#0d9488)!important;color:#fff;border-radius:0 0 22px 22px}html body header h1{color:#fff;border:0;margin:0;padding:0;font-size:1.1rem}"+
+"html body .msg.y,html body .msg.warn{background:#fef9c3;border:2px solid #fde047}html body .msg.g,html body .msg.good{background:#dcfce7;border:2px solid #86efac}html body .msg.r,html body .msg.bad{background:#fee2e2;border:2px solid #fca5a5}html body .msg.b,html body .msg.info{background:#e0e7ff;border:2px solid #c7d2fe}"+
+"html body table{border-radius:14px;overflow:hidden}html body th{background:#f1f5ff;font-family:'Lexend',sans-serif}"+
+"@media(min-width:1000px){html body #app,html body main{max-width:1100px}html body .grid{grid-template-columns:repeat(10,1fr)}}"+
 "@media(min-width:900px){html body .opts{display:grid;grid-template-columns:1fr 1fr;gap:10px}}";
+
+/* result screens: add stars, message, score and indicative AL above the app's own result card (never edits app code) */
+function resWatch(d){if(d.p6xW||!d.body)return;d.p6xW=1;let busy=0;
+ const scan=()=>{if(busy)return;busy=1;try{
+  if(d.querySelector('.p6x-res')){busy=0;return}
+  const h=[...d.querySelectorAll('h1')].find(x=>/well done|keep going|finished|results?|complete|great|good job|try again/i.test(x.textContent));if(!h){busy=0;return}
+  const c=h.closest('.card')||h.parentElement;let m=(c.textContent||'').match(/(?:score|total|marks?)\D{0,25}?(\d+(?:\.\d+)?)\s*\/\s*(\d+)/i);if(!m)m=(c.textContent||'').match(/(\d+(?:\.\d+)?)\s*\/\s*(\d+)/);if(!m||+m[2]>200){busy=0;return}
+  const sc=parseFloat(m[1]),tot=parseFloat(m[2]);if(!tot){busy=0;return}const pct=Math.round(sc/tot*100),n=pct>=90?3:pct>=70?2:pct>=50?1:0;
+  const el=d.createElement('div');el.className='p6x-res';el.innerHTML='<div class="st">'+'⭐'.repeat(n)+'☆'.repeat(3-n)+'</div><b>'+(n===3?'Superb!':n===2?'Well done!':n===1?'Good try, keep going!':'Every mistake teaches you. Try again!')+'</b><div>Score '+m[1]+' / '+m[2]+' ('+pct+'%)</div><small>Indicative AL'+AL(pct)+' · not an official grade</small>';
+  c.parentNode.insertBefore(el,c);
+  const bs=[...d.querySelectorAll('button')],pick=pct<70?/redo|retry|again|drill/i:/next|another|continue|home|back/i,b=bs.find(x=>pick.test(x.textContent))||bs[bs.length-1];if(b)b.classList.add('p6x-hl');
+ }catch(e){}busy=0};
+ new MutationObserver(scan).observe(d.body,{childList:true,subtree:true});scan()}
 const origTheme=window.themeFrame;
 window.themeFrame=function(a){origTheme(a);const fr=document.getElementById('fr');if(!fr)return;let n=0;
  const put=()=>{try{const d=fr.contentDocument;if(!d||!d.head||String(d.location.href).indexOf('apps/')<0)return false;
-  if(!d.getElementById('p6x-app')){const st=d.createElement('style');st.id='p6x-app';st.textContent=APPCSS;d.head.appendChild(st)}return true}catch(e){return true}};
+  if(!d.getElementById('p6x-app')){const st=d.createElement('style');st.id='p6x-app';st.textContent=APPCSS;d.head.appendChild(st)}resWatch(d);return true}catch(e){return true}};
  const chk=()=>{try{const d=fr.contentDocument;if(d&&d.head&&!d.getElementById('p6x-app')&&String(d.location.href).indexOf('apps/')>=0)put()}catch(e){}};
  put();const iv=setInterval(()=>{if(!document.body.contains(fr)||++n>600)clearInterval(iv);else chk()},250);fr.addEventListener('load',chk)};
 /* ---------- PWA ---------- */
