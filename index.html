@@ -197,7 +197,8 @@ const APPS=[
  {id:'compcloze',  name:'Comprehension Cloze',          what:'Fill the blanks in a story',        file:'Comprehension_Cloze.html',            key:'p6_comprehension_cloze_v2',  v:1},
  {id:'compoe',     name:'Comprehension Open-Ended',     what:'Read and write full answers',       file:'Comprehension_Open_Ended.html',       key:'p6_comp_oe_v1',              v:1},
  {id:'synth',      name:'Synthesis & Transformation',   what:'Rewrite sentences',                 file:'Synthesis_and_Transformation.html',   key:'p6_synth_transform_v1',      v:1},
- {id:'visual',     name:'Visual Text',                  what:'Read posters and notices',          file:'Visual_Text_Daily_Practice.html',     key:'vt_p6_visual_v1',            v:1}
+ {id:'visual',     name:'Visual Text',                  what:'Read posters and notices',          file:'Visual_Text_Daily_Practice.html',     key:'vt_p6_visual_v1',            v:1},
+ {id:'wordpower',  name:'Word Power',                   what:'Vocabulary builder',                file:'Word_Power_Vocabulary.html',          key:'p6_wordpower_v1',            v:1, max:144, own:1}
 ];
 const SYNC=APPS.concat([{id:'wb',name:'Workbook practice',key:'p6_hub_wb_v1',what:''},{id:'papers',name:'Past-year papers',key:'p6_hub_papers_v1',what:''},{id:'writing',name:'Writing practice',key:'p6_hub_writing_v1',what:''}]);
 const HUBKEY='p6_hub_v1',SESSKEY='p6_hub_session_v1',METAKEY='p6_hub_sync_v1';
@@ -226,7 +227,7 @@ let st={state:CLOUD?'idle':'off',last:null,err:''};          /* sync status */
 let running=false,again=false,lastPull=0,loginMsg='';
 
 /* ---------- read one app's progress for the dashboard (defensive: every app saves in a different shape) ---------- */
-const MAXEX=50;
+const MAXEX=50;const mxOf=a=>a.max||MAXEX;const TOTEX=APPS.reduce((n,a)=>n+mxOf(a),0);
 const SYN={NN:'Neither … nor',NO:'Not only … but also',BA:'Both … and',OT:'Other than / Apart from',RS:'Reported speech: statements',RQ:'Reported speech: questions',RC:'Reported commands & requests',PV:'Passive voice',IF:'Conditionals',AL:'Although / Despite',TO:'Too … to / enough',AS:'Time words',RL:'Relative clauses',HV:'Participle clauses',IN:'Instead of / Rather than',NU:'Not until / Only when',CP:'Comparison',NP:'Noun phrases',WH:'Whether / wish / would rather',BC:'Because / Due to',SU:'So … that / Such … that',GE:'Gerunds',CL:'It was … that',UT:'Used to',PR:'Phrases & word forms'};
 const GCAT={P:'Preposition',C:'Conjunction',N:'Pronoun',R:'Relative word',T:'Verb form or tense',S:'Subject-verb agreement',D:'Article or determiner',A:'Adverb or comparison'};
 const CCT={G:'Grammar',V:'Vocabulary',C:'Connectors',P:'Prepositions & phrases'};
@@ -274,6 +275,9 @@ const AD={
   skillsFrom(r,obj(o,'skills'),OES,'ok','n')},
  synth(o,r){const dn=obj(o,'done');Object.keys(dn).forEach(k=>{const e=dn[k]||{};putEx(r,idx(k,1),num(e.best)*10,0,null);day(r,dOf(e.date),1);sessPush(r,dOf(e.date),num(e.last)*10,false,false)});
   const d2=r.sess.slice().sort((a,c)=>String(a.d).localeCompare(String(c.d)));r.sess=d2;skillsFrom(r,obj(o,'stats'),SYN,'ok','n');day(r,dOf(obj(o,'streak').last),0)},
+ wordpower(o,r){const dn=obj(o,'done');Object.keys(dn).forEach(k=>{const e=dn[k]||{},mx=num(e.max)||10;putEx(r,idx(k,1),num(e.best)/mx*100,0,null);day(r,dOf(e.date),1);sessPush(r,dOf(e.date),num(e.last)/mx*100,false,false)});
+  r.sess=r.sess.slice().sort((a,c)=>String(a.d).localeCompare(String(c.d)));skillsFrom(r,obj(o,'stats'),{},'ok','n');day(r,dOf(obj(o,'streak').last),0);
+  const bx=obj(o,'box');Object.keys(bx).forEach(k=>{if(bx[k]&&isDue(bx[k].due))r.due++})},
  visual(o,r){const best=obj(o,'best'),hist=arr(o,'hist');Object.keys(best).forEach(k=>putEx(r,idx(k,0),num(best[k])/5*100,0,null));
   hist.forEach(h=>{sessPush(r,dOf(h.d),num(h.score)/(num(h.n)||5)*100,num(h.fast)>0,false);day(r,dOf(h.d),1)});aggVisual(r,hist);
   const mb=obj(o,'mb');Object.keys(mb).forEach(k=>{if(mb[k]&&isDue(mb[k].due))r.due++})}
@@ -462,15 +466,15 @@ function tabsHtml(){const T=[['over','🏠 Home'],['sw','💪 Strengths'],['par'
  return '<div class="tabs">'+T.map(x=>'<button class="'+(tab===x[0]?'on':'')+'" onclick="setTab(\''+x[0]+'\')">'+x[1]+'</button>').join('')+'</div>'}
 function setTab(t){if(t==='print'){location.hash='#/print';return}tab=t;render();window.scrollTo(0,0)}
 function trendHtml(s){return s.trend==='up'?'<span class="ok">▲ improving</span>':(s.trend==='down'?'<span class="bad">▼ dipping</span>':(s.trend==='flat'?'<span class="mut">► steady</span>':''))}
-const APPIC={vocabmcq:'📘',vocabcloze:'📝',grammcq:'✏️',gramcloze:'🧩',editing:'🔍',compcloze:'📖',compoe:'💬',synth:'🔄',visual:'🖼️'};
+const APPIC={vocabmcq:'📘',vocabcloze:'📝',grammcq:'✏️',gramcloze:'🧩',editing:'🔍',compcloze:'📖',compoe:'💬',synth:'🔄',visual:'🖼️',wordpower:'📚'};
 function tileHtml(a,s){const t=todayStr(),cls=s.due?'tile due':(s.state==='new'?'tile fresh':'tile');
  let st,nm='';
  if(s.state==='bad')st='<span class="bad">⚠️ Needs restore</span>';
  else if(s.state==='new')st='<span class="mut">Not started</span>';
  else{const wk=s.skills.filter(k=>k.n>=5).sort((x,y)=>x.pct-y.pct)[0];
   st=s.due?'<span class="wait">🔁 '+s.due+' to revise</span>':(s.dates.has(t)?'<span class="ok">✔ Done today</span>':(wk&&wk.pct<75?'<span class="mut">Focus: '+esc(wk.name)+'</span>':'<span class="mut">On track</span>'));
-  nm=s.tried+'/'+MAXEX+(s.avg!==null?' · <b class="'+tone(s.avg)+'">'+s.avg+'%</b> '+(s.trend==='up'?'▲':(s.trend==='down'?'▼':'')):'')}
- return '<div class="tile2"><a class="'+cls+'" href="#/app/'+a.id+'"><span class="ic">'+(APPIC[a.id]||'📚')+'</span><b>'+esc(a.name)+'</b><span class="sub">'+esc(a.what)+'</span><div class="nm">'+(nm||'&nbsp;')+'</div>'+bar(s.tried/MAXEX*100)+'<div class="stt">'+st+'</div></a>'+(s.state==='used'?'<a class="rep" href="#/report/'+a.id+'">📈 Report</a>':'')+'</div>'}
+  nm=s.tried+'/'+mxOf(a)+(s.avg!==null?' · <b class="'+tone(s.avg)+'">'+s.avg+'%</b> '+(s.trend==='up'?'▲':(s.trend==='down'?'▼':'')):'')}
+ return '<div class="tile2"><a class="'+cls+'" href="#/app/'+a.id+'"><span class="ic">'+(APPIC[a.id]||'📚')+'</span><b>'+esc(a.name)+'</b><span class="sub">'+esc(a.what)+'</span><div class="nm">'+(nm||'&nbsp;')+'</div>'+bar(s.tried/mxOf(a)*100)+'<div class="stt">'+st+'</div></a>'+(s.state==='used'?'<a class="rep" href="#/report/'+a.id+'">📈 Report</a>':'')+'</div>'}
 function nextStep(sums){const R=tips(sums).filter(r=>r.id);
  if(R[0]){const a=APPS.find(x=>x.id===R[0].id);return {a,why:R[0].t}}
  let bi=0;sums.forEach((x,i)=>{if(x.tried<sums[bi].tried)bi=i});return {a:APPS[bi],why:'This is the app with the fewest exercises done so far.'}}
@@ -483,7 +487,7 @@ function overView(sums){
   (R.length?'<ul class="tips">'+R.map(r=>'<li><a href="#/app/'+r.id+'">'+r.i+' '+esc(r.t)+'</a></li>').join('')+'</ul>':'')+'</div>';
  o+='<h2 class="sec">All apps</h2><div class="tiles">'+APPS.map((a,i)=>tileHtml(a,sums[i])).join('')+'</div><a class="btn alt" style="text-align:center;text-decoration:none;margin-top:12px" href="#/print">🖨 Print worksheets for paper practice</a>'+wbHomeCard()+ppHomeCard()+wrHomeCard();
  const A=last14(sums),mx=Math.max(1,...A.map(x=>x.c)),wk=A.slice(7).reduce((a,x)=>a+x.c,0),dd=A.slice(7).filter(x=>x.c>0).length;
- o+='<div class="card"><h2>Your progress</h2><div class="row"><div class="stat"><b>'+tried+'<small>/'+(MAXEX*APPS.length)+'</small></b><span>exercises tried</span></div><div class="stat"><b class="'+(avg===null?'':tone(avg))+'">'+(avg===null?'–':avg+'%')+'</b><span>average best score</span></div><div class="stat"><b>'+due+'</b><span>to revise</span></div></div>'+bar(tried/(MAXEX*APPS.length)*100)+
+ o+='<div class="card"><h2>Your progress</h2><div class="row"><div class="stat"><b>'+tried+'<small>/'+TOTEX+'</small></b><span>exercises tried</span></div><div class="stat"><b class="'+(avg===null?'':tone(avg))+'">'+(avg===null?'–':avg+'%')+'</b><span>average best score</span></div><div class="stat"><b>'+due+'</b><span>to revise</span></div></div>'+bar(tried/TOTEX*100)+
   '<div class="chart">'+A.map(x=>'<div class="col" title="'+x.d+': '+x.c+'"><div class="cb" style="height:'+Math.round(x.c/mx*100)+'%;background:'+(x.d===t?'#2f6fed':'#7fa6f5')+'"></div><small>'+['S','M','T','W','T','F','S'][x.w]+'</small></div>').join('')+'</div><small>Last 14 days · this week: '+wk+' exercises on '+dd+' of 7 days</small></div>';
  return o}
 function swView(sums){
@@ -497,7 +501,7 @@ function swView(sums){
 function parView(sums){
  const h=hub();
  let o='<div class="card"><h2>👪 Parent report</h2><div style="overflow-x:auto"><table class="tb"><tr><th>App</th><th>Tried</th><th>Avg</th><th>Due</th><th>Last done</th><th>Rushed</th><th>Away</th></tr>'+
- APPS.map((a,i)=>{const s=sums[i],dl=daysSince(s.last);return '<tr><td><a href="#/report/'+a.id+'">'+esc(a.name)+'</a></td><td>'+s.tried+'/'+MAXEX+'</td><td>'+(s.avg===null?'–':'<b class="'+tone(s.avg)+'">'+s.avg+'%</b>')+'</td><td>'+(s.due||'0')+'</td><td>'+(dl===null?'never':(dl===0?'today':dl+'d ago'))+'</td><td>'+(s.nSess?s.rushed+'/'+s.nSess:'–')+'</td><td>'+(s.nSess?s.away+'/'+s.nSess:'–')+'</td></tr>'}).join('')+'</table></div>'+
+ APPS.map((a,i)=>{const s=sums[i],dl=daysSince(s.last);return '<tr><td><a href="#/report/'+a.id+'">'+esc(a.name)+'</a></td><td>'+s.tried+'/'+mxOf(a)+'</td><td>'+(s.avg===null?'–':'<b class="'+tone(s.avg)+'">'+s.avg+'%</b>')+'</td><td>'+(s.due||'0')+'</td><td>'+(dl===null?'never':(dl===0?'today':dl+'d ago'))+'</td><td>'+(s.nSess?s.rushed+'/'+s.nSess:'–')+'</td><td>'+(s.nSess?s.away+'/'+s.nSess:'–')+'</td></tr>'}).join('')+'</table></div>'+
  '<ul class="mut"><li>Rushed = sessions where answers were too fast</li><li>Away = sessions where Adam left the screen</li><li>Both are warning signs of low effort</li></ul></div>';
  const R=tips(sums).filter(r=>r.i!=='🎯');
  o+='<div class="card"><h2>What a parent can do this week</h2><ul>'+(R.length?R.map(r=>'<li>'+esc(r.t)+'</li>').join(''):'<li>Nothing urgent. Praise the effort!</li>')+'<li>Ask Adam to explain 2 questions he got wrong, out loud</li><li>Check that he practises on most days, not all in one day</li></ul><button class="btn alt" onclick="window.print()">🖨 Print this report</button></div>';
@@ -524,10 +528,10 @@ function reportView(id){
  const s=summarise(a),t=todayStr();
  let o='<div class="row" style="align-items:center"><div><button class="link" onclick="goHome()">← Back to dashboard</button><h1>'+esc(a.name)+'</h1></div><div style="text-align:right">'+chipHtml()+'</div></div>';
  if(s.state!=='used'){o+='<div class="card"><p>'+(s.state==='bad'?'⚠️ Saved progress looks damaged. Ask a parent to restore a backup.':'Nothing to show yet. Do the first exercise!')+'</p><a class="btn" style="text-align:center;text-decoration:none" href="#/app/'+a.id+'">Open '+esc(a.name)+'</a></div>';document.body.classList.remove('inapp');$('#app').innerHTML=o;return}
- o+='<div class="card"><div class="row"><div class="stat"><b>'+s.tried+'<small>/'+MAXEX+'</small></b><span>tried</span></div><div class="stat"><b class="'+(s.avg===null?'':tone(s.avg))+'">'+(s.avg===null?'–':s.avg+'%')+'</b><span>average best</span></div><div class="stat"><b>'+s.stars+'</b><span>⭐ earned</span></div><div class="stat"><b>'+s.due+'</b><span>due</span></div></div>'+
+ o+='<div class="card"><div class="row"><div class="stat"><b>'+s.tried+'<small>/'+mxOf(a)+'</small></b><span>tried</span></div><div class="stat"><b class="'+(s.avg===null?'':tone(s.avg))+'">'+(s.avg===null?'–':s.avg+'%')+'</b><span>average best</span></div><div class="stat"><b>'+s.stars+'</b><span>⭐ earned</span></div><div class="stat"><b>'+s.due+'</b><span>due</span></div></div>'+
   '<ul><li>Last done: '+(s.last?(s.last===t?'today':daysSince(s.last)+' days ago'):'never')+'</li>'+(s.nSess?'<li>Sessions logged: '+s.nSess+' · rushed '+s.rushed+' · left screen '+s.away+'</li>':'')+(s.trend?'<li>Recent trend: '+trendHtml(s)+'</li>':'')+s.notes.map(n=>'<li>'+esc(n)+'</li>').join('')+'</ul>'+
   '<a class="btn" style="text-align:center;text-decoration:none" href="#/app/'+a.id+'">▶ Open '+esc(a.name)+'</a></div>';
- let g='';for(let i=1;i<=MAXEX;i++){const p=s.ex[i];g+='<div class="hm" style="background:'+heat(p)+'" title="Exercise '+i+(p===undefined?': not tried':': '+Math.round(p)+'%')+'">'+i+'</div>'}
+ let g='';for(let i=1;i<=mxOf(a);i++){const p=s.ex[i];g+='<div class="hm" style="background:'+heat(p)+'" title="Exercise '+i+(p===undefined?': not tried':': '+Math.round(p)+'%')+'">'+i+'</div>'}
  o+='<div class="card"><h2>Exercise map</h2><div class="hmg">'+g+'</div><p class="mut"><span class="lg" style="background:#e6ebf5"></span> not tried <span class="lg" style="background:#f08a84"></span> under 50% <span class="lg" style="background:#f4bf5a"></span> 50-69% <span class="lg" style="background:#a9dc8e"></span> 70-84% <span class="lg" style="background:#4fbf7a"></span> 85%+</p></div>';
  const weak=Object.keys(s.ex).filter(k=>s.ex[k]<60).map(Number).sort((x,y)=>x-y);
  o+='<div class="card"><h2>🔁 Retry these</h2>'+(weak.length?'<p>Exercises under 60%: <b>'+weak.join(', ')+'</b></p><p class="mut">Redoing these gives the biggest score gain.</p>':'<p>No exercise is below 60%. Well done!</p>')+'</div>';
@@ -539,12 +543,12 @@ async function manualSync(){await syncNow(true);render()}
 
 function appView(a){
  document.body.classList.add('inapp');
- $('#app').innerHTML='<div id="bar"><button onclick="goHome()">← Home</button><b>'+esc(a.name)+'</b><a class="wbl" href="#/wb/'+a.id+'">📘<span class="wbtx"> Workbook</span></a>'+chipHtml()+'</div><iframe id="fr" src="apps/'+encodeURI(a.file)+'?v='+a.v+'" allow="autoplay"></iframe>';themeFrame(a)}
+ $('#app').innerHTML='<div id="bar"><button onclick="goHome()">← Home</button><b>'+esc(a.name)+'</b>'+(a.own?'':'<a class="wbl" href="#/wb/'+a.id+'">📘<span class="wbtx"> Workbook</span></a>')+chipHtml()+'</div><iframe id="fr" src="apps/'+encodeURI(a.file)+'?v='+a.v+'" allow="autoplay"></iframe>';themeFrame(a)}
 
 function themeFrame(a){const fr=$('#fr');if(!fr)return;let n=0;
  const put=()=>{try{const d=fr.contentDocument;if(!d||!d.head)return false;
   if(String(d.location.href).indexOf('apps/')<0)return false;
-  if(!d.getElementById('p6theme')){const st=d.createElement('style');st.id='p6theme';st.textContent=document.getElementById('p6theme').textContent;d.head.appendChild(st);d.documentElement.setAttribute('data-p6app',a.id)}
+  if(!d.getElementById('p6theme')){if(!a.own){const st=d.createElement('style');st.id='p6theme';st.textContent=document.getElementById('p6theme').textContent;d.head.appendChild(st)}d.documentElement.setAttribute('data-p6app',a.id)}
   return true}catch(e){return true}};
  const iv=setInterval(()=>{if(put()||++n>200)clearInterval(iv)},15);fr.addEventListener('load',put)}
 function goHome(){if(location.hash)location.hash='';else route()}
@@ -1373,7 +1377,7 @@ function wrHomeCard(){const n=Object.keys(wrGet().r).length;return '<h2 class="s
 
 function wbHomeCard(){
  const st=wbGet();let o='<h2 class="sec">📘 Workbook practice</h2><div class="card"><p class="mut">Extra questions from SCORE WORKBOOK 6, placed inside each section. Open a section, then tap “Workbook”, or jump straight in:</p>';
- APPS.forEach(a=>{o+='<a class="wbrow" href="#/wb/'+a.id+'"><span><b>'+esc(a.name)+'</b></span><span class="chip">Open</span></a>'});
+ APPS.filter(a=>!a.own).forEach(a=>{o+='<a class="wbrow" href="#/wb/'+a.id+'"><span><b>'+esc(a.name)+'</b></span><span class="chip">Open</span></a>'});
  const n=Object.keys(st.ex).length;
  return o+(n?'<p class="mut">Workbook sets completed so far: <b>'+n+'</b></p>':'')+'</div>'}
 
@@ -1527,7 +1531,7 @@ function printMenu(){
  const sel=(id,v)=>'<select id="'+id+'">'+Array.from({length:50},(_,i)=>'<option value="'+(i+1)+'"'+(i+1===v?' selected':'')+'>'+(i+1)+'</option>').join('')+'</select>';
  let o='<div class="row" style="align-items:center"><div><button class="link" onclick="goHome()">← Back to dashboard</button><h1>🖨 Print worksheets</h1></div></div>'+
  '<div class="card"><ul><li>Pick an app and the exercises to print</li><li>"Worksheet" = questions only, for Adam</li><li>"Answers" = answer key with explanations, for a parent (needs the parent PIN)</li><li>Printing works from any browser on a computer or tablet connected to a printer</li></ul></div>';
- APPS.forEach(a=>{o+='<div class="card"><b>'+esc(a.name)+'</b><div class="mut">'+esc(a.what)+'</div><div class="row" style="align-items:end;margin-top:8px"><label>From exercise<br>'+sel('f_'+a.id,1)+'</label><label>To exercise<br>'+sel('t_'+a.id,1)+'</label></div>'+
+ APPS.filter(a=>!a.own).forEach(a=>{o+='<div class="card"><b>'+esc(a.name)+'</b><div class="mut">'+esc(a.what)+'</div><div class="row" style="align-items:end;margin-top:8px"><label>From exercise<br>'+sel('f_'+a.id,1)+'</label><label>To exercise<br>'+sel('t_'+a.id,1)+'</label></div>'+
   '<div class="row"><button class="btn" onclick="doPrint(\''+a.id+'\',\'ws\')">🖨 Worksheet</button><button class="btn alt" onclick="doPrint(\''+a.id+'\',\'key\')">🔑 Answers (parent)</button></div></div>'});
  document.body.classList.remove('inapp');$('#app').innerHTML=o}
 function doPrint(id,mode){let f=+$('#f_'+id).value,t=+$('#t_'+id).value;if(t<f){const x=f;f=t;t=x}location.hash='#/printdoc/'+id+'/'+f+'/'+t+'/'+mode}
@@ -1677,7 +1681,7 @@ const secOf=()=>{const m=location.hash.match(/^#\/(learn|practise|test|review|re
 const todayCount=sm=>{const t=todayStr();return sm.reduce((a,x)=>a+(x.perDay[t]||(x.dates.has(t)?1:0)),0)};
 function badges(sm){const st=hubStreak(sm),tried=sm.reduce((a,x)=>a+x.tried,0),stars=sm.reduce((a,x)=>a+x.stars,0),q=sm.reduce((a,x)=>a+x.skills.reduce((b,k)=>b+(k.n||0),0),0);
  const av=sm.filter(x=>x.avg!==null).map(x=>x.avg),m=av.length?av.reduce((a,b)=>a+b,0)/av.length:0;
- return [['🌱','First exercise',tried>=1],['🔥','3-day streak',st>=3],['🔥','7-day streak',st>=7],['💯','100 questions',q>=100],['⭐','10 stars',stars>=10],['🏆','All 9 apps tried',sm.every(x=>x.tried>0)],['🎯','Average 75%+',m>=75],['🚀','Level 5',lvOf(xpOf(sm))>=5]]}
+ return [['🌱','First exercise',tried>=1],['🔥','3-day streak',st>=3],['🔥','7-day streak',st>=7],['💯','100 questions',q>=100],['⭐','10 stars',stars>=10],['🏆','All '+APPS.length+' apps tried',sm.every(x=>x.tried>0)],['🎯','Average 75%+',m>=75],['🚀','Level 5',lvOf(xpOf(sm))>=5]]}
 /* ---------- shell ---------- */
 function header(sm){const x=xpOf(sm);
  return '<div id="p6x-hd"><div class="lg"><i>🦉</i><span>P6 English</span></div><div class="sp"></div><span class="p6x-pill">🔥 '+hubStreak(sm)+'</span><span class="p6x-pill">⭐ '+x+' XP · Lv '+lvOf(x)+'</span>'+chipHtml()+'<button id="p6x-gear" aria-label="Menu" onclick="p6xMenu()">⚙️</button></div>'+
@@ -1688,7 +1692,7 @@ function items(list,c){return '<div class="p6x-grid">'+list.map(i=>'<a class="p6
 /* ---------- screens ---------- */
 function sHome(sm){const n=nextStep(sm),N=sm.reduce((a,x)=>a+x.tried,0),due=sm.reduce((a,x)=>a+x.due,0),tc=todayCount(sm),goal=CFG.goal,pc=Math.min(1,tc/goal),x=xpOf(sm),lv=lvOf(x),R=2*Math.PI*46;
  const used=sm.some(v=>v.state==='used'),rec=!used?1:(due?4:2);
- const steps=[[1,'learn','📘','Learn','Read the workbook notes and strengths first.',N?'Notes ready':'Start here'],[2,'practise','✏️','Practise','Do daily exercises in all 9 apps.',N+' / '+(MAXEX*APPS.length)+' done'],[3,'test','⏱️','Test Yourself','Timed papers and writing mock.','Timed mock'],[4,'review','🔁','Review & Fix','Redo mistakes, then check Records.',due?due+' due':'All clear']];
+ const steps=[[1,'learn','📘','Learn','Read the workbook notes and strengths first.',N?'Notes ready':'Start here'],[2,'practise','✏️','Practise','Do daily exercises in all '+APPS.length+' apps.',N+' / '+TOTEX+' done'],[3,'test','⏱️','Test Yourself','Timed papers and writing mock.','Timed mock'],[4,'review','🔁','Review & Fix','Redo mistakes, then check Records.',due?due+' due':'All clear']];
  let o='<div class="p6x-hero"><div class="mas">🦉</div><div><h1>Hi, '+esc(firstName())+'! 👋</h1><div class="p6x-lv"><span class="p6x-pill">Level '+lv+'</span><span class="p6x-pill">⭐ '+x+' XP</span><span class="p6x-pill">🔥 '+hubStreak(sm)+' day streak</span></div><p>'+esc(n.why)+'</p><a class="p6x-go" href="#/app/'+n.a.id+'">▶ '+(used?'Continue':'Start')+': '+esc(n.a.name)+'</a></div>'+
   '<div class="p6x-ring"><svg viewBox="0 0 110 110" width="110" height="110"><circle cx="55" cy="55" r="46" fill="none" stroke="rgba(255,255,255,.25)" stroke-width="10"/><circle cx="55" cy="55" r="46" fill="none" stroke="#facc15" stroke-width="10" stroke-linecap="round" stroke-dasharray="'+(R*pc)+' '+R+'" transform="rotate(-90 55 55)"/></svg><b>'+tc+'/'+goal+'</b><small>daily goal</small></div></div>';
  o+='<div class="p6x-steps">'+steps.map(t=>'<a class="p6x-step'+(t[0]===rec?' rec':'')+'" style="--c:'+SEC[t[1]][0]+'" href="#/'+t[1]+'">'+(t[0]===rec?'<span class="p6x-tag">⭐ Recommended today</span>':'')+'<span class="n">'+t[0]+'</span><div class="ic">'+t[2]+'</div><h3>'+t[3]+'</h3><p>'+t[4]+'</p><span class="p6x-chip">'+t[5]+'</span></a>').join('')+'</div>';
@@ -1696,8 +1700,8 @@ function sHome(sm){const n=nextStep(sm),N=sm.reduce((a,x)=>a+x.tried,0),due=sm.r
  o+='<details class="p6x-d"><summary>💡 Tips</summary><ul>'+tips(sm).map(r=>'<li>'+r.i+' '+esc(r.t)+'</li>').join('')+'</ul></details>'+
   '<details class="p6x-d"><summary>👤 Account</summary><p>'+(typeof sess!=='undefined'&&sess?'Signed in as <b>'+esc(sess.email)+'</b>':'This device only')+'</p><p class="mut">Use a first name or nickname only. Do not type full names or school details (PDPA).</p><p><a class="btn" href="#/parent">👪 Parent area</a></p></details>';
  return o}
-function sLearn(sm){return title('learn','Read first, then practise',sm)+'<div class="p6x-note">• Open a workbook set to learn the pattern<br>• Then do the same skill in Practise</div>'+items(APPS.map(a=>['#/wb/'+a.id,a.name+' workbook',esc(a.what||'Extra practice and notes')]),SEC.learn[0])+'<h2 style="font-family:Lexend,system-ui,sans-serif;margin-top:22px">💪 Your strengths</h2>'+swView(sm)}
-function sPractise(sm){return title('practise','9 daily apps',sm)+'<div class="tiles">'+APPS.map((a,i)=>tileHtml(a,sm[i])).join('')+'</div><h2 style="font-family:Lexend,system-ui,sans-serif;margin-top:22px">✍️ Writing & printing</h2>'+items([['#/writing','Writing practice','Compositions and situational writing, auto-marked'],['#/print','Print worksheets','For paper practice']],SEC.practise[0])}
+function sLearn(sm){return title('learn','Read first, then practise',sm)+'<div class="p6x-note">• Open a workbook set to learn the pattern<br>• Then do the same skill in Practise</div>'+items(APPS.filter(a=>!a.own).map(a=>['#/wb/'+a.id,a.name+' workbook',esc(a.what||'Extra practice and notes')]),SEC.learn[0])+'<h2 style="font-family:Lexend,system-ui,sans-serif;margin-top:22px">💪 Your strengths</h2>'+swView(sm)}
+function sPractise(sm){return title('practise',APPS.length+' daily apps',sm)+'<div class="tiles">'+APPS.map((a,i)=>tileHtml(a,sm[i])).join('')+'</div><h2 style="font-family:Lexend,system-ui,sans-serif;margin-top:22px">✍️ Writing & printing</h2>'+items([['#/writing','Writing practice','Compositions and situational writing, auto-marked'],['#/print','Print worksheets','For paper practice']],SEC.practise[0])}
 function sTest(sm){return title('test','Timed, like the real paper',sm)+'<div class="p6x-note">• Work without help<br>• Watch the clock<br>• Your result is saved as an attempt</div>'+items([['#/papers','Mock papers','Timed full papers'],['#/write/mock/exam','Writing mock','Timed composition, exam conditions']],SEC.test[0])}
 function sReview(sm){const weak=allSkills(sm).sort((a,b)=>a.pct-b.pct).slice(0,6),due=sm.map((v,i)=>[v,APPS[i]]).filter(x=>x[0].due);
  let o=title('review','Redo mistakes, fix weak topics',sm);
@@ -1775,7 +1779,7 @@ function resWatch(d){if(d.p6xW||!d.body)return;d.p6xW=1;let busy=0;
  }catch(e){}busy=0};
  new MutationObserver(scan).observe(d.body,{childList:true,subtree:true});scan()}
 const origTheme=window.themeFrame;
-window.themeFrame=function(a){origTheme(a);const fr=document.getElementById('fr');if(!fr)return;let n=0;
+window.themeFrame=function(a){origTheme(a);if(a.own)return;const fr=document.getElementById('fr');if(!fr)return;let n=0;
  const put=()=>{try{const d=fr.contentDocument;if(!d||!d.head||String(d.location.href).indexOf('apps/')<0)return false;
   if(!d.getElementById('p6x-app')){const st=d.createElement('style');st.id='p6x-app';st.textContent=APPCSS;d.head.appendChild(st)}resWatch(d);return true}catch(e){return true}};
  const chk=()=>{try{const d=fr.contentDocument;if(d&&d.head&&!d.getElementById('p6x-app')&&String(d.location.href).indexOf('apps/')>=0)put()}catch(e){}};
