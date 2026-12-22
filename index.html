@@ -198,7 +198,7 @@ const APPS=[
  {id:'compoe',     name:'Comprehension Open-Ended',     what:'Read and write full answers',       file:'Comprehension_Open_Ended.html',       key:'p6_comp_oe_v1',              v:1},
  {id:'synth',      name:'Synthesis & Transformation',   what:'Rewrite sentences',                 file:'Synthesis_and_Transformation.html',   key:'p6_synth_transform_v1',      v:1},
  {id:'visual',     name:'Visual Text',                  what:'Read posters and notices',          file:'Visual_Text_Daily_Practice.html',     key:'vt_p6_visual_v1',            v:1},
- {id:'wordpower',  name:'Word Power',                   what:'Vocabulary builder',                file:'Word_Power_Vocabulary.html',          key:'p6_wordpower_v1',            v:10, max:448, own:1}
+ {id:'wordpower',  name:'Word Power',                   what:'Vocabulary builder',                file:'Word_Power_Vocabulary.html',          key:'p6_wordpower_v1',            v:12, max:484, own:1}
 ];
 const SYNC=APPS.concat([{id:'wb',name:'Workbook practice',key:'p6_hub_wb_v1',what:''},{id:'papers',name:'Past-year papers',key:'p6_hub_papers_v1',what:''},{id:'writing',name:'Writing practice',key:'p6_hub_writing_v1',what:''}]);
 const HUBKEY='p6_hub_v1',SESSKEY='p6_hub_session_v1',METAKEY='p6_hub_sync_v1';
@@ -1268,6 +1268,16 @@ async function wrAiMark(T,txt){
  for(const c of WRRUB[T.kind]){const x=j.marks[c.k];if(!x||isNaN(+x.mark))throw new Error('bad');marks[c.k]={mark:Math.max(0,Math.min(c.max,Math.round(+x.mark))),comment:String(x.comment||'').slice(0,400)}}
  const arr=(a,n)=>(Array.isArray(a)?a:[]).slice(0,n).map(s=>String(s).slice(0,300));
  return {src:'ai',marks,strengths:arr(j.strengths,3),fixes:arr(j.fixes,5),corr:(Array.isArray(j.corrections)?j.corrections:[]).slice(0,6).map(c=>({w:String(c.wrong||'').slice(0,120),r:String(c.right||'').slice(0,120),y:String(c.why||'').slice(0,80)})),improved:String(j.improved||'').slice(0,700)}}
+/* sentence building in Word Power (the app calls this through window.parent) */
+async function wpSentenceMark(p){
+ if(!CLOUD||!sess||offlineOnly)throw new Error('no-cloud');
+ await ensureToken();
+ const ac=new AbortController(),to=setTimeout(()=>ac.abort(),30000);let r;
+ try{r=await fetch(SB_URL+'/functions/v1/mark-writing',{method:'POST',signal:ac.signal,headers:{apikey:SB_KEY,Authorization:'Bearer '+sess.at,'Content-Type':'application/json'},body:JSON.stringify({kind:'sentence',word:String(p.word).slice(0,40),meaning:String(p.meaning).slice(0,200),situation:String(p.situation).slice(0,120),text:String(p.text).slice(0,300)})})}catch(e){throw new Error('offline')}finally{clearTimeout(to)}
+ if(r.status===429)throw new Error('limit');
+ if(!r.ok)throw new Error('http'+r.status);
+ const j=await r.json();if(!j||!Number.isInteger(j.stars))throw new Error('bad');
+ return {stars:Math.max(0,Math.min(3,j.stars)),good:String(j.good||'').slice(0,200),tip:String(j.tip||'').slice(0,200)}}
 /* ---- offline estimate (rules only; stricter caps, never top band) ---- */
 const WR_PAT=[[/\bi\b(?![’'])/g,'i','I','Write “I” as a capital letter'],[/\b(dont|cant|wont|didnt|isnt|wasnt|couldnt|wouldnt|doesnt|im|ive|youre|theyre|thats)\b/gi,null,null,'Add the apostrophe'],[/\b(should|could|would) of\b/gi,null,null,'Use “have”, not “of”'],[/\b(he|she|it) don'?t\b/gi,null,null,'Use “doesn’t” with he, she, it'],[/\bmore (better|bigger|faster|easier|happier)\b/gi,null,null,'Do not use “more” with -er words'],[/\b(\w+)\s+\1\b/gi,null,null,'A word is repeated'],[/\balot\b/gi,null,null,'Write “a lot” as two words'],[/\bthere (is|was) (many|some people|a lot of people)\b/gi,null,null,'Use “are/were” with many'],[/\bdidn'?t (went|saw|ate|took|came|did|got)\b/gi,null,null,'After “didn’t” use the base verb']];
 const WR_EMO=/\b(excited|nervous|afraid|scared|terrified|worried|anxious|proud|relieved|ashamed|guilty|sad|angry|furious|delighted|thrilled|disappointed|embarrassed|determined|panic|heart|trembl|shiver|sigh|gasp|grin|tears|frown)/gi;
