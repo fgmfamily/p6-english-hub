@@ -189,13 +189,15 @@ let VOICES=[];function loadV(){try{VOICES=speechSynthesis.getVoices()||[]}catch(
 try{loadV();speechSynthesis.onvoiceschanged=loadV}catch(e){}
 function glShow(h){let b=$("#glt");if(!b){b=document.createElement("div");b.id="glt";b.className="glt";document.body.appendChild(b)}b.innerHTML=h;b.style.display="block";clearTimeout(b._t);b._t=setTimeout(()=>{b.style.display="none"},14000)}
 document.addEventListener("click",e=>{if(!e.target.closest(".tw,.glt")){const b=$("#glt");if(b)b.style.display="none"}});
+function pickVoice(){const L=VOICES.filter(v=>/^en/i.test(v.lang));return L.find(v=>/^en[-_]GB/i.test(v.lang)&&v.localService)||L.find(v=>v.localService&&!/google/i.test(v.name))||L.find(v=>/^en[-_]GB/i.test(v.lang))||L[0]||null}
 function spk(t){
  if(!("speechSynthesis" in window)){glShow("🔇 This device or browser cannot play sound for words.");return}
- try{speechSynthesis.cancel();loadV();setTimeout(()=>{const u=new SpeechSynthesisUtterance(t),v=VOICES.find(v=>/^en[-_]GB/i.test(v.lang))||VOICES.find(v=>/^en/i.test(v.lang));
-  if(v){u.voice=v;u.lang=v.lang}else u.lang="en-GB";u.rate=.85;u.volume=1;
-  u.onerror=ev=>glShow("🔇 The sound did not play. Check the volume, and that the device has a text-to-speech voice installed.");
-  speechSynthesis.resume();speechSynthesis.speak(u);
-  setTimeout(()=>{if(!speechSynthesis.speaking&&!speechSynthesis.pending&&!VOICES.length)glShow("🔇 No speaking voice was found on this device.")},900)},90)}catch(e){glShow("🔇 The sound did not play on this device.")}}
+ const go=(mode)=>{try{const u=new SpeechSynthesisUtterance(t);u.rate=.85;u.volume=1;
+  if(mode===0){const v=pickVoice();if(v){u.voice=v;u.lang=v.lang}else u.lang="en-GB"}else if(mode===1){u.lang="en-US"}
+  u.onerror=ev=>{const c=ev&&ev.error;if(c==="interrupted"||c==="canceled")return;if(mode<2)setTimeout(()=>{try{speechSynthesis.cancel()}catch(e){}go(mode+1)},60);else glShow("🔇 The sound did not play ("+esc(c||"unknown")+"). Check the volume, and that the device has a text-to-speech voice installed.")};
+  speechSynthesis.resume();speechSynthesis.speak(u)}catch(e){glShow("🔇 The sound did not play on this device.")}};
+ try{speechSynthesis.cancel();loadV()}catch(e){}
+ setTimeout(()=>go(0),120)}
 const sb=t=>'<button class="spk" data-t="'+esc(t)+'" aria-label="Hear it">🔊</button>';
 /* ---------- study screen ---------- */
 let S=null;
