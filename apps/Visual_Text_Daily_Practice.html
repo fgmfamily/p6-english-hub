@@ -259,7 +259,7 @@ function buildTexts(ex){var e=ID[ex];$('#texts').innerHTML='<div class="rchip" i
 function xt(){return S.set.xt||1}
 function needMs(ex){var m=Math.min(150,Math.max(50,Math.round(ID[ex].w/1.5)));if(S.sess.mode==='revisit')m=Math.round(m/2);return Math.round(m*xt())*1000}
 function reMsNeed(ex){return Math.max(20000,Math.round(needMs(ex)*.4))}
-function qLock(q){return Math.max(6,Math.round(words(q.q)/1.5*xt()))*1000}
+function qLock(q){return Math.max(3,Math.round(words(q.q)/3*xt()))*1000}
 function loadItem(){var s=S.sess,it=curItem(),ex=ID[it.ex];
  if(!s.res[s.i])s.res[s.i]={ex:it.ex,qi:it.qi,skill:ex.q[it.qi].s,tries:0,wrong:[],pf:0,ms:0,fast:0,conf:null,first:null,solved:false,done:false,score:0};
  if(V.ex!==it.ex){V.ex=it.ex;buildTexts(it.ex)}
@@ -310,7 +310,7 @@ function updRead(){if(V.phase!=='read'&&V.phase!=='reread')return;var rr=V.phase
  set('#l2',rr?'🧠 Think about what each text is telling you':'⬇ Scroll to the end of Text 2: '+(V.endSeen?'<b>✔ done</b>':'<b>not yet</b>'));
  set('#rchip',ok?(rr?'✅ Question unlocked':'✅ You may start the second read'):'⏱ '+(cur>=need?'':sec+'s · ')+(rr?'read again':(V.endSeen?'end reached':'scroll down')));
  var bt=$('#rbtn');if(bt){bt.disabled=!ok;bt.textContent=rr?'I have read both texts again → show the question':'I have read both texts → read them once more'}}
-function submitAns(conf){var q=curQ(),res=curRes(),need=Math.max(10,Math.round(words(q.q+' '+q.o.join(' '))/2*xt()))*1000;
+function submitAns(conf){var q=curQ(),res=curRes(),need=Math.max(5,Math.round(words(q.q+' '+q.o.join(' '))/4*xt()))*1000;
  if(V.sel===null)return;
  if(V.qMs<need){res.fast++;S.sess.fast++;newOrder();V.qMs=0;sfx('bad');var qp=$('#qpanel');qp.classList.remove('shake');void qp.offsetWidth;qp.classList.add('shake');toast('⚠️ Too fast! Read the question and check the text. Options re-jumbled, answer not counted.',3800);renderQ();save();return}
  var chosen=V.order[V.sel];res.tries++;res.ms+=V.qMs;V.qMs=0;if(res.conf===null)res.conf=conf;if(res.first===null)res.first=(chosen===q.a)?1:0;
