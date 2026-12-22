@@ -259,7 +259,7 @@ const norm=s=>s.toLowerCase().replace(/^(a|an|the)\s+/,"").replace(/[^a-z]/g,"")
 const isTyped=q=>S.kind!=="ex"&&!S.inRedo&&q.w&&ST.box[q.id]&&ST.box[q.id].b>=1;
 const letters=s=>s.toLowerCase().replace(/[^a-z]/g,"");
 const mask=(c,w)=>c.replace(new RegExp(w.replace(/[^A-Za-z]+/g,"[ -]?")+"(s|es|ed|ing)?","gi"),"_____");
-function spellMode(q){const b=ST.box[q.id],n=letters(q.w).length;if(S.kind!=="ex"||(b&&b.b>=2))return"type";const k=S.i%3;return k===0?(n<=12?"tiles":"gap"):k===1?"gap":"type"}
+function spellMode(q){return"type"}
 function gapped(w){let k=0;return w.split("").map((c,i)=>{if(!/[A-Za-z]/.test(c))return c===" "?"  ":c;k++;return i===0||k%3===0?c:"_"}).join(" ")}
 function startSpell(){const seen=new Set(),L=[];Object.keys(S.res).map(Number).forEach(id=>{const q=Q[id];if(q.w&&!seen.has(letters(q.w))){seen.add(letters(q.w));L.push(id)}});
  if(!L.length)return false;S.phase="spell";S.list=shuffle(L);S.i=0;S.redo=[];S.inRedo=false;S.order=null;S.sel=null;return true}
@@ -288,7 +288,7 @@ function renderQ(){
   if(mode==="gap")h+='<p class="gapw">'+esc(gapped(q.w))+"</p>";
   h+='<input class="wti" id="ti" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Spell the word here" value="'+esc(S.typed)+'"'+(done?" disabled":"")+">";
   if(S.hinted&&!done)h+='<p class="psub" style="margin:8px 0 0">💡 It starts with “'+esc(q.w.slice(0,2))+'” and has '+letters(q.w).length+" letters.</p>";
-  if(!done)h+='<div class="row"><button class="go" id="chk">Check ✔</button><button class="sec2" id="hint">💡 Hint</button></div>';
+  if(!done)h+='<div class="row"><button class="go" id="chk">Check ✔</button></div>';
   else h+=spellFb(q)+nextBtn()}
  else if(q.ord){
   const L=q.ord.length;h+='<div class="wslots">';
