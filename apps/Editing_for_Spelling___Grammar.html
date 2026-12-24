@@ -57,6 +57,12 @@ ul.tips{font-family:system-ui;font-size:15px;padding-left:20px}
 <main id="app"></main>
 <div id="layer"></div>
 
+<script>/* attempt log for Records: copy older history once */
+(function(){try{var K='p6edit_v1',o=JSON.parse(localStorage.getItem(K));if(!o||typeof o!=='object'||Array.isArray(o.hlog))return;
+var day=function(t){var d=new Date(t);return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2)},vals=function(x){return Object.keys(x||{}).map(function(k){return[k,x[k]]})},L=[];
+var lg=Array.isArray(o.log)?o.log:((o.days||[]).length===1?vals(o.ex).map(function(a){return{d:o.days[0],i:+a[0],pct:(a[1].last||0)*10}}):[]);
+lg.forEach(function(l){L.push({d:l.d,what:'Exercise '+(l.i+1),s:l.pct/10,m:10})});
+o.hlog=L.filter(function(e){return e.d});localStorage.setItem(K,JSON.stringify(o))}catch(e){}})();</script>
 <script>
 /* ===== EXERCISE BANK =====
    Marker format: [[wrong|right|S or G|reason]]   (S = spelling, G = grammar)
@@ -411,6 +417,7 @@ function finish(){const c=cur;c.fin=true;clearInterval(tick);clearInterval(tmr);
  const e=S.ex[c.i]||{best:0,tries:0};e.best=Math.max(e.best,marks);e.tries++;e.last=marks;e.secs=secs;S.ex[c.i]=e;
  if(!S.days.includes(today()))S.days.push(today());
  S.log.push({d:today(),i:c.i,pct:marks*10,secs});
+ S.hlog=(S.hlog||[]).concat({d:today(),what:'Exercise '+(c.i+1),s:marks,m:10}).slice(-2000);
  c.qs.forEach((q,k)=>{if(!(q.first&&!q.hint)){S.stat[q.c]=(S.stat[q.c]||0)+1;
   if(!S.mist.some(m=>m.w===q.w&&m.r===q.r))S.mist.push({w:q.w,r:q.r,y:q.y,ctx:c.ctxs[k],ok:0});}});
  save();header();
@@ -429,7 +436,7 @@ let rv=null;
 function review(){if(!S.mist.length){toast('No mistakes saved yet. Complete an exercise first!');return;}
  rv={list:shuffle(S.mist).slice(0,5),k:0,att:0,good:0};drawRv();}
 function drawRv(){const m=rv.list[rv.k];
- if(!m){save();$('#app').innerHTML=`<div class="card ui" style="text-align:center"><h2>Review done</h2><p>${rv.good} / ${rv.list.length} correct this round.</p><p style="color:#5f6f80">A word leaves your Mistake Bank after you get it right twice.</p><button onclick="home()">Home</button></div>`;return;}
+ if(!m){if(!rv.logged){rv.logged=true;S.hlog=(S.hlog||[]).concat({d:today(),what:'Mistake review',s:rv.good,m:rv.list.length}).slice(-2000);}save();$('#app').innerHTML=`<div class="card ui" style="text-align:center"><h2>Review done</h2><p>${rv.good} / ${rv.list.length} correct this round.</p><p style="color:#5f6f80">A word leaves your Mistake Bank after you get it right twice.</p><button onclick="home()">Home</button></div>`;return;}
  $('#app').innerHTML=`<div class="card ui"><b>Mistake Review · ${rv.k+1} of ${rv.list.length}</b><p style="font-family:Georgia,serif;font-size:19px;line-height:1.8;user-select:none">${esc(m.ctx).replace(esc(m.w),'<u class="ul">'+esc(m.w)+'</u>')}</p>
  <div class="q"><input id="rin" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" placeholder="Type the correct word" onpaste="return false"><button onclick="rvCheck()">Check</button><div class="msg" id="rm"></div></div><button class="sec" onclick="home()">Exit</button></div>`;
  $('#rin').addEventListener('keydown',e=>{if(e.key==='Enter')rvCheck();});}

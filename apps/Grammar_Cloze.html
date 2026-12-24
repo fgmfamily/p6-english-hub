@@ -88,6 +88,11 @@ summary{cursor:pointer;font-weight:600}
 <noscript>This app needs JavaScript. Please open it in Chrome or Safari.</noscript>
 <div id="app"></div>
 <div id="toast"></div>
+<script>/* attempt log for Records: copy older history once */
+(function(){try{var K='gc6_v2',o=JSON.parse(localStorage.getItem(K));if(!o||typeof o!=='object'||Array.isArray(o.hlog))return;
+var day=function(t){var d=new Date(t);return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2)},vals=function(x){return Object.keys(x||{}).map(function(k){return[k,x[k]]})},L=[];
+(o.log||[]).forEach(function(l){L.push({d:day(l.ts),what:'Exercise '+(l.i+1),s:l.total,m:20})});
+o.hlog=L.filter(function(e){return e.d});localStorage.setItem(K,JSON.stringify(o))}catch(e){}})();</script>
 <script>
 (function(){
 'use strict';
@@ -426,7 +431,8 @@ function finish(){
   else if(R.pts[n]===1) s++; else m++;
  }
  var first=(S.days[today()]||0)===0,fw=a+h;
- var stars=starsOf(total),eff=100-Math.min(45,15*R.tooFast)-Math.min(30,10*R.away);if(eff<0)eff=0;
+ S.hlog=(S.hlog||[]).concat({d:today(),what:'Exercise '+(R.i+1),s:total,m:20}).slice(-2000);
+  var stars=starsOf(total),eff=100-Math.min(45,15*R.tooFast)-Math.min(30,10*R.away);if(eff<0)eff=0;
  var label=eff>=85?'Excellent effort':(eff>=60?'Good effort':'Rushed. Slow down next time.');
  var days=stars===3?14:(stars===2?4:2),due=Date.now()+days*864e5;
  var old=S.ex[R.i]||{tries:0,best:0,stars:0};

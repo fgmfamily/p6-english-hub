@@ -53,6 +53,11 @@ ul.pts{margin:6px 0 0 18px;padding:0}
 <header><h1>📖 P6 English · Comprehension Open Ended</h1>
 <div><button id="bTheme">🌙 / ☀️</button> <button id="bHome">🏠 Home</button></div></header>
 <main id="app"></main>
+<script>/* attempt log for Records: copy older history once */
+(function(){try{var K='p6_comp_oe_v1',o=JSON.parse(localStorage.getItem(K));if(!o||typeof o!=='object'||Array.isArray(o.hlog))return;
+var day=function(t){var d=new Date(t);return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2)},vals=function(x){return Object.keys(x||{}).map(function(k){return[k,x[k]]})},L=[];
+vals(o.done).forEach(function(a){var e=a[1];L.push({d:e.date,what:'Exercise '+(+a[0]+1),s:e.score,m:e.total})});
+o.hlog=L.filter(function(e){return e.d});localStorage.setItem(K,JSON.stringify(o))}catch(e){}})();</script>
 <script>
 const E=(t,p,q)=>({t,p,q});
 const W=(m,q,k,a,s)=>["w",m,q,k,a,s];
@@ -841,6 +846,7 @@ function check(k){const o=cur.qs.find(x=>x.k===k);if(!o||o.done||cur.lock)return
 function finish(){cancelT();const secs=Math.round((Date.now()-cur.t0)/1000);
   const total=cur.qs.reduce((a,o)=>a+o.q[1],0),score=cur.qs.reduce((a,o)=>a+o.earned,0);
   const missed=cur.qs.filter(o=>o.earned<o.q[1]).map(o=>o.k);
+  S.hlog=(S.hlog||[]).concat({d:new Date().toLocaleDateString("en-CA"),what:'Exercise '+(cur.i+1)+(cur.retry?' (retry of missed)':''),s:score,m:total}).slice(-2000);
   let h=`<div class="card"><h2 style="margin-top:0">Results: ${esc(cur.ex.t)}</h2><p style="font-size:22px"><b>${score}/${total}</b> · time ${Math.floor(secs/60)}m ${secs%60}s${cur.away?` · left the screen ${cur.away} time(s)`:""}</p>`;
   if(!cur.retry){
     const rushed=secs<240;

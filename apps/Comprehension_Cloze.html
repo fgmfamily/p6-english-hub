@@ -45,6 +45,11 @@ input[type=password],input[type=text],textarea{font:inherit;padding:8px;border:1
 </head>
 <body>
 <div id="app"></div>
+<script>/* attempt log for Records: copy older history once */
+(function(){try{var K='p6_comprehension_cloze_v2',o=JSON.parse(localStorage.getItem(K));if(!o||typeof o!=='object'||Array.isArray(o.hlog))return;
+var day=function(t){var d=new Date(t);return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2)},vals=function(x){return Object.keys(x||{}).map(function(k){return[k,x[k]]})},L=[];
+(o.log||[]).forEach(function(l){var n=l.e!==undefined?l.e:l.ex;L.push({d:l.date,what:n!==undefined?'Exercise '+(+n+1):'Exercise',s:l.first,m:15})});
+o.hlog=L.filter(function(e){return e.d});localStorage.setItem(K,JSON.stringify(o))}catch(e){}})();</script>
 <script>
 "use strict";
 /* ===== DATA =====
@@ -225,6 +230,7 @@ function afterContinue(){
 function finishEx(){
   const e=S.e,first=S.B.filter(b=>b.st==="ok1").length,help=S.B.filter(b=>b.st==="ok2").length;
   const stars=first>=14?3:first>=11?2:first>=8?1:0,secs=Math.round((Date.now()-S.t0)/1000);
+  ST.hlog=(ST.hlog||[]).concat({d:todayStr(),what:'Exercise '+(e+1),s:first,m:15}).slice(-2000);
   const prev=ST.done[e];
   ST.done[e]={score:first,stars,date:todayStr(),secs,rushed:S.rushed,best:Math.max(first,prev?prev.score:0)};
   if(prev&&prev.stars>stars)ST.done[e].stars=prev.stars,ST.done[e].score=prev.score;
@@ -264,6 +270,7 @@ function newQ(){ // fresh shuffled choices for the current review question
 }
 function drawReview(){
   if(R.i>=R.items.length){
+    if(!R.logged){R.logged=true;ST.hlog=(ST.hlog||[]).concat({d:todayStr(),what:'Smart Review',s:R.ok,m:R.items.length}).slice(-2000);save()}
     $("#app").innerHTML=`<h1>🔁 Smart Review done</h1><div class="card"><p>${R.ok}/${R.items.length} correct.</p><p class="small">A blank leaves your review list after you get it right twice in a row. ${ST.bank.length} left.</p><button class="pri" data-act="home">Home</button></div>`;return}
   const it=R.items[R.i],q=EX[it.e].q[it.q];
   $("#app").innerHTML=`<div class="row"><button data-act="home">← Home</button><span class="sp"></span><span class="pill">${R.i+1} / ${R.items.length}</span></div>

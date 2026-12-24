@@ -201,6 +201,8 @@ async function autoMark(){if(AM||navigator.onLine===false)return;AM=true;
   for(const k of Object.keys(pwStore())){const o=pwStore()[k];if(o.st!==null)continue;const i=k.indexOf("|"),c=pwAll().find(x=>x[0]===k.slice(i+1));if(!c)continue;const r=await askMarker({stage:k.slice(0,i),word:c[0],meaning:c[1],starter:c[4],text:o.s});pwKeep(k,o.s,r.stars);save()}}
  catch(e){}AM=false}
 window.addEventListener("online",autoMark);
+/* every graded piece of work goes into the log that Records reads */
+function logIt(what,s,m){if(m)ST.hlog=(ST.hlog||[]).filter(e=>!(e.what===what&&!e.m));ST.hlog=(ST.hlog||[]).concat({d:today(),what,s,m}).slice(-2000)}
 function toast(m){const t=document.createElement("div");t.className="toast";t.textContent=m;document.body.appendChild(t);setTimeout(()=>t.remove(),3500)}
 function streakTouch(){const t=today();if(ST.streak.last===t)return;ST.streak.n=ST.streak.last===addDays(-1)?ST.streak.n+1:1;ST.streak.last=t}
 function bump(id,ok){const t=today(),b=ST.box[id];
@@ -380,7 +382,7 @@ function finish(){
  S.finished=true;const ids=Object.keys(S.res).map(Number);let marks=0;
  ids.forEach(id=>{const q=Q[id],m=S.res[id];marks+=m;const s=ST.stats[q.topic]=ST.stats[q.topic]||{ok:0,n:0};s.n++;if(m===1)s.ok++;bump(id,m===1)});
  if(S.kind==="rev"){ids.forEach(id=>siblings(id,S.res[id]===1));tday().rev=true;if(ids.length)ST.revlog=(ST.revlog||[]).concat({d:today(),pct:Math.round(marks/ids.length*100)}).slice(-60)}
- wrongSync();streakTouch();
+ logIt(ttl(),marks,ids.length);wrongSync();streakTouch();
  if(S.kind==="ex"){const ex=S.ex;ST.aband[ex]=Math.max(0,(ST.aband[ex]||0)-1);const prev=ST.done[ex];
   ST.done[ex]={best:Math.max(prev?prev.best:0,marks),last:marks,date:today(),n:(prev?prev.n:0)+1,max:ids.length};if(!prev)ST.lastNew=today();ST.total+=marks}
  else{ST.revDate=today();ST.total+=marks}
@@ -457,7 +459,7 @@ async function askMarker(p){let h=null;try{if(window.parent!==window&&typeof win
  if(!h)throw new Error("no-cloud");return await h.wpSentenceMark(p)}
 const whyNot=m=>m==="limit"?"Today's marking limit is reached.":m==="offline"?"No internet connection.":m==="no-cloud"?"You are not signed in to the hub.":"The marker is not available right now.";
 const stars3=n=>"★".repeat(n)+"☆".repeat(3-n);
-function keepBest(w,text,n){const S0=sentStore(),old=S0[w],was=old&&old.st!==null?old.st:0;
+function keepBest(w,text,n){logIt('Sentence: '+w,n,3);const S0=sentStore(),old=S0[w],was=old&&old.st!==null?old.st:0;
  if(!old||old.st===null||n>=old.st)S0[w]={s:text,st:n,d:today()};
  if(n>was)ST.total+=n-was}
 function sentMenu(){
@@ -490,7 +492,7 @@ function sentCard(){
   const b=$("#smk"),nx=$("#snx");b.disabled=nx.disabled=true;tx.readOnly=true;b.textContent="Marking…";
   try{const out=await askMarker({word:w,meaning:VOC[w],situation:me.sits[me.i],text});keepBest(w,text,out.stars);streakTouch();save();
    if(SB!==me||!tx.isConnected)return;me.res=out;me.tries++;me.last=text;sentCard()}
-  catch(e){const old=sentStore()[w];if(!old)sentStore()[w]={s:text,st:null,d:today()};save();
+  catch(e){const old=sentStore()[w];if(!old){sentStore()[w]={s:text,st:null,d:today()};logIt('Sentence: '+w,0,0)}save();
    if(SB!==me||!tx.isConnected)return;b.disabled=nx.disabled=false;tx.readOnly=false;b.textContent="Try again";nx.textContent=me.i+1<me.words.length?"Next word →":"Finish";
    box.innerHTML='<div class="fb no"><b class="h">Not marked yet.</b><br>'+esc(whyNot(e.message))+(old?"":" Your sentence is saved. It will be marked automatically.")+"</div>"}}}
 function sentEnd(){if(Object.values(sentStore()).some(o=>o.d===today()))tday().wr=true;save();chrome("Well done",true);const n=SB.words.length*3;
@@ -527,7 +529,7 @@ function pwCheck(t,j){const f=[],n=wordCount(t),p=j.c[0];
   if(!/^\s*["“'‘]?[A-Z]/.test(t))f.push("Start with a capital letter.")}
  if(!/[.!?]["”'’]?\s*$/.test(t))f.push("End with a full stop, question mark or exclamation mark.");
  return f}
-function pwKeep(k,text,n){const S0=pwStore(),old=S0[k],was=old&&old.st!==null?old.st:0;
+function pwKeep(k,text,n){logIt('Proverb writing: '+k.slice(k.indexOf('|')+1),n,3);const S0=pwStore(),old=S0[k],was=old&&old.st!==null?old.st:0;
  if(!old||old.st===null||n>=old.st)S0[k]={s:text,st:n,d:today()};if(n>was)ST.total+=n-was}
 function pwCard(){
  const me=PW,j=me.jobs[me.i],c=j.c,r=me.res,fin=j.stage==="finish";chrome("Writing "+(me.i+1)+" of "+me.jobs.length,true);
@@ -549,10 +551,14 @@ function pwCard(){
   const b=$("#smk"),nx=$("#snx");b.disabled=nx.disabled=true;tx.readOnly=true;b.textContent="Marking…";
   try{const out=await askMarker({stage:j.stage,word:c[0],meaning:c[1],starter:c[4],text});pwKeep(k,text,out.stars);streakTouch();save();
    if(PW!==me||!tx.isConnected)return;me.res=out;me.tries++;me.last=text;pwCard()}
-  catch(e){const old=pwStore()[k];if(!old)pwStore()[k]={s:text,st:null,d:today()};save();
+  catch(e){const old=pwStore()[k];if(!old){pwStore()[k]={s:text,st:null,d:today()};logIt('Proverb writing: '+k.slice(k.indexOf('|')+1),0,0)}save();
    if(PW!==me||!tx.isConnected)return;b.disabled=nx.disabled=false;tx.readOnly=false;b.textContent="Try again";nx.textContent=me.i+1<me.jobs.length?"Next →":"Finish";
    box.innerHTML='<div class="fb no"><b class="h">Not marked yet.</b><br>'+esc(whyNot(e.message))+(old?"":" Your writing is saved. It will be marked automatically.")+"</div>"}}}
 $("#hb").onclick=()=>{S=null;SB=null;PW=null;home()};
 try{if(window.self!==window.top)$("#hb").textContent="← Menu"}catch(e){}
-load();save();home();setTimeout(autoMark,4000);
+load();
+if(!Array.isArray(ST.hlog)){ST.hlog=[];Object.keys(ST.done).forEach(k=>{const e=ST.done[k];if(DATA.ex[k]&&e.date)ST.hlog.push({d:e.date,what:DATA.ex[k].t,s:e.last,m:e.max||10})});
+ (ST.revlog||[]).forEach(l=>ST.hlog.push({d:l.d,what:"Daily Revision",s:l.pct,m:100}));
+ [["Sentence: ",ST.sent,k=>k],["Proverb writing: ",ST.pw,k=>k.slice(k.indexOf("|")+1)]].forEach(([p,o,n])=>Object.keys(o||{}).forEach(k=>{const e=o[k];ST.hlog.push({d:e.d,what:p+n(k),s:e.st||0,m:e.st===null?0:3})}))}
+save();home();setTimeout(autoMark,4000);
 </script></body></html>
