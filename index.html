@@ -193,12 +193,12 @@ const APPS=[
  {id:'vocabcloze', name:'Vocabulary Cloze',             what:'Fill the blank in a passage',       file:'Vocabulary_Cloze.html',               key:'p6vc_v2',                    v:1},
  {id:'grammcq',    name:'Grammar MCQ',                  what:'Grammar choose the best answer',    file:'ADAM_P6_English_Grammar_MCQ.html',    key:'p6_grammar_daily_v2',        v:1},
  {id:'gramcloze',  name:'Grammar Cloze',                what:'Fill the blank with grammar words', file:'Grammar_Cloze.html',                  key:'gc6_v2',                     v:2},
- {id:'editing',    name:'Editing (Spelling & Grammar)', what:'Find and fix the mistakes',         file:'Editing_for_Spelling___Grammar.html', key:'p6edit_v1',                  v:2},
+ {id:'editing',    name:'Editing (Spelling & Grammar)', what:'Find and fix the mistakes',         file:'Editing_for_Spelling___Grammar.html', key:'p6edit_v1',                  v:3},
  {id:'compcloze',  name:'Comprehension Cloze',          what:'Fill the blanks in a story',        file:'Comprehension_Cloze.html',            key:'p6_comprehension_cloze_v2',  v:1},
  {id:'compoe',     name:'Comprehension Open-Ended',     what:'Read and write full answers',       file:'Comprehension_Open_Ended.html',       key:'p6_comp_oe_v1',              v:1},
  {id:'synth',      name:'Synthesis & Transformation',   what:'Rewrite sentences',                 file:'Synthesis_and_Transformation.html',   key:'p6_synth_transform_v1',      v:1},
  {id:'visual',     name:'Visual Text',                  what:'Read posters and notices',          file:'Visual_Text_Daily_Practice.html',     key:'vt_p6_visual_v1',            v:1},
- {id:'wordpower',  name:'Word Power',                   what:'Vocabulary builder',                file:'Word_Power_Vocabulary.html',          key:'p6_wordpower_v1',            v:18, max:650, own:1}
+ {id:'wordpower',  name:'Word Power',                   what:'Vocabulary builder',                file:'Word_Power_Vocabulary.html',          key:'p6_wordpower_v1',            v:19, max:650, own:1}
 ];
 const SYNC=APPS.concat([{id:'wb',name:'Workbook practice',key:'p6_hub_wb_v1',what:''},{id:'papers',name:'Past-year papers',key:'p6_hub_papers_v1',what:''},{id:'writing',name:'Writing practice',key:'p6_hub_writing_v1',what:''}]);
 const HUBKEY='p6_hub_v1',SESSKEY='p6_hub_session_v1',METAKEY='p6_hub_sync_v1';
@@ -262,7 +262,7 @@ const AD={
  gramcloze(o,r){const ex=obj(o,'ex');Object.keys(ex).forEach(k=>{const e=ex[k]||{};putEx(r,idx(k,1),num(e.best)*5,e.stars,e.due)});
   arr(o,'log').forEach(l=>{sessPush(r,dOf(l.ts),num(l.total)*5,num(l.tf)>0,num(l.aw)>0)});
   const dd=obj(o,'days');Object.keys(dd).forEach(d=>day(r,dOf(d),num(dd[d])));skillsFrom(r,obj(o,'cat'),GCAT,'ok','n')},
- editing(o,r){const ex=obj(o,'ex');Object.keys(ex).forEach(k=>{const e=ex[k]||{};putEx(r,idx(k,1),num(e.best)*10,0,null)});
+ editing(o,r){const ex=obj(o,'ex');const lg=Array.isArray(o.log)?arr(o,'log'):((o.days||[]).length===1?Object.values(ex).map(e=>({d:o.days[0],pct:num(e.last)*10})):[]);lg.forEach(l=>{sessPush(r,dOf(l.d),num(l.pct),false,false);day(r,dOf(l.d),0)});Object.keys(ex).forEach(k=>{const e=ex[k]||{};putEx(r,idx(k,1),num(e.best)*10,0,null)});
   (Array.isArray(o.days)?o.days:[]).forEach(d=>day(r,dOf(d),1));const st=obj(o,'stat');
   if(num(st.S)||num(st.G))r.notes.push('Mistakes missed so far: '+num(st.S)+' spelling, '+num(st.G)+' grammar'+(num(st.S)>num(st.G)?' (spelling needs more care)':(num(st.G)>num(st.S)?' (grammar needs more care)':'')))},
  compcloze(o,r){const dn=obj(o,'done'),keys=Object.keys(dn),b=keys.indexOf('0')>=0?1:0;
@@ -277,7 +277,7 @@ const AD={
   const d2=r.sess.slice().sort((a,c)=>String(a.d).localeCompare(String(c.d)));r.sess=d2;skillsFrom(r,obj(o,'stats'),SYN,'ok','n');day(r,dOf(obj(o,'streak').last),0)},
  wordpower(o,r){const dn=obj(o,'done');Object.keys(dn).forEach(k=>{const e=dn[k]||{},mx=num(e.max)||10;putEx(r,idx(k,1),num(e.best)/mx*100,0,null);day(r,dOf(e.date),1);sessPush(r,dOf(e.date),num(e.last)/mx*100,false,false)});
   r.sess=r.sess.slice().sort((a,c)=>String(a.d).localeCompare(String(c.d)));skillsFrom(r,obj(o,'stats'),{},'ok','n');day(r,dOf(obj(o,'streak').last),0);
-  const bx=obj(o,'box');Object.keys(bx).forEach(k=>{if(bx[k]&&isDue(bx[k].due))r.due++})},
+  const sm=obj(o,'sum');if(sm.d===todayStr()){r.due=num(sm.due);r.today=sm}else{const bx=obj(o,'box');r.due=Math.min(20,Object.keys(bx).filter(k=>bx[k]&&isDue(bx[k].due)).length)}},
  visual(o,r){const best=obj(o,'best'),hist=arr(o,'hist');Object.keys(best).forEach(k=>putEx(r,idx(k,0),num(best[k])/5*100,0,null));
   hist.forEach(h=>{sessPush(r,dOf(h.d),num(h.score)/(num(h.n)||5)*100,num(h.fast)>0,false);day(r,dOf(h.d),1)});aggVisual(r,hist);
   const mb=obj(o,'mb');Object.keys(mb).forEach(k=>{if(mb[k]&&isDue(mb[k].due))r.due++})}
@@ -474,6 +474,7 @@ function tileHtml(a,s){const t=todayStr(),cls=s.due?'tile due':(s.state==='new'?
  else{const wk=s.skills.filter(k=>k.n>=5).sort((x,y)=>x.pct-y.pct)[0];
   st=s.due?'<span class="wait">🔁 '+s.due+' to revise</span>':(s.dates.has(t)?'<span class="ok">✔ Done today</span>':(wk&&wk.pct<75?'<span class="mut">Focus: '+esc(wk.name)+'</span>':'<span class="mut">On track</span>'));
   nm=s.tried+'/'+mxOf(a)+(s.avg!==null?' · <b class="'+tone(s.avg)+'">'+s.avg+'%</b> '+(s.trend==='up'?'▲':(s.trend==='down'?'▼':'')):'')}
+ if(a.id==='wordpower'&&s.today){nm='';st=s.today.done>=s.today.of?'<span class="ok">✔ Done for today</span>':'<span class="wait">Today: '+s.today.done+' of '+s.today.of+' done</span>'}
  return '<div class="tile2"><a class="'+cls+'" href="#/app/'+a.id+'"><span class="ic">'+(APPIC[a.id]||'📚')+'</span><b>'+esc(a.name)+'</b><span class="sub">'+esc(a.what)+'</span><div class="nm">'+(nm||'&nbsp;')+'</div>'+bar(s.tried/mxOf(a)*100)+'<div class="stt">'+st+'</div></a>'+(s.state==='used'?'<a class="rep" href="#/report/'+a.id+'">📈 Report</a>':'')+'</div>'}
 function nextStep(sums){const R=tips(sums).filter(r=>r.id);
  if(R[0]){const a=APPS.find(x=>x.id===R[0].id);return {a,why:R[0].t}}
@@ -1700,11 +1701,28 @@ function nav(cur){return '<div id="p6x-nav">'+NAV.map(k=>'<a href="'+(k==='home'
 function title(k,sub,sm){return (k!=='home'?'<a class="p6x-back" href="#/">← Home</a>':'')+'<div class="p6x-title" style="--c:'+SEC[k][0]+'"><h1>'+SEC[k][1]+' '+({learn:'Learn',practise:'Practise',test:'Test Yourself',review:'Review & Fix',records:'Records',parent:'Parent',home:'Home'})[k]+'</h1><small>'+esc(firstName())+' · Level '+lvOf(xpOf(sm))+' · '+esc(sub||'')+'</small></div>'}
 function items(list,c){return '<div class="p6x-grid">'+list.map(i=>'<a class="p6x-item" style="--c:'+c+'" href="'+i[0]+'"><b>'+i[1]+'</b><small>'+i[2]+'</small></a>').join('')+'</div>'}
 /* ---------- screens ---------- */
+const doneCount=v=>{const t=todayStr();return v.sess.filter(e=>e.d===t).length};
+/* three jobs, chosen once a day so the list does not move about */
+function todayPlan(sm){const t=todayStr();let p=null;try{p=JSON.parse(g('p6x_plan'))}catch(e){}
+ if(!p||p.d!==t){const L=APPS.map((a,i)=>({a,v:sm[i]})).filter(x=>x.a.id!=='wordpower');
+  const low=x=>{const k=x.v.skills.filter(s=>s.n>=5).map(s=>s.pct);return k.length?Math.min(...k):(x.v.avg===null?101:x.v.avg)};
+  const weak=L.slice().sort((a,b)=>low(a)-low(b))[0];
+  const fresh=L.filter(x=>x!==weak).sort((a,b)=>doneCount(a.v)-doneCount(b.v)||a.v.tried-b.v.tried)[0];
+  p={d:t,weak:weak.a.id,fresh:fresh.a.id,base:{[weak.a.id]:doneCount(weak.v),[fresh.a.id]:doneCount(fresh.v)}};s('p6x_plan',JSON.stringify(p))}
+ const at=id=>APPS.findIndex(a=>a.id===id),wp=sm[at('wordpower')];
+ const did=id=>doneCount(sm[at(id)])>p.base[id];
+ const sk=sm[at(p.weak)].skills.filter(k=>k.n>=5).sort((a,b)=>a.pct-b.pct)[0];
+ return [{id:'wordpower',n:'Revise words',s:wp.due?wp.due+' words in Word Power':'Nothing to revise',done:!wp.due},
+  {id:p.weak,n:'Fix a weak skill',s:APPS[at(p.weak)].name+(sk?' · '+sk.name+' '+sk.pct+'%':''),done:did(p.weak)},
+  {id:p.fresh,n:'One new exercise',s:APPS[at(p.fresh)].name,done:did(p.fresh)}]}
+function todayCard(sm){const L=todayPlan(sm),n=L.filter(x=>x.done).length,cur=L.find(x=>!x.done);
+ return '<div class="card"><h2 style="font-family:Lexend,system-ui,sans-serif;margin-top:0">📅 Today · '+(cur?n+' of '+L.length+' done':'✅ Done for today')+'</h2>'+L.map((x,i)=>'<div style="display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid #e3e7f5"><b style="font-size:1.3rem;width:1.6em">'+(x.done?'✅':i+1)+'</b><div style="flex:1"><b>'+esc(x.n)+'</b><div class="mut">'+esc(x.s)+'</div></div>'+(x===cur?'<a class="btn" style="text-decoration:none;width:auto" href="#/app/'+x.id+'">▶ Start</a>':'')+'</div>').join('')+'</div>'}
 function sHome(sm){const n=nextStep(sm),N=sm.reduce((a,x)=>a+x.tried,0),due=sm.reduce((a,x)=>a+x.due,0),tc=todayCount(sm),goal=CFG.goal,pc=Math.min(1,tc/goal),x=xpOf(sm),lv=lvOf(x),R=2*Math.PI*46;
  const used=sm.some(v=>v.state==='used'),rec=!used?1:(due?4:2);
  const steps=[[1,'learn','📘','Learn','Read the workbook notes and strengths first.',N?'Notes ready':'Start here'],[2,'practise','✏️','Practise','Do daily exercises in all '+APPS.length+' apps.',N+' / '+TOTEX+' done'],[3,'test','⏱️','Test Yourself','Timed papers and writing mock.','Timed mock'],[4,'review','🔁','Review & Fix','Redo mistakes, then check Records.',due?due+' due':'All clear']];
- let o='<div class="p6x-hero"><div class="mas">🦉</div><div><h1>Hi, '+esc(firstName())+'! 👋</h1><div class="p6x-lv"><span class="p6x-pill">Level '+lv+'</span><span class="p6x-pill">⭐ '+x+' XP</span><span class="p6x-pill">🔥 '+hubStreak(sm)+' day streak</span></div><p>'+esc(n.why)+'</p><a class="p6x-go" href="#/app/'+n.a.id+'">▶ '+(used?'Continue':'Start')+': '+esc(n.a.name)+'</a></div>'+
+ let o='<div class="p6x-hero"><div class="mas">🦉</div><div><h1>Hi, '+esc(firstName())+'! 👋</h1><div class="p6x-lv"><span class="p6x-pill">Level '+lv+'</span><span class="p6x-pill">⭐ '+x+' XP</span><span class="p6x-pill">🔥 '+hubStreak(sm)+' day streak</span></div></div>'+
   '<div class="p6x-ring"><svg viewBox="0 0 110 110" width="110" height="110"><circle cx="55" cy="55" r="46" fill="none" stroke="rgba(255,255,255,.25)" stroke-width="10"/><circle cx="55" cy="55" r="46" fill="none" stroke="#facc15" stroke-width="10" stroke-linecap="round" stroke-dasharray="'+(R*pc)+' '+R+'" transform="rotate(-90 55 55)"/></svg><b>'+tc+'/'+goal+'</b><small>daily goal</small></div></div>';
+ o+=todayCard(sm);
  o+='<div class="p6x-steps">'+steps.map(t=>'<a class="p6x-step'+(t[0]===rec?' rec':'')+'" style="--c:'+SEC[t[1]][0]+'" href="#/'+t[1]+'">'+(t[0]===rec?'<span class="p6x-tag">⭐ Recommended today</span>':'')+'<span class="n">'+t[0]+'</span><div class="ic">'+t[2]+'</div><h3>'+t[3]+'</h3><p>'+t[4]+'</p><span class="p6x-chip">'+t[5]+'</span></a>').join('')+'</div>';
  o+='<h2 style="font-family:Lexend,system-ui,sans-serif">🏅 Badges</h2><div class="p6x-badges">'+badges(sm).map(b=>'<div class="p6x-badge'+(b[2]?'':' off')+'"><i>'+b[0]+'</i>'+b[1]+'</div>').join('')+'</div>';
  o+='<details class="p6x-d"><summary>💡 Tips</summary><ul>'+tips(sm).map(r=>'<li>'+r.i+' '+esc(r.t)+'</li>').join('')+'</ul></details>'+
