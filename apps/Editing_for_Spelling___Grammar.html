@@ -335,6 +335,8 @@ const TIPS=[
 const KEY='p6edit_v1';
 let S={ex:{},mist:[],days:[],stat:{S:0,G:0},rerolls:0,pin:'2468',timer:false,sec:[]};
 try{const t=localStorage.getItem(KEY);if(t)S=Object.assign(S,JSON.parse(t));}catch(e){}
+/* attempt log for the hub's records. Older work is added only when all of it was done on one day, so no date is guessed */
+if(!Array.isArray(S.log))S.log=S.days&&S.days.length===1?Object.keys(S.ex).map(k=>({d:S.days[0],i:+k,pct:(S.ex[k].last||0)*10})):[];
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
 
 /* ===== HELPERS ===== */
@@ -408,6 +410,7 @@ function finish(){const c=cur;c.fin=true;clearInterval(tick);clearInterval(tmr);
  const marks=c.qs.filter(q=>q.first&&!q.hint).length;const secs=Math.round((Date.now()-c.t0)/1000);
  const e=S.ex[c.i]||{best:0,tries:0};e.best=Math.max(e.best,marks);e.tries++;e.last=marks;e.secs=secs;S.ex[c.i]=e;
  if(!S.days.includes(today()))S.days.push(today());
+ S.log.push({d:today(),i:c.i,pct:marks*10,secs});
  c.qs.forEach((q,k)=>{if(!(q.first&&!q.hint)){S.stat[q.c]=(S.stat[q.c]||0)+1;
   if(!S.mist.some(m=>m.w===q.w&&m.r===q.r))S.mist.push({w:q.w,r:q.r,y:q.y,ctx:c.ctxs[k],ok:0});}});
  save();header();
@@ -458,7 +461,7 @@ function drawParent(sel){sel=sel||0;const ex=Object.entries(S.ex);const tot=ex.l
 function chPin(){const l=$('#layer');l.innerHTML=`<div class="ov"><div class="card ui"><h3 style="margin-top:0">New PIN (4–8 digits)</h3><input id="np" type="password" inputmode="numeric" maxlength="8" style="padding:10px;font-size:18px;width:100%;border:2px solid #dbe3ec;border-radius:10px"><div class="row" style="margin-top:10px"><button id="ps">Save</button><button class="sec" id="pc">Cancel</button></div></div></div>`;
  $('#pc').onclick=()=>l.innerHTML='';$('#ps').onclick=()=>{const v=$('#np').value;if(/^\d{4,8}$/.test(v)){S.pin=v;save();l.innerHTML='';toast('PIN changed');}else toast('Use 4 to 8 digits');};}
 function resetAll(){const l=$('#layer');l.innerHTML=`<div class="ov"><div class="card ui"><h3 style="margin-top:0">Reset all progress?</h3><p>This clears stars, streak, mistakes and reports. The PIN stays the same.</p><div class="row"><button id="ry" style="background:#c62828">Yes, reset</button><button class="sec" id="rn">Cancel</button></div></div></div>`;
- $('#rn').onclick=()=>l.innerHTML='';$('#ry').onclick=()=>{S.ex={};S.mist=[];S.days=[];S.stat={S:0,G:0};S.rerolls=0;save();l.innerHTML='';drawParent();};}
+ $('#rn').onclick=()=>l.innerHTML='';$('#ry').onclick=()=>{S.ex={};S.mist=[];S.days=[];S.log=[];S.stat={S:0,G:0};S.rerolls=0;save();l.innerHTML='';drawParent();};}
 
 home();
 </script>
