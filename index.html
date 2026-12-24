@@ -189,16 +189,16 @@ const SB_KEY='sb_publishable_UAMoyLD8M1T6pNeQd6QktQ_ho91XtgG';      /* the "anon
 
 /* file = file in the "apps" folder | key = the app's own save slot | v = raise by 1 after you replace the file */
 const APPS=[
- {id:'vocabmcq',   name:'Vocabulary MCQ',               what:'Synonyms, idioms, phrasal verbs',   file:'ADAM_P6_English_Vocabulary_MCQ.html', key:'p6_vocab_daily_v2',          v:1},
- {id:'vocabcloze', name:'Vocabulary Cloze',             what:'Fill the blank in a passage',       file:'Vocabulary_Cloze.html',               key:'p6vc_v2',                    v:1},
- {id:'grammcq',    name:'Grammar MCQ',                  what:'Grammar choose the best answer',    file:'ADAM_P6_English_Grammar_MCQ.html',    key:'p6_grammar_daily_v2',        v:1},
- {id:'gramcloze',  name:'Grammar Cloze',                what:'Fill the blank with grammar words', file:'Grammar_Cloze.html',                  key:'gc6_v2',                     v:2},
- {id:'editing',    name:'Editing (Spelling & Grammar)', what:'Find and fix the mistakes',         file:'Editing_for_Spelling___Grammar.html', key:'p6edit_v1',                  v:3},
- {id:'compcloze',  name:'Comprehension Cloze',          what:'Fill the blanks in a story',        file:'Comprehension_Cloze.html',            key:'p6_comprehension_cloze_v2',  v:1},
- {id:'compoe',     name:'Comprehension Open-Ended',     what:'Read and write full answers',       file:'Comprehension_Open_Ended.html',       key:'p6_comp_oe_v1',              v:1},
- {id:'synth',      name:'Synthesis & Transformation',   what:'Rewrite sentences',                 file:'Synthesis_and_Transformation.html',   key:'p6_synth_transform_v1',      v:1},
- {id:'visual',     name:'Visual Text',                  what:'Read posters and notices',          file:'Visual_Text_Daily_Practice.html',     key:'vt_p6_visual_v1',            v:1},
- {id:'wordpower',  name:'Word Power',                   what:'Vocabulary builder',                file:'Word_Power_Vocabulary.html',          key:'p6_wordpower_v1',            v:20, max:650, own:1}
+ {id:'vocabmcq',   name:'Vocabulary MCQ',               what:'Synonyms, idioms, phrasal verbs',   file:'ADAM_P6_English_Vocabulary_MCQ.html', key:'p6_vocab_daily_v2',          v:2},
+ {id:'vocabcloze', name:'Vocabulary Cloze',             what:'Fill the blank in a passage',       file:'Vocabulary_Cloze.html',               key:'p6vc_v2',                    v:2},
+ {id:'grammcq',    name:'Grammar MCQ',                  what:'Grammar choose the best answer',    file:'ADAM_P6_English_Grammar_MCQ.html',    key:'p6_grammar_daily_v2',        v:2},
+ {id:'gramcloze',  name:'Grammar Cloze',                what:'Fill the blank with grammar words', file:'Grammar_Cloze.html',                  key:'gc6_v2',                     v:3},
+ {id:'editing',    name:'Editing (Spelling & Grammar)', what:'Find and fix the mistakes',         file:'Editing_for_Spelling___Grammar.html', key:'p6edit_v1',                  v:4},
+ {id:'compcloze',  name:'Comprehension Cloze',          what:'Fill the blanks in a story',        file:'Comprehension_Cloze.html',            key:'p6_comprehension_cloze_v2',  v:2},
+ {id:'compoe',     name:'Comprehension Open-Ended',     what:'Read and write full answers',       file:'Comprehension_Open_Ended.html',       key:'p6_comp_oe_v1',              v:2},
+ {id:'synth',      name:'Synthesis & Transformation',   what:'Rewrite sentences',                 file:'Synthesis_and_Transformation.html',   key:'p6_synth_transform_v1',      v:2},
+ {id:'visual',     name:'Visual Text',                  what:'Read posters and notices',          file:'Visual_Text_Daily_Practice.html',     key:'vt_p6_visual_v1',            v:2},
+ {id:'wordpower',  name:'Word Power',                   what:'Vocabulary builder',                file:'Word_Power_Vocabulary.html',          key:'p6_wordpower_v1',            v:21, max:650, own:1}
 ];
 const SYNC=APPS.concat([{id:'wb',name:'Workbook practice',key:'p6_hub_wb_v1',what:''},{id:'papers',name:'Past-year papers',key:'p6_hub_papers_v1',what:''},{id:'writing',name:'Writing practice',key:'p6_hub_writing_v1',what:''}]);
 const HUBKEY='p6_hub_v1',SESSKEY='p6_hub_session_v1',METAKEY='p6_hub_sync_v1';
@@ -1764,16 +1764,25 @@ function sReview(sm){const weak=allSkills(sm).sort((a,b)=>a.pct-b.pct).slice(0,6
  const low=sm.map((v,i)=>[v,APPS[i]]).filter(x=>Object.keys(x[0].ex).some(k=>x[0].ex[k]<60));
  o+='<h2 style="font-family:Lexend,system-ui,sans-serif;margin-top:22px">♻️ Retry exercises under 60%</h2>'+(low.length?items(low.map(x=>['#/report/'+x[1].id,x[1].name,'Exercises: '+Object.keys(x[0].ex).filter(k=>x[0].ex[k]<60).join(', ')]),SEC.review[0]):'<p class="mut">None. Retrying keeps your original best score.</p>');
  return o}
-function attempts(sm){const L=[];sm.forEach((v,i)=>v.sess.forEach(e=>{if(e&&e.d!=null&&e.pct!=null)L.push({d:String(e.d).slice(0,10),app:APPS[i].name,pct:Math.round(e.pct)})}));return L.sort((a,b)=>a.d<b.d?-1:1)}
+/* Records: each app's full log (or, until that app is first opened, its old history), plus writing, papers and workbook */
+function attempts(sm){const L=[],add=(d,app,what,pct,score)=>{d=dOf(d);if(d)L.push({d,app,what,pct:pct===null?null:Math.round(clamp(pct)),score})};
+ APPS.forEach((a,i)=>{const o=jget(a.key,null);
+  if(o&&Array.isArray(o.hlog))arr(o,'hlog').forEach(e=>{const m=num(e.m);add(e.d,a.name,String(e.what||'Exercise'),m?num(e.s)/m*100:null,m?Math.round(num(e.s)*10)/10+' / '+m:'waiting')});
+  else sm[i].sess.forEach(e=>{if(e&&e.pct!=null)add(e.d,a.name,'Exercise',e.pct,'')})});
+ const wb=jget('p6_hub_wb_v1',{});arr(wb,'log').forEach(l=>add(l.d,'Workbook',String(l.id),num(l.pct),''));
+ Object.keys(obj(wb,'ex')).forEach(id=>{const e=wb.ex[id];if(e&&e.rushed&&!arr(wb,'log').some(l=>l.id===id))add(e.d,'Workbook',id+' (rushed, not counted)',null,'rushed')});
+ arr(jget('p6_hub_papers_v1',{}),'log').forEach(l=>add(l.d,'Past-year paper',l.id+' · '+(l.mode||''),num(l.pct),''));
+ arr(jget('p6_hub_writing_v1',{}),'log').forEach(l=>add(l.d,'Writing practice',l.id+' · '+(l.mode||''),num(l.pct),''));
+ return L.sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:0)}
 function sRecords(sm){const L=attempts(sm);let o=title('records','AL trend (indicative, not an official grade)',sm);
  if(!L.length)return o+'<div class="p6x-note">No attempts yet. Finish an exercise to see your trend.</div>';
- const by={};L.forEach(e=>(by[e.d]=by[e.d]||[]).push(e.pct));const D=Object.keys(by).sort().slice(-20),P=D.map(d=>by[d].reduce((a,b)=>a+b,0)/by[d].length);
+ const by={};L.filter(e=>e.pct!==null).forEach(e=>(by[e.d]=by[e.d]||[]).push(e.pct));const D=Object.keys(by).sort().slice(-20),P=D.map(d=>by[d].reduce((a,b)=>a+b,0)/by[d].length);
  const W=640,H=200,px=i=>30+(D.length<2?300:i*(W-50)/(D.length-1)),py=a=>20+(a-1)*(H-40)/7;
  const pts=P.map((p,i)=>px(i)+','+py(AL(p))).join(' ');
  o+='<div class="card"><h2 style="font-family:Lexend,system-ui,sans-serif">AL trend</h2><svg viewBox="0 0 '+W+' '+(H+10)+'" style="width:100%">'+[1,2,3,4,5,6,7,8].map(a=>'<line x1="30" x2="'+(W-10)+'" y1="'+py(a)+'" y2="'+py(a)+'" stroke="#e3e7f5"/><text x="4" y="'+(py(a)+4)+'" font-size="11" fill="#5b6784">AL'+a+'</text>').join('')+'<polyline points="'+pts+'" fill="none" stroke="'+SEC.records[0]+'" stroke-width="3"/>'+P.map((p,i)=>'<circle cx="'+px(i)+'" cy="'+py(AL(p))+'" r="5" fill="'+SEC.records[0]+'"><title>'+D[i]+': '+Math.round(p)+'% = AL'+AL(p)+'</title></circle>').join('')+'</svg><p class="mut">Indicative AL from your % (AL1 90+, AL2 85–89, AL3 80–84, AL4 75–79, AL5 65–74, AL6 45–64, AL7 20–44, AL8 below 20). Not an official grade.</p></div>';
  const weak=allSkills(sm).sort((a,b)=>a.pct-b.pct).slice(0,5);
  o+='<div class="card"><h2 style="font-family:Lexend,system-ui,sans-serif">Weak topics</h2>'+weak.map(w=>'<div class="p6x-bars" style="--c:#0d9488"><span>'+esc(w.name)+'<br><small>'+esc(w.app)+'</small></span><div><i style="width:'+w.pct+'%"></i></div><b>'+w.pct+'%</b></div>').join('')+'</div>';
- o+='<div class="card"><h2 style="font-family:Lexend,system-ui,sans-serif">All attempts</h2><div style="overflow-x:auto;max-height:420px"><table class="p6x-tb"><tr><th>Date</th><th>App</th><th>Score</th><th>Indicative AL</th></tr>'+L.slice().reverse().map(e=>'<tr><td>'+e.d+'</td><td>'+esc(e.app)+'</td><td>'+e.pct+'%</td><td>'+alTag(e.pct)+'</td></tr>').join('')+'</table></div></div>';return o}
+ o+='<div class="card"><h2 style="font-family:Lexend,system-ui,sans-serif">All attempts ('+L.length+')</h2><div style="overflow-x:auto;max-height:420px"><table class="p6x-tb"><tr><th>Date</th><th>App</th><th>What was done</th><th>Score</th><th>Indicative AL</th></tr>'+L.slice().reverse().map(e=>'<tr><td>'+e.d+'</td><td>'+esc(e.app)+'</td><td>'+esc(e.what)+'</td><td>'+(e.pct===null?esc(e.score):(e.score?esc(e.score)+' · ':'')+e.pct+'%')+'</td><td>'+(e.pct===null?'–':alTag(e.pct))+'</td></tr>').join('')+'</table></div></div>';return o}
 let p6xOk=false;
 window.p6xUnlock=function(){const h=hub();if(!h.pin){const a=prompt('Create a 4-digit parent PIN (parents only):');if(a&&/^\d{4}$/.test(a)){h.pin=pinHash(a);hubSave(h);p6xOk=true;homeView()}else if(a!==null)alert('Use exactly 4 digits.');return}
  const a=prompt('Parent PIN:');if(a===null)return;if(h.pin!==pinHash(a)){alert('Wrong PIN.');return}p6xOk=true;homeView()};
@@ -1781,7 +1790,7 @@ function sParent(sm){const days=daysSince(hub().lastBackup);
  if(!p6xOk)return title('parent','PIN-locked area',sm)+'<div class="card" style="text-align:center"><div style="font-size:3rem">🔒</div><p>'+(hub().pin?'Enter the parent PIN to open this area.':'No parent PIN yet. Create one now.')+'</p><button class="btn" onclick="p6xUnlock()">'+(hub().pin?'Unlock':'Create PIN')+'</button></div>'
  return title('parent','PIN-locked area',sm)+'<div class="p6x-note">• Free Supabase projects pause after about '+CFG.pauseDays+' days with no use<br>• Open the hub at least once a week, and keep a backup file</div>'+
  '<div class="card"><h2 style="font-family:Lexend,system-ui,sans-serif">Game time</h2><p>Daily limit: <b>'+gameCap()+' minutes</b></p><p><button class="btn" onclick="p6xCap()">Change limit</button></p></div><div class="card"><h2 style="font-family:Lexend,system-ui,sans-serif">Export</h2><p><button class="btn" onclick="p6xCsv()">⬇️ Export attempts (CSV)</button></p><p class="mut">JSON backup and restore are in the Parent report below.</p></div>'+parView(sm)}
-window.p6xCsv=function(){const sm=sumsAll(),rows=[['date','app','score_percent','indicative_AL_not_official']].concat(attempts(sm).map(e=>[e.d,e.app,e.pct,'AL'+AL(e.pct)]));
+window.p6xCsv=function(){const sm=sumsAll(),rows=[['date','app','what','score','score_percent','indicative_AL_not_official']].concat(attempts(sm).map(e=>[e.d,e.app,e.what,e.score,e.pct===null?'':e.pct,e.pct===null?'':'AL'+AL(e.pct)]));
  const csv=rows.map(r=>r.map(c=>'"'+String(c).replace(/"/g,'""')+'"').join(',')).join('\n'),a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='p6_attempts.csv';a.click()};
 window.p6xMenu=function(){const m=document.getElementById('p6x-menu');m&&m.classList.toggle('on')};
 window.p6xFs=function(d){setFs(fs+d);homeView()};
