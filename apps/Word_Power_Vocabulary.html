@@ -379,7 +379,7 @@ function next(){
 function finish(){
  S.finished=true;const ids=Object.keys(S.res).map(Number);let marks=0;
  ids.forEach(id=>{const q=Q[id],m=S.res[id];marks+=m;const s=ST.stats[q.topic]=ST.stats[q.topic]||{ok:0,n:0};s.n++;if(m===1)s.ok++;bump(id,m===1)});
- if(S.kind==="rev"){ids.forEach(id=>siblings(id,S.res[id]===1));tday().rev=true}
+ if(S.kind==="rev"){ids.forEach(id=>siblings(id,S.res[id]===1));tday().rev=true;if(ids.length)ST.revlog=(ST.revlog||[]).concat({d:today(),pct:Math.round(marks/ids.length*100)}).slice(-60)}
  wrongSync();streakTouch();
  if(S.kind==="ex"){const ex=S.ex;ST.aband[ex]=Math.max(0,(ST.aband[ex]||0)-1);const prev=ST.done[ex];
   ST.done[ex]={best:Math.max(prev?prev.best:0,marks),last:marks,date:today(),n:(prev?prev.n:0)+1,max:ids.length};if(!prev)ST.lastNew=today();ST.total+=marks}
