@@ -1826,7 +1826,7 @@ const APPCSS="@import url('https://fonts.googleapis.com/css2?family=Lexend:wght@
 "html body header{background:linear-gradient(135deg,#16a34a,#0d9488)!important;color:#fff;border-radius:0 0 22px 22px}html body header h1{color:#fff;border:0;margin:0;padding:0;font-size:1.1rem}"+
 "html body .msg.y,html body .msg.warn{background:#fef9c3;border:2px solid #fde047}html body .msg.g,html body .msg.good{background:#dcfce7;border:2px solid #86efac}html body .msg.r,html body .msg.bad{background:#fee2e2;border:2px solid #fca5a5}html body .msg.b,html body .msg.info{background:#e0e7ff;border:2px solid #c7d2fe}"+
 "html body table{border-radius:14px;overflow:hidden}html body th{background:#f1f5ff;font-family:'Lexend',sans-serif}"+
-"@media(min-width:1000px){html body #app,html body main{max-width:1100px}html body .grid{grid-template-columns:repeat(10,1fr)}}"+
+"@media(min-width:1000px){html body #app,html body main{max-width:1100px}html body .grid:not(:has(>.cell)){grid-template-columns:repeat(10,1fr)}html[data-p6app=visual] body #app,html[data-p6app=visual] body main,html[data-p6app=visual] body #play{max-width:1600px}html[data-p6app=visual] body .cols{grid-template-columns:1.25fr .75fr}html body #texts .grid{grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}}"+
 "@media(min-width:900px){html body .opts{display:grid;grid-template-columns:1fr 1fr;gap:10px}}";
 
 /* result screens: add stars, message, score and indicative AL above the app's own result card (never edits app code) */
