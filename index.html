@@ -198,7 +198,7 @@ const APPS=[
  {id:'compoe',     name:'Comprehension Open-Ended',     what:'Read and write full answers',       file:'Comprehension_Open_Ended.html',       key:'p6_comp_oe_v1',              v:1},
  {id:'synth',      name:'Synthesis & Transformation',   what:'Rewrite sentences',                 file:'Synthesis_and_Transformation.html',   key:'p6_synth_transform_v1',      v:1},
  {id:'visual',     name:'Visual Text',                  what:'Read posters and notices',          file:'Visual_Text_Daily_Practice.html',     key:'vt_p6_visual_v1',            v:1},
- {id:'wordpower',  name:'Word Power',                   what:'Vocabulary builder',                file:'Word_Power_Vocabulary.html',          key:'p6_wordpower_v1',            v:19, max:650, own:1}
+ {id:'wordpower',  name:'Word Power',                   what:'Vocabulary builder',                file:'Word_Power_Vocabulary.html',          key:'p6_wordpower_v1',            v:20, max:650, own:1}
 ];
 const SYNC=APPS.concat([{id:'wb',name:'Workbook practice',key:'p6_hub_wb_v1',what:''},{id:'papers',name:'Past-year papers',key:'p6_hub_papers_v1',what:''},{id:'writing',name:'Writing practice',key:'p6_hub_writing_v1',what:''}]);
 const HUBKEY='p6_hub_v1',SESSKEY='p6_hub_session_v1',METAKEY='p6_hub_sync_v1';
@@ -1717,12 +1717,38 @@ function todayPlan(sm){const t=todayStr();let p=null;try{p=JSON.parse(g('p6x_pla
   {id:p.fresh,n:'One new exercise',s:APPS[at(p.fresh)].name,done:did(p.fresh)}]}
 function todayCard(sm){const L=todayPlan(sm),n=L.filter(x=>x.done).length,cur=L.find(x=>!x.done);
  return '<div class="card"><h2 style="font-family:Lexend,system-ui,sans-serif;margin-top:0">📅 Today · '+(cur?n+' of '+L.length+' done':'✅ Done for today')+'</h2>'+L.map((x,i)=>'<div style="display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid #e3e7f5"><b style="font-size:1.3rem;width:1.6em">'+(x.done?'✅':i+1)+'</b><div style="flex:1"><b>'+esc(x.n)+'</b><div class="mut">'+esc(x.s)+'</div></div>'+(x===cur?'<a class="btn" style="text-decoration:none;width:auto" href="#/app/'+x.id+'">▶ Start</a>':'')+'</div>').join('')+'</div>'}
+/* game time: each app's own rule, added together, then held to one daily limit set by a parent */
+/* the other six share one rule: up to 15 min an exercise by score, halved if rushed, halved if he left the screen, 30 min per app */
+const earn=L=>Math.min(30,L.reduce((m,x)=>m+Math.round(clamp(x.p||0)/100*15*(x.ru?0.5:1)*(x.aw?0.5:1)),0));
+const isToday=d=>dOf(d)===todayStr();
+const gameCap=()=>{const n=parseInt(g('p6x_gcap'),10);return n>=10&&n<=180?n:45};
+const GAME=[
+ ['vocabmcq',o=>Math.min(30,(o.att||[]).reduce((m,a)=>m+(a.d===todayStr()?Math.round(a.sc*a.ef/100*1.5):0),0))],
+ ['vocabcloze',o=>Math.min(o.gcap||60,(o.hist||[]).reduce((m,h)=>m+(h.d===todayStr()?Math.round(h.pts/10*h.effort/100*20):0),0))],
+ ['grammcq',o=>Math.min(30,Math.round((o.hist||[]).reduce((m,h)=>m+(h.d===todayStr()?h.score*h.effort/100:0),0)*1.2))],
+ ['gramcloze',o=>Math.min(45,(o.log||[]).reduce((m,l)=>m+(fmt(new Date(l.ts))===todayStr()?(l.ef>=85&&l.total>=18?15:l.ef>=60&&l.total>=14?10:l.ef>=60&&l.total>=10?5:0):0),0))],
+ ['editing',o=>earn(arr(o,'log').filter(l=>isToday(l.d)).map(l=>({p:num(l.pct),ru:l.secs>0&&l.secs<90})))],
+ ['compcloze',o=>earn(arr(o,'log').filter(l=>isToday(l.date)).map(l=>({p:num(l.first)/15*100,ru:!!l.rushed,aw:!!l.away})))],
+ ['compoe',o=>earn(Object.values(obj(o,'done')).filter(e=>e&&isToday(e.date)).map(e=>({p:num(e.score)/(num(e.total)||1)*100,ru:!!e.rushed})))],
+ ['synth',o=>earn(Object.values(obj(o,'done')).filter(e=>e&&isToday(e.date)).map(e=>({p:num(e.last)*10})))],
+ ['visual',o=>earn(arr(o,'hist').filter(h=>isToday(h.d)).map(h=>({p:num(h.score)/(num(h.n)||5)*100,ru:num(h.fast)>0})))],
+ ['wordpower',o=>earn(Object.values(obj(o,'done')).filter(e=>e&&isToday(e.date)).map(e=>({p:num(e.last)/(num(e.max)||10)*100})).concat(arr(o,'revlog').filter(l=>isToday(l.d)).map(l=>({p:num(l.pct)}))))]];
+function gameParts(){return GAME.map(([id,f])=>{const a=APPS.find(x=>x.id===id);let m=0;try{const o=JSON.parse(lsGet(a.key));if(o)m=f(o)||0}catch(e){}return{id,name:a.name,m}})}
+function gameCard(){const P=gameParts(),cap=gameCap(),raw=P.reduce((a,x)=>a+x.m,0),m=Math.min(cap,raw),R=2*Math.PI*62;
+ return '<div class="card" style="background:linear-gradient(135deg,#1e1b4b,#4c1d95);color:#fff;border:0"><div style="display:flex;flex-wrap:wrap;align-items:center;gap:22px">'+
+  '<svg viewBox="0 0 150 150" width="150" height="150" role="img" aria-label="'+m+' of '+cap+' minutes of game time earned"><circle cx="75" cy="75" r="62" fill="none" stroke="rgba(255,255,255,.18)" stroke-width="16"/>'+(m?'<circle cx="75" cy="75" r="62" fill="none" stroke="#4ade80" stroke-width="16" stroke-linecap="round" stroke-dasharray="'+(R*m/cap)+' '+R+'" transform="rotate(-90 75 75)"/>':'')+
+  '<text x="75" y="78" text-anchor="middle" font-size="42" font-weight="800" fill="#fff">'+m+'</text><text x="75" y="102" text-anchor="middle" font-size="14" fill="#c7d2fe">of '+cap+' min</text></svg>'+
+  '<div style="flex:1;min-width:240px"><h2 style="font-family:Lexend,system-ui,sans-serif;color:#fff;margin:0 0 8px">🎮 Game time today</h2><p style="margin:0 0 10px;font-weight:700;color:#fde047">'+(m>=cap?'Full! Daily limit reached.':(cap-m)+' more minutes can be earned')+'</p>'+
+  P.filter(x=>x.m).map(x=>'<a href="#/app/'+x.id+'" style="display:flex;justify-content:space-between;gap:10px;padding:8px 12px;margin:5px 0;border-radius:12px;background:rgba(74,222,128,.22);color:#fff;text-decoration:none"><span>'+esc(x.name)+'</span><b>+'+x.m+' min</b></a>').join('')+
+  (m<cap&&P.some(x=>!x.m)?'<p style="margin:10px 0 4px;font-weight:700">Earn more here:</p><div style="display:flex;flex-wrap:wrap;gap:6px">'+P.filter(x=>!x.m).map(x=>'<a href="#/app/'+x.id+'" style="padding:7px 11px;border-radius:99px;background:rgba(255,255,255,.14);color:#fff;text-decoration:none;font-size:.85rem;font-weight:600">'+esc(x.name)+' ▶</a>').join('')+'</div>':'')+
+  '<p style="margin:8px 0 0;font-size:.8rem;color:#c7d2fe">Score and effort count. A parent decides when to play.</p></div></div></div>'}
+window.p6xCap=function(){const n=parseInt(prompt('Daily game-time limit in minutes (10 to 180):',gameCap()),10);if(n>=10&&n<=180){s('p6x_gcap',n);homeView()}else if(!isNaN(n))alert('Use a number from 10 to 180.')};
 function sHome(sm){const n=nextStep(sm),N=sm.reduce((a,x)=>a+x.tried,0),due=sm.reduce((a,x)=>a+x.due,0),tc=todayCount(sm),goal=CFG.goal,pc=Math.min(1,tc/goal),x=xpOf(sm),lv=lvOf(x),R=2*Math.PI*46;
  const used=sm.some(v=>v.state==='used'),rec=!used?1:(due?4:2);
  const steps=[[1,'learn','📘','Learn','Read the workbook notes and strengths first.',N?'Notes ready':'Start here'],[2,'practise','✏️','Practise','Do daily exercises in all '+APPS.length+' apps.',N+' / '+TOTEX+' done'],[3,'test','⏱️','Test Yourself','Timed papers and writing mock.','Timed mock'],[4,'review','🔁','Review & Fix','Redo mistakes, then check Records.',due?due+' due':'All clear']];
  let o='<div class="p6x-hero"><div class="mas">🦉</div><div><h1>Hi, '+esc(firstName())+'! 👋</h1><div class="p6x-lv"><span class="p6x-pill">Level '+lv+'</span><span class="p6x-pill">⭐ '+x+' XP</span><span class="p6x-pill">🔥 '+hubStreak(sm)+' day streak</span></div></div>'+
   '<div class="p6x-ring"><svg viewBox="0 0 110 110" width="110" height="110"><circle cx="55" cy="55" r="46" fill="none" stroke="rgba(255,255,255,.25)" stroke-width="10"/><circle cx="55" cy="55" r="46" fill="none" stroke="#facc15" stroke-width="10" stroke-linecap="round" stroke-dasharray="'+(R*pc)+' '+R+'" transform="rotate(-90 55 55)"/></svg><b>'+tc+'/'+goal+'</b><small>daily goal</small></div></div>';
- o+=todayCard(sm);
+ o+=gameCard()+todayCard(sm);
  o+='<div class="p6x-steps">'+steps.map(t=>'<a class="p6x-step'+(t[0]===rec?' rec':'')+'" style="--c:'+SEC[t[1]][0]+'" href="#/'+t[1]+'">'+(t[0]===rec?'<span class="p6x-tag">⭐ Recommended today</span>':'')+'<span class="n">'+t[0]+'</span><div class="ic">'+t[2]+'</div><h3>'+t[3]+'</h3><p>'+t[4]+'</p><span class="p6x-chip">'+t[5]+'</span></a>').join('')+'</div>';
  o+='<h2 style="font-family:Lexend,system-ui,sans-serif">🏅 Badges</h2><div class="p6x-badges">'+badges(sm).map(b=>'<div class="p6x-badge'+(b[2]?'':' off')+'"><i>'+b[0]+'</i>'+b[1]+'</div>').join('')+'</div>';
  o+='<details class="p6x-d"><summary>💡 Tips</summary><ul>'+tips(sm).map(r=>'<li>'+r.i+' '+esc(r.t)+'</li>').join('')+'</ul></details>'+
@@ -1754,7 +1780,7 @@ window.p6xUnlock=function(){const h=hub();if(!h.pin){const a=prompt('Create a 4-
 function sParent(sm){const days=daysSince(hub().lastBackup);
  if(!p6xOk)return title('parent','PIN-locked area',sm)+'<div class="card" style="text-align:center"><div style="font-size:3rem">🔒</div><p>'+(hub().pin?'Enter the parent PIN to open this area.':'No parent PIN yet. Create one now.')+'</p><button class="btn" onclick="p6xUnlock()">'+(hub().pin?'Unlock':'Create PIN')+'</button></div>'
  return title('parent','PIN-locked area',sm)+'<div class="p6x-note">• Free Supabase projects pause after about '+CFG.pauseDays+' days with no use<br>• Open the hub at least once a week, and keep a backup file</div>'+
- '<div class="card"><h2 style="font-family:Lexend,system-ui,sans-serif">Export</h2><p><button class="btn" onclick="p6xCsv()">⬇️ Export attempts (CSV)</button></p><p class="mut">JSON backup and restore are in the Parent report below.</p></div>'+parView(sm)}
+ '<div class="card"><h2 style="font-family:Lexend,system-ui,sans-serif">Game time</h2><p>Daily limit: <b>'+gameCap()+' minutes</b></p><p><button class="btn" onclick="p6xCap()">Change limit</button></p></div><div class="card"><h2 style="font-family:Lexend,system-ui,sans-serif">Export</h2><p><button class="btn" onclick="p6xCsv()">⬇️ Export attempts (CSV)</button></p><p class="mut">JSON backup and restore are in the Parent report below.</p></div>'+parView(sm)}
 window.p6xCsv=function(){const sm=sumsAll(),rows=[['date','app','score_percent','indicative_AL_not_official']].concat(attempts(sm).map(e=>[e.d,e.app,e.pct,'AL'+AL(e.pct)]));
  const csv=rows.map(r=>r.map(c=>'"'+String(c).replace(/"/g,'""')+'"').join(',')).join('\n'),a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='p6_attempts.csv';a.click()};
 window.p6xMenu=function(){const m=document.getElementById('p6x-menu');m&&m.classList.toggle('on')};
